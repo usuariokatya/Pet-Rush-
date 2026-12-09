@@ -1190,16 +1190,16 @@ init()
 -- Decoración Halloween: lápidas, árboles secos, valla, farolas
 -- Usando partes de Roblox con Materiales temáticos
 
--- Lápidas (3 variantes)
+-- Árboles de Navidad
 local tombstoneColors = {
-    BrickColor.new("Dark stone").Color,
-    BrickColor.new("Really black").Color, 
-    BrickColor.new("Really maroon").Color
+    BrickColor.new("Dark green").Color,
+    BrickColor.new("Forest green").Color,
+    BrickColor.new("Emerald green").Color
 }
 local tombstoneTemplates = {}
 for _, color in ipairs(tombstoneColors) do
     local template = Instance.new("Part")
-    template.Name = "Tombstone"
+    template.Name = "ChristmasTree"
     template.Size = Vector3.new(3, 0.5, 3)
     template.Anchored = true
     template.CanCollide = true
@@ -1210,7 +1210,7 @@ for _, color in ipairs(tombstoneColors) do
 end
 
 -- Posicionar lápidas en círculo alrededor del mapa
-local function placeTombstones()
+local function placeChristmasTrees()
     for i, template in ipairs(tombstoneTemplates) do
         local angle = (i / #tombstoneTemplates) * math.pi * 2
         local radius = 12
@@ -1221,16 +1221,16 @@ local function placeTombstones()
 end
 
 -- Árboles secos
-local function createDryTrees()
+local function createChristmasTrees()
     for i = 1, 8 do
         local tree = Instance.new("Part")
-        tree.Name = "DryTree"
-        tree.Size = Vector3.new(1, 5, 1)
+        tree.Name = "ChristmasTree"
+        tree.Size = Vector3.new(1, 8, 1)
         tree.Anchored = true
         tree.CanCollide = false
         tree.Material = Enum.Material.Wood
-        tree.Color = BrickColor.new("Brown").Color
-        tree.CFrame = CFrame.new(math.random(-15, 15), 2.5, math.random(-15, 15))
+        tree.Color = BrickColor.new("Dark green").Color
+        tree.CFrame = CFrame.new(math.random(-15, 15), 4, math.random(-15, 15))
         tree.Parent = Workspace
     end
 end
@@ -1261,7 +1261,7 @@ local function createLanterns()
         lantern.Anchored = true
         lantern.CanCollide = false
         lantern.Material = Enum.Material.Neon
-        lantern.Color = Color3.fromRGB(255, 165, 0)
+        lantern.Color = Color3.fromRGB(255, 255, 0)
         local angle = i * 0.5
         local posX = math.cos(angle) * 10
         local posZ = math.sin(angle) * 10
@@ -1281,7 +1281,7 @@ end
 local function setupHalloweenMusic()
     local sound = Instance.new("Sound")
     sound.Name = "HalloweenMusic"
-    sound.SoundId = "rbxassetid://91018473" -- Example spooky music ID from Creator Store
+    sound.SoundId = "rbxassetid://183152967" -- Example Christmas music ID from Creator Store
     sound.Loop = true
     sound.Volume = 0.5
     sound.Parent = Lighting
@@ -1289,8 +1289,8 @@ local function setupHalloweenMusic()
 end
 
 -- Ejecutar todas las funciones de decoración
-placeTombstones()
-createDryTrees()
+placeChristmasTrees()
+createChristmasTrees()
 createFence()
 createLanterns()
 setupHalloweenMusic()

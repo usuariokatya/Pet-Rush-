@@ -37,7 +37,7 @@ if not coinsLabel then
 	coinsLabel.Size = UDim2.new(1, 0, 0.2, 0)
 	coinsLabel.Position = UDim2.new(0, 0, 0, 0)
 	coinsLabel.BackgroundTransparency = 1
-	coinsLabel.TextColor3 = Color3.fromRGB(255, 255, 0) -- Gold color for coins
+	coinsLabel.TextColor3 = Color3.fromRGB(255, 215, 0) -- Gold color for coins
 	coinsLabel.TextSize = 18
 	coinsLabel.Font = Enum.Font.SourceSans
 	coinsLabel.Text = "Coins: 0"
@@ -51,7 +51,7 @@ if not candiesLabel then
 	candiesLabel.Size = UDim2.new(1, 0, 0.2, 0)
 	candiesLabel.Position = UDim2.new(0, 0, 0.25, 0) -- Below coins label
 	candiesLabel.BackgroundTransparency = 1
-	candiesLabel.TextColor3 = Color3.fromRGB(255, 105, 180) -- Pink/red color for candies
+	candiesLabel.TextColor3 = Color3.fromRGB(220, 20, 60) -- Pink/red color for candies
 	candiesLabel.TextSize = 18
 	candiesLabel.Font = Enum.Font.SourceSans
 	candiesLabel.Text = "Candies: 0"
@@ -66,7 +66,7 @@ if not multiplierLabel then
 	multiplierLabel.Size = UDim2.new(1, 0, 0.2, 0)
 	multiplierLabel.Position = UDim2.new(0, 0, 0.5, 0) -- At the top middle
 	multiplierLabel.BackgroundTransparency = 1
-	multiplierLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	multiplierLabel.TextColor3 = Color3.fromRGB(255, 255, 250)
 	multiplierLabel.TextSize = 14
 	multiplierLabel.Font = Enum.Font.SourceSans
 	multiplierLabel.Text = "Multi: 1x"
@@ -81,7 +81,7 @@ if not eggInfoLabel then
 	eggInfoLabel.Size = UDim2.new(1, 0, 0.3, 0)
 	eggInfoLabel.Position = UDim2.new(0, 0, 0.75, 0) -- Below everything
 	eggInfoLabel.BackgroundTransparency = 1
-	eggInfoLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	eggInfoLabel.TextColor3 = Color3.fromRGB(255, 255, 250)
 	eggInfoLabel.TextSize = 12
 	eggInfoLabel.Font = Enum.Font.SourceSans
 	eggInfoLabel.Text = "Haz clic en los huevos para intentar obtener mascotas"
@@ -166,9 +166,9 @@ if not commonEggButton then
 	commonEggButton.Name = "CommonEggButton"
 	commonEggButton.Size = UDim2.new(0, 100, 0, 25)
 	commonEggButton.Position = UDim2.new(0, 5, 0.82, 0)
-	commonEggButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+	commonEggButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 	commonEggButton.BackgroundTransparency = 0.3
-	commonEggButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	commonEggButton.TextColor3 = Color3.fromRGB(255, 255, 250)
 	commonEggButton.TextSize = 11
 	commonEggButton.Font = Enum.Font.SourceSans
 	commonEggButton.Text = "CaramelEgg (50C) - Common:60%/Rare:40%"
@@ -190,9 +190,9 @@ if not rareEggButton then
 	rareEggButton.Name = "RareEggButton"
 	rareEggButton.Size = UDim2.new(0, 100, 0, 25)
 	rareEggButton.Position = UDim2.new(0, 110, 0.82, 0)
-	rareEggButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+	rareEggButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 	rareEggButton.BackgroundTransparency = 0.3
-	rareEggButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	rareEggButton.TextColor3 = Color3.fromRGB(255, 255, 250)
 	rareEggButton.TextSize = 11
 	rareEggButton.Font = Enum.Font.SourceSans
 	rareEggButton.Text = "PetalEgg (200C) - Rare:50%/Epic:50%"
@@ -214,9 +214,9 @@ if not epicEggButton then
 	epicEggButton.Name = "EpicEggButton"
 	epicEggButton.Size = UDim2.new(0, 100, 0, 25)
 	epicEggButton.Position = UDim2.new(0, 215, 0.82, 0)
-	epicEggButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+	epicEggButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 	epicEggButton.BackgroundTransparency = 0.3
-	epicEggButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	epicEggButton.TextColor3 = Color3.fromRGB(255, 255, 250)
 	epicEggButton.TextSize = 11
 	epicEggButton.Font = Enum.Font.SourceSans
 	epicEggButton.Text = "StarEgg (500C) - Epic:60%/Legendary:40%"
@@ -256,7 +256,7 @@ if not petPanel then
 	petPanel.Name = "PetPanel"
 	petPanel.Size = UDim2.new(1, 0, 0.3, 0)
 	petPanel.Position = UDim2.new(0, 0, 0.85, 0)
-	petPanel.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+	petPanel.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
 	petPanel.BackgroundTransparency = 0.5
 	petPanel.Parent = frame
 end
@@ -268,7 +268,7 @@ if not equippedPetLabel then
 	equippedPetLabel.Size = UDim2.new(1, 0, 0.3, 0)
 	equippedPetLabel.Position = UDim2.new(0, 0, 0, 0)
 	equippedPetLabel.BackgroundTransparency = 1
-	equippedPetLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	equippedPetLabel.TextColor3 = Color3.fromRGB(255, 255, 250)
 	equippedPetLabel.TextSize = 12
 	equippedPetLabel.Font = Enum.Font.SourceSans
 	equippedPetLabel.Text = "Mascota equipada: Ninguna"
@@ -345,7 +345,7 @@ if not equipButton then
 	equipButton.Position = UDim2.new(0.1, 0, 0.75, 0)
 	equipButton.BackgroundColor3 = Color3.fromRGB(50, 150, 50)
 	equipButton.BackgroundTransparency = 0.3
-	equipButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	equipButton.TextColor3 = Color3.fromRGB(255, 255, 250)
 	equipButton.TextSize = 11
 	equipButton.Font = Enum.Font.SourceSans
 	equipButton.Text = "Equipar"
@@ -360,7 +360,7 @@ if not unequipButton then
 	unequipButton.Position = UDim2.new(0.1, 0, 0.82, 0)
 	unequipButton.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
 	unequipButton.BackgroundTransparency = 0.3
-	unequipButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	unequipButton.TextColor3 = Color3.fromRGB(255, 255, 250)
 	unequipButton.TextSize = 11
 	unequipButton.Font = Enum.Font.SourceSans
 	unequipButton.Text = "Desequipar"
@@ -402,9 +402,9 @@ if not extraSlotButton then
 	extraSlotButton.Name = "ExtraSlotButton"
 	extraSlotButton.Size = UDim2.new(0, 100, 0, 25)
 	extraSlotButton.Position = UDim2.new(0, 5, 0.90, 0)
-	extraSlotButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+	extraSlotButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 	extraSlotButton.BackgroundTransparency = 0.3
-	extraSlotButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	extraSlotButton.TextColor3 = Color3.fromRGB(255, 255, 250)
 	extraSlotButton.TextSize = 11
 	extraSlotButton.Font = Enum.Font.SourceSans
 	extraSlotButton.Text = "Extra Slot (300C) - Desbloquea 4ª mascota"
@@ -484,7 +484,7 @@ local function createSkillsFrame()
     title.Size = UDim2.new(1, 0, 0, 20)
     title.Position = UDim2.new(0, 0, 0, 0)
     title.BackgroundTransparency = 1
-    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.TextColor3 = Color3.fromRGB(255, 255, 250)
     title.TextSize = 14
     title.Font = Enum.Font.SourceSans
     title.Text = "Habilidades (Cooldown)"
@@ -495,9 +495,9 @@ local function createSkillsFrame()
     magnetButton.Name = "MagnetButton"
     magnetButton.Size = UDim2.new(0, 90, 0, 25)
     magnetButton.Position = UDim2.new(0, 5, 0, 30)
-    magnetButton.BackgroundColor3 = Color3.fromRGB(50, 50, 150)
+    magnetButton.BackgroundColor3 = Color3.fromRGB(50, 50, 200)
     magnetButton.BackgroundTransparency = 0.3
-    magnetButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    magnetButton.TextColor3 = Color3.fromRGB(255, 255, 250)
     magnetButton.TextSize = 11
     magnetButton.Font = Enum.Font.SourceSans
     magnetButton.Text = "Imán"
@@ -509,7 +509,7 @@ local function createSkillsFrame()
     magnetCooldown.Size = UDim2.new(0, 90, 0, 15)
     magnetCooldown.Position = UDim2.new(0, 5, 0, 55)
     magnetCooldown.BackgroundTransparency = 1
-    magnetCooldown.TextColor3 = Color3.fromRGB(200, 200, 200)
+    magnetCooldown.TextColor3 = Color3.fromRGB(180, 180, 220)
     magnetCooldown.TextSize = 10
     magnetCooldown.Font = Enum.Font.SourceSans
     magnetCooldown.Text = "Listo"
@@ -520,9 +520,9 @@ local function createSkillsFrame()
     speedButton.Name = "SpeedButton"
     speedButton.Size = UDim2.new(0, 90, 0, 25)
     speedButton.Position = UDim2.new(0, 105, 0, 30)
-    speedButton.BackgroundColor3 = Color3.fromRGB(150, 50, 50)
+    speedButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
     speedButton.BackgroundTransparency = 0.3
-    speedButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    speedButton.TextColor3 = Color3.fromRGB(255, 255, 250)
     speedButton.TextSize = 11
     speedButton.Font = Enum.Font.SourceSans
     speedButton.Text = "Botas"
@@ -545,9 +545,9 @@ local function createSkillsFrame()
     doubleButton.Name = "DoubleButton"
     doubleButton.Size = UDim2.new(0, 90, 0, 25)
     doubleButton.Position = UDim2.new(0, 210, 0, 30)
-    doubleButton.BackgroundColor3 = Color3.fromRGB(50, 150, 50)
+    doubleButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
     doubleButton.BackgroundTransparency = 0.3
-    doubleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    doubleButton.TextColor3 = Color3.fromRGB(255, 255, 250)
     doubleButton.TextSize = 11
     doubleButton.Font = Enum.Font.SourceSans
     doubleButton.Text = "Double"
