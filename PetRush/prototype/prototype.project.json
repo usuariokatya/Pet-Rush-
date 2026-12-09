@@ -9,6 +9,12 @@
       "$className": "ServerScriptService",
       "ServerScript": {
         "$path": "ServerScript.server.luau"
+      },
+      "MultiplierConfig": {
+        "$path": "MultiplierConfig.luau"
+      },
+      "Theme": {
+        "$path": "Theme.luau"
       }
     },
     "StarterPlayer": {

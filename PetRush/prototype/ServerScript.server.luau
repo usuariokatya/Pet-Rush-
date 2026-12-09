@@ -12,29 +12,104 @@ local RESPAWN_TIME = 5
 
 -- Módulo de multiplicadores por rareza de mascota
 -- Archivo: MultiplierConfig.luau (ModuleScript, sin .server)
-local MultiplierConfig = require(script.Parent:WaitForChild("MultiplierConfig"))
+-- MultiplierConfig: ModuleScript en ServerScriptService en builds Rojo;
+-- fallback inline para ejecución directa en Studio (script.Parent es Service)
+local MultiplierConfig
+do
+	local ok, mod = pcall(function()
+		local inst = script.Parent:FindFirstChild("MultiplierConfig")
+		if inst and inst:IsA("ModuleScript") then
+			return require(inst)
+		end
+		return nil
+	end)
+	if ok and mod then
+		MultiplierConfig = mod
+	else
+		MultiplierConfig = { Common = 1.1, Rare = 1.25, Epic = 1.5, Legendary = 2.0 }
+	end
+end
 
--- Configuración de iluminación
+-- ============================================
+-- THEME: "Christmas" o "Halloween" (cambiar aquí)
+-- Fuente de verdad: Theme.luau (ModuleScript) si existe; fallback inline.
+-- ============================================
+local ACTIVE_THEME = "Christmas"
+do
+	local ok, ThemeMod = pcall(function()
+		local inst = script.Parent:FindFirstChild("Theme")
+		if inst and inst:IsA("ModuleScript") then return require(inst) end
+		return nil
+	end)
+	if ok and ThemeMod and ThemeMod.ACTIVE then
+		ACTIVE_THEME = ThemeMod.ACTIVE
+	end
+end
+
+local THEME = {
+	Christmas = {
+		skyName = "ChristmasSun",
+		sunTemperature = 5500,
+		bloomName = "ChristmasBloom",
+		bloomIntensity = 0.35,
+		bloomSize = 24,
+		bloomThreshold = 1.2,
+		fogName = "ChristmasFog",
+		fogStart = 80,
+		fogEnd = 350,
+		fogColor = Color3.fromRGB(210, 230, 255),
+		fogDensity = 0.15,
+		musicId = "rbxassetid://1839945406", -- Jingle Bells (APMOfficial, IsPublicDomain=true) Creator Store
+		musicName = "ChristmasMusic",
+		lanternColor = Color3.fromRGB(255, 240, 180),
+		lanternLightColor = Color3.fromRGB(255, 220, 150),
+		fenceColor = BrickColor.new("White"),
+		treeLeafColor = BrickColor.new("Dark green"),
+	},
+	Halloween = {
+		skyName = "HalloweenSun",
+		sunTemperature = 2000,
+		bloomName = "HalloweenBloom",
+		bloomIntensity = 0.5,
+		bloomSize = 20,
+		bloomThreshold = 1,
+		fogName = "HalloweenFog",
+		fogStart = 50,
+		fogEnd = 200,
+		fogColor = Color3.fromRGB(50, 0, 0),
+		fogDensity = 0.3,
+		musicId = "rbxassetid://1848354536", -- Relaxed Scene (APMOfficial, IsPublicDomain=true) fallback
+		musicName = "HalloweenMusic",
+		lanternColor = Color3.fromRGB(255, 170, 0),
+		lanternLightColor = Color3.fromRGB(255, 100, 0),
+		fenceColor = BrickColor.new("Really black"),
+		treeLeafColor = BrickColor.new("Brown"),
+	},
+}
+
+local T = THEME[ACTIVE_THEME]
+
+-- Configuración de iluminación (según tema)
 local Lighting = game:GetService("Lighting")
 local sun = Instance.new("Sun")
-sun.Name = "HalloweenSun"
-sun.Temperature = 2000 -- Luz cálida/tenue tipo luna de Halloween
+sun.Name = T.skyName
+sun.Temperature = T.sunTemperature
 sun.Archivable = false
 sun.Parent = Lighting
 
 local bloom = Instance.new("Bloom")
-bloom.Name = "HalloweenBloom"
-bloom.Intensity = 0.5
-bloom.Size = 20
-bloom.Threshold = 1
+bloom.Name = T.bloomName
+bloom.Intensity = T.bloomIntensity
+bloom.Size = T.bloomSize
+bloom.Threshold = T.bloomThreshold
 bloom.Parent = Lighting
 
 local fog = Instance.new("Fog")
-fog.Name = "HalloweenFog"
-fog.Start = 50
-fog.End = 200
-fog.Color = Color3.fromRGB(50, 0, 0) -- Sangre/oscuridad
-fog.Density = 0.3
+fog.Name = T.fogName
+fog.Start = T.fogStart
+fog.End = T.fogEnd
+fog.Color = T.fogColor
+fog.Density = T.fogDensity
 fog.Parent = Lighting
 
 -- Configuración de la tienda
@@ -49,60 +124,47 @@ local SHOP_PRICES = {
 -- Luego asigna el AssetId que te devuelve Studio después de importar cada FBX
 -- Formato: "rbxassetid://" .. id_obtenido_desde_Studio
 local AssetIds = {
-	-- Modelos de mascotas (4 rarezas cada una)
-	-- [PENDING] Llenar después de importar a Studio via MCP o manualmente
-	PetMurcielagoCommon = "rbxassetid://00000000",  -- placeholder: importar Murcielago_Common.fbx
-	PetMurcielagoRare = "rbxassetid://00000000",    -- placeholder: importar Murcielago_Rare.fbx
-	PetMurcielagoEpic = "rbxassetid://00000000",   -- placeholder: importar Murcielago_Epic.fbx
-	PetMurcielagoLegendary = "rbxassetid://00000000", -- placeholder: importar Murcielago_Legendary.fbx
-	
-	PetFantasmaCommon = "rbxassetid://00000000",    -- placeholder: importar Fantasma_Common.fbx
-	PetFantasmaRare = "rbxassetid://00000000",      -- placeholder: importar Fantasma_Rare.fbx
-	PetFantasmaEpic = "rbxassetid://00000000",      -- placeholder: importar Fantasma_Epic.fbx
-	PetFantasmaLegendary = "rbxassetid://00000000", -- placeholder: importar Fantasma_Legendary.fbx
-	
-	PetGatoNegroCommon = "rbxassetid://00000000",   -- placeholder: importar Gato_negro_Common.fbx
-	PetGatoNegroRare = "rbxassetid://00000000",     -- placeholder: importar Gato_negro_Rare.fbx
-	PetGatoNegroEpic = "rbxassetid://00000000",     -- placeholder: importar Gato_negro_Epic.fbx
-	PetGatoNegroLegendary = "rbxassetid://00000000", -- placeholder: importar Gato_negro_Legendary.fbx
-	
-	-- Modelo de calabaza recolectable
-	-- [PENDING] Llenar después de importar a Studio via MCP o manualmente
-	PumpkinCollect = "rbxassetid://00000000",  -- placeholder: importar Calabaza_Common.fbx
-	
-	-- Materiales y efectos
-	GlowEffect = "rbxassetid://00000000",  -- placeholder: ParticleEmitter + PointLight para Legendary
+	-- Rellenar con IDs reales tras importar FBX (PetRush/assets/blender/exports/) a Roblox Studio.
+	-- Sin IDs reales: se usan partes provisionales con nombre/color navideño (sin IDs falsos).
+	PetRenoCommon = nil, PetRenoRare = nil, PetRenoEpic = nil, PetRenoLegendary = nil,
+	PetMunecoNieveCommon = nil, PetMunecoNieveRare = nil, PetMunecoNieveEpic = nil, PetMunecoNieveLegendary = nil,
+	PetGatoElfoCommon = nil, PetGatoElfoRare = nil, PetGatoElfoEpic = nil, PetGatoElfoLegendary = nil,
+	PetBolaNavidadCommon = nil, PetBolaNavidadRare = nil, PetBolaNavidadEpic = nil, PetBolaNavidadLegendary = nil,
+	CandyCaneCollectible = nil,
+	GiftBoxCollectible = nil,
 }
 
 -- DataStore para persistencia de jugador
+local DataStoreService = game:GetService("DataStoreService")
+local statsDataStore = nil
+pcall(function()
+	statsDataStore = DataStoreService:GetDataStore("PetRushStats_v1")
+end)
+
 local function savePlayerData(player)
-	local success, data = pcall(function()
-		return statsDataStore:GetAsync(player.UserId .. "_petrush_stats")
+	if not statsDataStore then return false end
+	local leaderstats = player:FindFirstChild("leaderstats")
+	if not leaderstats then return false end
+	local saveData = {
+		coins = leaderstats:FindFirstChild("Coins") and leaderstats.Coins.Value or 0,
+		candies = leaderstats:FindFirstChild("Candies") and leaderstats.Candies.Value or 0,
+		petMultiplier = leaderstats:FindFirstChild("PetMultiplier") and leaderstats.PetMultiplier.Value or 1,
+		equippedPet = leaderstats:FindFirstChild("EquippedPet") and leaderstats.EquippedPet.Value or "",
+		extraSlots = player:FindFirstChild("ExtraPetSlots") and player.ExtraPetSlots.Value or 0,
+		level = leaderstats:FindFirstChild("Level") and leaderstats.Level.Value or 1,
+		xp = leaderstats:FindFirstChild("XP") and leaderstats.XP.Value or 0,
+	}
+	local ok, err = pcall(function()
+		statsDataStore:SetAsync(player.UserId .. "_petrush_stats", saveData)
 	end)
-	if success and data then
-		-- Guardar monedas, caramelos, multiplicador y slots
-		local leaderstats = player:FindFirstChild("leaderstats")
-		if leaderstats then
-			local coins = leaderstats:FindFirstChild("Coins")
-			local candies = leaderstats:FindFirstChild("Candies")
-			local petMulti = leaderstats:FindFirstChild("PetMultiplier")
-			local extraSlots = player:FindFirstChild("ExtraPetSlots")
-			local equippedPet = leaderstats:FindFirstChild("EquippedPet")
-			
-			local saveData = {}
-			if coins then saveData.coins = coins.Value end
-			if candies then saveData.candies = candies.Value end
-			if petMulti then saveData.petMultiplier = petMulti.Value end
-			if extraSlots then saveData.extraSlots = extraSlots.Value end
-			if equippedPet then saveData.equippedPet = equippedPet.Value end
-			
-			return saveData
-		end
+	if not ok then
+		warn("[PetRush] DataStore save failed for " .. player.Name .. ": " .. tostring(err))
 	end
-	return nil
+	return ok
 end
 
 local function loadPlayerData(player)
+	if not statsDataStore then return end
 	local success, data = pcall(function()
 		return statsDataStore:GetAsync(player.UserId .. "_petrush_stats")
 	end)
@@ -145,36 +207,36 @@ for _, player in pairs(Players:GetPlayers()) do
 	loadPlayerData(player)
 end
 
--- Configuración de Huevos con rarezas definidas
+-- Configuración de Huevos/Cajas de regalo con rarezas definidas (tema activo)
 local EGG_CONFIG = {
 	["CommonEgg"] = {
-		Name = "CaramelEgg",
-		Description = "Huevo común con mascota básica",
+		Name = "Caja de Regalo",
+		Description = "Caja de regalo con mascota navideña básica",
 		CostCoins = 50,
 		CostCandies = 0,
 		Rarities = {
-			Common = 60,   -- 60% de probabilidad (suman 100% con Rare abajo)
-			Rare = 40,     -- 40% de probabilidad
+			Common = 60,
+			Rare = 40,
 		},
 	},
 	["RareEgg"] = {
-		Name = "PetalEgg",
-		Description = "Huevo raro con mascota con rasgos especiales",
+		Name = "Caja de Regalo Especial",
+		Description = "Caja especial con mascota navideña rara",
 		CostCoins = 200,
 		CostCandies = 0,
 		Rarities = {
-			Rare = 50,     -- 50% de probabilidad (suman 100% con Epic abajo)
-			Epic = 50,     -- 50% de probabilidad
+			Rare = 50,
+			Epic = 50,
 		},
 	},
 	["EpicEgg"] = {
-		Name = "StarEgg",
-		Description = "Huevo épico con mascota legendaria",
+		Name = "Caja de Regalo Estrella",
+		Description = "Caja estrella con mascota navideña épica/legendaria",
 		CostCoins = 500,
 		CostCandies = 0,
 		Rarities = {
-			Epic = 60,     -- 60% de probabilidad (suman 100% con Legendary abajo)
-			Legendary = 40, -- 40% de probabilidad
+			Epic = 60,
+			Legendary = 40,
 		},
 	},
 }
@@ -287,24 +349,27 @@ local function createCandies()
 	return candyPositions
 end
 
--- Crear mascota inicial en el mundo
+-- Crear mascota inicial en el mundo (temática)
 local function createStarterPet()
 	local petTemplate = Instance.new("Part")
 	petTemplate.Name = "StarterPet"
 	petTemplate.Size = Vector3.new(2, 2, 2)
 	petTemplate.Anchored = true
-	-- Usar Material.Glass como placeholder hasta importar modelo 3D
-	petTemplate.Material = Enum.Material.Glass
-	petTemplate.Color = BrickColor.new("Orange").Color
+	petTemplate.Material = Enum.Material.SmoothPlastic
 	petTemplate.CanCollide = false
 
-	-- Dar valor a la mascota mediante un valor de instancia
 	local petName = Instance.new("StringValue")
 	petName.Name = "PetName"
-	petName.Value = "Pumpkin"
+	if ACTIVE_THEME == "Christmas" then
+		petName.Value = "Reno"
+		petTemplate.Color = Color3.fromRGB(139, 90, 43) -- reno marrón
+		petTemplate.Shape = Enum.PartType.Ball
+	else
+		petName.Value = "Pumpkin"
+		petTemplate.Color = BrickColor.new("Orange").Color
+	end
 	petName.Parent = petTemplate
 
-	-- Posicionar mascota en el mundo
 	petTemplate.CFrame = CFrame.new(0, 5, 0)
 	petTemplate.Parent = Workspace
 end
@@ -783,26 +848,74 @@ local function determineRarity(rarityTable)
 	return "Common"
 end
 
--- Función para generar nombre de mascota basado en rareza
+-- Función para generar nombre de mascota basado en rareza + tema
 local function generatePetName(rarity)
-	local baseNames = {
-		Common = "Dulce",
-		Rare = "Floral",
-		Epic = "Estelar",
-		Legendary = "Mítico"
+	local themePets = {
+		Christmas = {"Reno", "Muneco de Nieve", "Gato Elfo", "Bola de Navidad"},
+		Halloween = {"Murcielago", "Fantasma", "Gato Negro", "Calabaza"},
 	}
-
 	local suffixes = {
-		Common = {"Picotón", "Blando", "Pequeño"},
-		Rare = {"Resplandeciente", "Veloz", "Coloreado"},
-		Epic = {"Arcángel", "Mágico", "Divino"},
-		Legendary = {"Sagrado", "Eterno", "Infinito"}
+		Common = {"Pequeno", "Amigable", "Suave"},
+		Rare = {"Brillante", "Veloz", "Colorido"},
+		Epic = {"Magico", "Estelar", "Epico"},
+		Legendary = {"Legendario", "Eterno", "Supremo"},
 	}
-
-	local base = baseNames[rarity]
+	local names = themePets[ACTIVE_THEME] or themePets.Christmas
+	local base = names[math.random(1, #names)]
 	local suffix = suffixes[rarity][math.random(1, #suffixes[rarity])]
-
 	return base .. " " .. suffix
+end
+
+local function getPetVisualConfig(petName)
+	local n = string.lower(petName or "")
+	if string.find(n, "reno") then
+		return {Color = Color3.fromRGB(139, 90, 43), Shape = Enum.PartType.Block, Size = Vector3.new(1.6,1.6,2.2)}
+	elseif string.find(n, "muneco") or string.find(n, "nieve") then
+		return {Color = Color3.fromRGB(245, 248, 255), Shape = Enum.PartType.Ball, Size = Vector3.new(1.8,1.8,1.8)}
+	elseif string.find(n, "gato") or string.find(n, "elfo") then
+		return {Color = Color3.fromRGB(60, 170, 90), Shape = Enum.PartType.Block, Size = Vector3.new(1.4,1.8,1.4)}
+	elseif string.find(n, "bola") then
+		return {Color = Color3.fromRGB(220, 40, 40), Shape = Enum.PartType.Ball, Size = Vector3.new(1.5,1.5,1.5)}
+	end
+	return {Color = Color3.fromRGB(255, 200, 120), Shape = Enum.PartType.Ball, Size = Vector3.new(1.4,1.4,1.4)}
+end
+
+local function attachPetVisual(player, petName)
+	local character = player.Character
+	if not character then return end
+	local hrp = character:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+	local existing = character:FindFirstChild("VisualPet")
+	if existing then existing:Destroy() end
+	local cfg = getPetVisualConfig(petName)
+	local petPart = Instance.new("Part")
+	petPart.Name = "VisualPet"
+	petPart.Size = cfg.Size
+	petPart.Shape = cfg.Shape
+	petPart.Material = Enum.Material.SmoothPlastic
+	petPart.Color = cfg.Color
+	petPart.CanCollide = false
+	petPart.Anchored = false
+	petPart.Parent = character
+	petPart.CFrame = hrp.CFrame * CFrame.new(2.2, 1.2, 1.5)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = petPart
+	weld.Part1 = hrp
+	weld.Parent = petPart
+	local label = Instance.new("BillboardGui")
+	label.Name = "PetLabel"
+	label.Size = UDim2.new(0, 120, 0, 30)
+	label.StudsOffset = Vector3.new(0, 1.5, 0)
+	label.AlwaysOnTop = true
+	label.Parent = petPart
+	local tl = Instance.new("TextLabel")
+	tl.Size = UDim2.new(1,0,1,0)
+	tl.BackgroundTransparency = 1
+	tl.TextScaled = true
+	tl.TextColor3 = Color3.new(1,1,1)
+	tl.TextStrokeTransparency = 0.3
+	tl.Text = petName or "Mascota"
+	tl.Parent = label
 end
 
 -- Función para dar mascota al jugador
@@ -825,29 +938,27 @@ local function givePetToPlayer(player, petName, rarity)
 	end
 
 	if equippedCount >= maxSlots then
-		-- Guardar en inventario (aún no implementado visualmente, solo lógica)
-		local inventoryFolder = player:FindFirstChild("Inventory")
-		if not inventoryFolder then
-			inventoryFolder = Instance.new("Folder")
-			inventoryFolder.Name = "Inventory"
-			inventoryFolder.Parent = player
+		local inventory = player:FindFirstChild("PetInventory")
+		if not inventory then
+			inventory = Instance.new("Folder")
+			inventory.Name = "PetInventory"
+			inventory.Parent = player
 		end
 		local petValue = Instance.new("StringValue")
-		petValue.Name = petName .. "_" .. rarity
-		petValue.Parent = inventoryFolder
-		return "guardado_en_inventario"
+		petValue.Name = "PetName"
+		petValue.Value = petName .. " (" .. rarity .. ")"
+		petValue.Parent = inventory
+		return "inventario"
 	end
 
--- Crear mascota en la carpeta del jugador
 	local petValue = Instance.new("StringValue")
 	petValue.Name = "PetName"
 	petValue.Value = petName .. " (" .. rarity .. ")"
 	petValue.Parent = petsFolder
 
--- Equipar la mascota automáticamente
 	player.leaderstats.EquippedPet.Value = petName
+	attachPetVisual(player, petName)
 
-	-- Actualizar multiplicador de mascotas
 	local petMultiplier = calculateTotalMultiplier(player)
 	player.leaderstats.PetMultiplier.Value = petMultiplier
 
@@ -855,163 +966,6 @@ local function givePetToPlayer(player, petName, rarity)
 end
 
 -- Función para procesar compra de huevo
-local function processEggPurchase(player, eggType)
-	local egg = EGG_CONFIG[eggType]
-	if not egg then return false, "Tipo de huevo no válido" end
-
-	-- Verificar costo en monedas
-	local coins = player.leaderstats:FindFirstChild("Coins")
-	if not coins then return false, "Error: no hay leaderstats" end
-
-	if coins.Value < egg.CostCoins then
-		return false, "No tienes suficientes Coins para comprar este huevo"
-	end
-
-	-- Verificar costo en caramelos (si tiene costo)
-	if egg.CostCandies then
-		local candies = player.leaderstats:FindFirstChild("Candies")
-		if not candies then return false, "Error: no hay Candies" end
-		if candies.Value < egg.CostCandies then
-			return false, "No tienes suficientes Candies para comprar este huevo"
-		end
-	end
-
-	-- Descontar monedas
-	coins.Value = coins.Value - egg.CostCoins
-
-	-- Si tiene costo en caramelos, descontarlos también
-	if egg.CostCandies then
-		local candies = player.leaderstats:FindFirstChild("Candies")
-		candies.Value = candies.Value - egg.CostCandies
-	end
-
-	-- Abrir huevo y determinar rareza
-	local rarity = determineRarity(egg.Rarities)
-	local petName = generatePetName(rarity)
-
-	-- Dar mascota al jugador
-	local result = givePetToPlayer(player, petName, rarity)
-
-	return true, "¡Abriste un " .. egg.Name .. " y obtuviste una mascota " .. rarity .. "!"
-end
-
--- Función para calcular el multiplicador total de mascotas equipadas
-local function calculateTotalMultiplier(player)
-	local multiplier = 1
-	local petsFolder = player:FindFirstChild("Pets")
-	if not petsFolder then return multiplier end
-
-	for _, child in pairs(petsFolder:GetChildren()) do
-		if child:IsA("StringValue") then
-			-- Nombre formateado: "PetName (Rarity)"
-			local nameText = child.Value
-			local rarity = "Common" -- default
-			if nameText then
-				-- Extraer rareza del string "PetName (Rarity)"
-				local parts = nameText:split(" ")
-				if #parts >= 2 then
-					rarity = parts[#parts]:gsub("%(", ""):gsub("%)", "")
-				end
-			end
-			local rarityMulti = MultiplierConfig[rarity] or 1
-			multiplier = multiplier + rarityMulti
-		end
-	end
-
-	return multiplier
-end
-
--- Función para determinar rareza aleatoria basada en pesos
-local function determineRarity(rarityTable)
-	local totalWeight = 0
-	for rarity, weight in pairs(rarityTable) do
-		totalWeight = totalWeight + weight
-	end
-
-	local random = math.random(1, totalWeight)
-	local currentWeight = 0
-
-	for rarity, weight in pairs(rarityTable) do
-		currentWeight = currentWeight + weight
-		if random <= currentWeight then
-			return rarity
-		end
-	end
-
-	-- Fallback a Common
-	return "Common"
-end
-
--- Función para generar nombre de mascota basado en rareza
-local function generatePetName(rarity)
-	local baseNames = {
-		Common = "Dulce",
-		Rare = "Floral",
-		Epic = "Estelar",
-		Legendary = "Mítico"
-	}
-
-	local suffixes = {
-		Common = {"Picotón", "Blando", "Pequeño"},
-		Rare = {"Resplandeciente", "Veloz", "Coloreado"},
-		Epic = {"Arcángel", "Mágico", "Divino"},
-		Legendary = {"Sagrado", "Eterno", "Infinito"}
-	}
-
-	local base = baseNames[rarity]
-	local suffix = suffixes[rarity][math.random(1, #suffixes[rarity])]
-
-	return base .. " " .. suffix
-end
-
--- Función para dar mascota al jugador
-local function givePetToPlayer(player, petName, rarity)
-	-- Crear carpeta de mascotas si no existe
-	local petsFolder = player:FindFirstChild("Pets")
-	if not petsFolder then
-		petsFolder = Instance.new("Folder")
-		petsFolder.Name = "Pets"
-		petsFolder.Parent = player
-	end
-
-	-- Verificar límite de mascotas equipadas
-	local equippedCount = 0
-	local maxSlots = 3 + (player:FindFirstChild("ExtraPetSlots") and player.ExtraPetSlots.Value or 0)
-	for _, child in pairs(petsFolder:GetChildren()) do
-		if child:IsA("StringValue") then
-			equippedCount = equippedCount + 1
-		end
-	end
-
-	if equippedCount >= maxSlots then
-		-- Guardar en inventario (aún no implementado visualmente, solo lógica)
-		local inventoryFolder = player:FindFirstChild("Inventory")
-		if not inventoryFolder then
-			inventoryFolder = Instance.new("Folder")
-			inventoryFolder.Name = "Inventory"
-			inventoryFolder.Parent = player
-		end
-		local petValue = Instance.new("StringValue")
-		petValue.Name = petName .. "_" .. rarity
-		petValue.Parent = inventoryFolder
-		return "guardado_en_inventario"
-	end
-
--- Crear mascota en la carpeta del jugador
-	local petValue = Instance.new("StringValue")
-	petValue.Name = "PetName"
-	petValue.Value = petName .. " (" .. rarity .. ")"
-	petValue.Parent = petsFolder
-
--- Equipar la mascota automáticamente
-	player.leaderstats.EquippedPet.Value = petName
-
-	-- Actualizar multiplicador de mascotas
-	local petMultiplier = calculateTotalMultiplier(player)
-	player.leaderstats.PetMultiplier.Value = petMultiplier
-
-	return "equipado"
-end
 
 -- Función para dar mascota inicial al jugador
 local function giveStartingPet(player)
@@ -1187,121 +1141,210 @@ end
 
 -- Ejecutar init
 init()
--- Decoración Halloween: lápidas, árboles secos, valla, farolas
--- Usando partes de Roblox con Materiales temáticos
 
--- Árboles de Navidad
-local tombstoneColors = {
-    BrickColor.new("Dark green").Color,
-    BrickColor.new("Forest green").Color,
-    BrickColor.new("Emerald green").Color
-}
-local tombstoneTemplates = {}
-for _, color in ipairs(tombstoneColors) do
-    local template = Instance.new("Part")
-    template.Name = "ChristmasTree"
-    template.Size = Vector3.new(3, 0.5, 3)
-    template.Anchored = true
-    template.CanCollide = true
-    template.Material = Enum.Material.Grass
-    template.Color = color
-    template.Parent = Workspace
-    table.insert(tombstoneTemplates, template)
+-- ============================================
+-- Decoración temática (Christmas / Halloween)
+-- controlada por ACTIVE_THEME al inicio del script
+-- ============================================
+
+local function createThemeTrees()
+	if ACTIVE_THEME == "Christmas" then
+		-- Árboles de Navidad (tronco + copa)
+		for i = 1, 8 do
+			local trunk = Instance.new("Part")
+			trunk.Name = "ChristmasTreeTrunk"
+			trunk.Size = Vector3.new(1, 4, 1)
+			trunk.Anchored = true
+			trunk.CanCollide = true
+			trunk.Material = Enum.Material.Wood
+			trunk.Color = BrickColor.new("Brown").Color
+			trunk.CFrame = CFrame.new(math.random(-20, 20), 2, math.random(-20, 20))
+			trunk.Parent = Workspace
+
+			local leaves = Instance.new("Part")
+			leaves.Name = "ChristmasTree"
+			leaves.Shape = Enum.PartType.Ball
+			leaves.Size = Vector3.new(5, 6, 5)
+			leaves.Anchored = true
+			leaves.CanCollide = false
+			leaves.Material = Enum.Material.Grass
+			leaves.Color = T.treeLeafColor.Color
+			leaves.CFrame = trunk.CFrame * CFrame.new(0, 4, 0)
+			leaves.Parent = Workspace
+
+			local star = Instance.new("Part")
+			star.Name = "TreeStar"
+			star.Shape = Enum.PartType.Ball
+			star.Size = Vector3.new(0.8, 0.8, 0.8)
+			star.Anchored = true
+			star.CanCollide = false
+			star.Material = Enum.Material.Neon
+			star.Color = Color3.fromRGB(255, 230, 80)
+			star.CFrame = leaves.CFrame * CFrame.new(0, 3.2, 0)
+			star.Parent = Workspace
+		end
+	else
+		-- Árboles secos (Halloween)
+		for i = 1, 8 do
+			local tree = Instance.new("Part")
+			tree.Name = "DeadTree"
+			tree.Size = Vector3.new(1, 8, 1)
+			tree.Anchored = true
+			tree.CanCollide = false
+			tree.Material = Enum.Material.Wood
+			tree.Color = T.treeLeafColor.Color
+			tree.CFrame = CFrame.new(math.random(-15, 15), 4, math.random(-15, 15))
+			tree.Parent = Workspace
+		end
+	end
 end
 
--- Posicionar lápidas en círculo alrededor del mapa
-local function placeChristmasTrees()
-    for i, template in ipairs(tombstoneTemplates) do
-        local angle = (i / #tombstoneTemplates) * math.pi * 2
-        local radius = 12
-        local x = math.cos(angle) * radius
-        local z = math.sin(angle) * radius
-        template.CFrame = CFrame.new(x, 0.5, z)
-    end
-end
-
--- Árboles secos
-local function createChristmasTrees()
-    for i = 1, 8 do
-        local tree = Instance.new("Part")
-        tree.Name = "ChristmasTree"
-        tree.Size = Vector3.new(1, 8, 1)
-        tree.Anchored = true
-        tree.CanCollide = false
-        tree.Material = Enum.Material.Wood
-        tree.Color = BrickColor.new("Dark green").Color
-        tree.CFrame = CFrame.new(math.random(-15, 15), 4, math.random(-15, 15))
-        tree.Parent = Workspace
-    end
-end
-
--- Valla de hierro
 local function createFence()
-    for i = 1, 16 do
-        local fencePart = Instance.new("Part")
-        fencePart.Name = "FenceSection"
-        fencePart.Size = Vector3.new(1, 5, 0.2)
-        fencePart.Anchored = true
-        fencePart.CanCollide = true
-        fencePart.Material = Enum.Material.Iron
-        fencePart.Color = BrickColor.new("White").Color
-        local posX = (i - 1) % 4 * 5 - 15
-        local posZ = math.floor((i - 1) / 4) * 5 - 15
-        fencePart.CFrame = CFrame.new(posX, 2.5, posZ)
-        fencePart.Parent = Workspace
-    end
+	for i = 1, 16 do
+		local fencePart = Instance.new("Part")
+		fencePart.Name = "FenceSection"
+		fencePart.Size = Vector3.new(1, 5, 0.2)
+		fencePart.Anchored = true
+		fencePart.CanCollide = true
+		fencePart.Material = Enum.Material.Iron
+		fencePart.Color = T.fenceColor.Color
+		local posX = (i - 1) % 4 * 5 - 15
+		local posZ = math.floor((i - 1) / 4) * 5 - 15
+		fencePart.CFrame = CFrame.new(posX, 2.5, posZ)
+		fencePart.Parent = Workspace
+	end
 end
 
--- Farolas con PointLight
 local function createLanterns()
-    for i = 1, 12 do
-        local lantern = Instance.new("Part")
-        lantern.Name = "Lantern"
-        lantern.Size = Vector3.new(0.5, 1, 0.5)
-        lantern.Anchored = true
-        lantern.CanCollide = false
-        lantern.Material = Enum.Material.Neon
-        lantern.Color = Color3.fromRGB(255, 255, 0)
-        local angle = i * 0.5
-        local posX = math.cos(angle) * 10
-        local posZ = math.sin(angle) * 10
-        lantern.CFrame = CFrame.new(posX, 2, posZ)
-        lantern.Parent = Workspace
-        
-        -- PointLight attached to lantern
-        local light = Instance.new("PointLight")
-        light.Parent = lantern
-        light.Range = 10
-        light.Color = Color3.fromRGB(255, 100, 0)
-        light.Intensity = 1
-    end
+	for i = 1, 12 do
+		local lantern = Instance.new("Part")
+		lantern.Name = "Lantern"
+		lantern.Size = Vector3.new(0.5, 1, 0.5)
+		lantern.Anchored = true
+		lantern.CanCollide = false
+		lantern.Material = Enum.Material.Neon
+		lantern.Color = T.lanternColor
+		local angle = i * 0.5
+		local posX = math.cos(angle) * 10
+		local posZ = math.sin(angle) * 10
+		lantern.CFrame = CFrame.new(posX, 2, posZ)
+		lantern.Parent = Workspace
+
+		local light = Instance.new("PointLight")
+		light.Parent = lantern
+		light.Range = 10
+		light.Color = T.lanternLightColor
+		light.Brightness = 1
+	end
 end
 
--- Configurar música de Halloween desde Creator Store
-local function setupHalloweenMusic()
-    local sound = Instance.new("Sound")
-    sound.Name = "HalloweenMusic"
-    sound.SoundId = "rbxassetid://183152967" -- Example Christmas music ID from Creator Store
-    sound.Loop = true
-    sound.Volume = 0.5
-    sound.Parent = Lighting
-    sound:Play()
+local function setupThemeMusic()
+	local sound = Instance.new("Sound")
+	sound.Name = T.musicName
+	sound.SoundId = T.musicId
+	sound.Looped = true
+	sound.Volume = 0.35
+	sound.Parent = Workspace
+	sound:Play()
 end
 
--- Ejecutar todas las funciones de decoración
-placeChristmasTrees()
-createChristmasTrees()
+local function createSnow()
+	if ACTIVE_THEME ~= "Christmas" then return end
+	local emitterPart = Instance.new("Part")
+	emitterPart.Name = "SnowEmitter"
+	emitterPart.Size = Vector3.new(80, 1, 80)
+	emitterPart.Position = Vector3.new(0, 40, 0)
+	emitterPart.Anchored = true
+	emitterPart.CanCollide = false
+	emitterPart.Transparency = 1
+	emitterPart.Parent = Workspace
+
+	local snow = Instance.new("ParticleEmitter")
+	snow.Name = "Snow"
+	snow.Texture = "" -- default particle (no external asset required)
+	snow.Rate = 80
+	snow.Lifetime = NumberRange.new(6, 10)
+	snow.Speed = NumberRange.new(2, 4)
+	snow.SpreadAngle = Vector2.new(20, 20)
+	snow.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.2),
+		NumberSequenceKeypoint.new(1, 0.1),
+	})
+	snow.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.2),
+		NumberSequenceKeypoint.new(1, 0.8),
+	})
+	snow.Acceleration = Vector3.new(0, -2, 0)
+	snow.Parent = emitterPart
+end
+
+local function createCandyCanes()
+	if ACTIVE_THEME ~= "Christmas" then return end
+	for i = 1, 10 do
+		local cane = Instance.new("Part")
+		cane.Name = "CandyCane"
+		cane.Size = Vector3.new(0.4, 4, 0.4)
+		cane.Anchored = true
+		cane.CanCollide = true
+		cane.Material = Enum.Material.SmoothPlastic
+		cane.Color = Color3.fromRGB(255, 255, 255)
+		local angle = (i / 10) * math.pi * 2
+		cane.CFrame = CFrame.new(math.cos(angle) * 18, 2, math.sin(angle) * 18)
+		cane.Parent = Workspace
+
+		local stripe = Instance.new("Part")
+		stripe.Name = "CandyStripe"
+		stripe.Size = Vector3.new(0.45, 0.6, 0.45)
+		stripe.Anchored = true
+		stripe.CanCollide = false
+		stripe.Material = Enum.Material.Neon
+		stripe.Color = Color3.fromRGB(220, 30, 30)
+		stripe.CFrame = cane.CFrame * CFrame.new(0, 0.5, 0)
+		stripe.Parent = Workspace
+	end
+end
+
+local function createGiftBoxes()
+	if ACTIVE_THEME ~= "Christmas" then return end
+	local giftColors = {
+		Color3.fromRGB(220, 30, 30),
+		Color3.fromRGB(30, 160, 60),
+		Color3.fromRGB(40, 120, 220),
+	}
+	for i = 1, 6 do
+		local box = Instance.new("Part")
+		box.Name = "GiftBox"
+		box.Size = Vector3.new(2, 2, 2)
+		box.Anchored = true
+		box.CanCollide = true
+		box.Material = Enum.Material.SmoothPlastic
+		box.Color = giftColors[((i - 1) % #giftColors) + 1]
+		box.CFrame = CFrame.new(math.random(-15, 15), 1, math.random(-15, 15))
+		box.Parent = Workspace
+
+		local ribbon = Instance.new("Part")
+		ribbon.Name = "GiftRibbon"
+		ribbon.Size = Vector3.new(2.1, 0.2, 0.4)
+		ribbon.Anchored = true
+		ribbon.CanCollide = false
+		ribbon.Material = Enum.Material.Neon
+		ribbon.Color = Color3.fromRGB(255, 215, 0)
+		ribbon.CFrame = box.CFrame * CFrame.new(0, 1, 0)
+		ribbon.Parent = Workspace
+	end
+end
+
+-- Ejecutar decoración temática
+createThemeTrees()
 createFence()
 createLanterns()
-setupHalloweenMusic()
+setupThemeMusic()
+createSnow()
+createCandyCanes()
+createGiftBoxes()
 
 -- Efecto Legendary: ParticleEmitter + PointLight
 -- Este efecto se aplica en Roblox cuando una mascota es Legendary
 -- No use emission de Blender - el efecto se maneja aquí en el servidor
 -- Ejemplo de cómo aplicarlo a una parte:
 -- local pe = Instance.new("ParticleEmitter")
--- pe.Texture = "rbxassetid://239768948" -- sparkle texture
--- pe.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255))
--- pe.Lifetime = NumberRange.new(5, 10)
--- pe.Rate = 10
--- pe.Parent = modelPart

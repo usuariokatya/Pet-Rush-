@@ -87,3 +87,28 @@ This project creates all 3D models from scratch using Blender's Python API (bpy)
 - ✅ Política de licencia: creado por el desarrollador, uso comercial gratuito
 - ✅ Cumple con los presupuestos de triángulos especificados
 - ✅ Formato .blend (editable) y .fbx (para Roblox) generados
+
+## Modelos Navidad (generados por script Blender CLI, mismo método procedural)
+- `Reno_{Common,Rare,Epic,Legendary}.fbx` - original, generado por script (reno con astas y nariz roja)
+- `MunecoNieve_{Common,Rare,Epic,Legendary}.fbx` - original, generado por script (cuerpo+ cabeza + sombrero)
+- `GatoElfo_{Common,Rare,Epic,Legendary}.fbx` - original, generado por script (gato con gorro elfo)
+- `BolaNavidad_{Common,Rare,Epic,Legendary}.fbx` - original, generado por script (esfera + capuchón dorado)
+- `CandyCane_Collectible.fbx` - original, generado por script (bastón de caramelo)
+- `GiftBox_Collectible.fbx` - original, generado por script (caja de regalo con cinta)
+
+Script fuente: `PetRush/assets/blender/build_models.py`
+Comando reproducible (macOS):
+`/Applications/Blender.app/Contents/MacOS/Blender --background --python PetRush/assets/blender/build_models.py`
+
+## Audio (Roblox Creator Store / APM Music — verificado via MCP GetProductInfo)
+- `rbxassetid://1839945406` **"Jingle Bells"** — APMOfficial / Juice Music. AssetTypeId=3 (Audio). IsPublicDomain=true. IsForSale=false. Creator Store: https://create.roblox.com/store/asset/1839945406/Jingle-Bells
+  - Uso: música de fondo del tema Christmas (`Theme.luau` / `ServerScript.server.luau`). Reproducible en experiencias (APM public domain en Roblox).
+- `rbxassetid://1848354536` **"Relaxed Scene"** — APMOfficial / Themes International. AssetTypeId=3 (Audio). IsPublicDomain=true. IsForSale=false. https://create.roblox.com/store/asset/1848354536
+  - Uso: reservado como fallback/tema alternativo.
+- ~~`rbxassetid://183152967`~~ **DESCARTADO / NO USAR** — verificado por MCP: Name="Lugar de dampfireskull623", AssetTypeId=9 (Place), Creator=dampfireskull623, IsPublicDomain=false. **No es un audio** y no es reproducible como SoundId. Reemplazado por 1839945406.
+
+## Estado de importación a Roblox Studio
+- FBX generados localmente: **34 archivos** en `PetRush/assets/blender/exports/` (16 Halloween + 16 Navidad mascotas + 2 collectibles Navidad).
+- Importación a Studio: **PENDIENTE** (no se subieron a Roblox en esta sesión; requiere upload de assets / Open Cloud o import manual por Asset Manager).
+- `AssetIds` en `ServerScript.server.luau`: **placeholders** (`rbxassetid://00000000`) hasta completar importación.
+- Previews PNG: los 32 previews existentes corresponden al set Halloween; previews de Navidad no regenerados en esta sesión.
