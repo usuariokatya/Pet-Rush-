@@ -66,3 +66,8 @@ Resultado en esta sesión: **71 comprobaciones correctas, 0 fallos**.
 ```bash
 git checkout archivo-halloween-v5
 ```
+
+## Créditos
+
+- Juego creado por **Katya**.
+- Con asistencia de herramientas de IA (**OpenCode** y **Claude**) para apoyo en código y modelos.
