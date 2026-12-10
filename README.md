@@ -2,18 +2,21 @@
 
 Juego de Roblox navideño de coleccionar y mascotas (estilo pet simulator). Objetivo: publicarlo antes del 31 de diciembre de 2026.
 
-> **Este README es provisional (hito 1).** Se completa al final con el juego, probabilidades, mascotas, habilidades y guía de publicación.
+> README actualizado durante la iteración de diseño (rama `diseno-navidad`, 2026-12-10). No se ha probado en Play en esta sesión.
 
 ## Estado (honesto)
 
 | Qué | Estado |
 |---|---|
 | Archivo del trabajo anterior | **Hecho.** Etiqueta `archivo-halloween-v5` y copia en `archivo/` |
-| Código nuevo en `PetRush2/` | **Escrito.** Base reutilizada de hoy, aún sin tema navideño |
-| Build con Rojo | **Generado** en el entorno de desarrollo (`build/`, no se sube a git) |
-| Pruebas de lógica fuera de Roblox | **71/71 correctas** |
-| Probado en Play (Studio) | **No.** Nada de `PetRush2/` se ha probado todavía en Roblox Studio |
-| Música, modelos 3D, habilidades, tema navideño | **Pendiente** |
+| Hito 1 (código base PetRush2) | **Hecho / en git.** Commit `465e37a` en `main` y subido a `origin/main` |
+| Diseño navideño del escenario (mapa) | **Código escrito** en `PetRush2/src/server/MapBuilder.luau` (rama `diseno-navidad`). **No probado en Play.** |
+| Lógica de juego (monedas, mascotas, cajas, tienda, guardado) | **Sin cambios** en esta iteración de diseño |
+| Build con Rojo (h2) | **Generado** localmente: `build/PetRush-Navidad-2.0.0-h2.rbxl` (no se sube a git). h1 no se pisa |
+| Pruebas de lógica fuera de Roblox | **Pasadas.** 71/71 correctas, 0 fallos (`PetRush2/tests/logic_test.luau`) |
+| `stylua --check` | **No ejecutado** (stylua no está instalado en este Mac) |
+| Probado en Play (Studio) | **No.** Falta abrir el `.rbxl` en Roblox Studio y validar visualmente + Output |
+| Música, modelos 3D importados, habilidades nuevas | **Pendiente / no incluido.** No se añadieron IDs de música |
 
 ## Estructura
 
@@ -26,17 +29,37 @@ PetRush2/       Juego nuevo
   src/client    Interfaz y efectos
   tests/        Pruebas de lógica
   assets/       Scripts de Blender
-docs/           Guías (PUBLICAR.md al final)
+docs/           Notas/cambios (CHANGELOG.md)
 build/          Salida de Rojo (ignorada por git)
 ```
+
+## Diseño navideño (rama `diseno-navidad`, no probado en Play)
+
+Implementado en `PetRush2/src/server/MapBuilder.luau` (solo visual, sin tocar lógica):
+- Plaza central con árbol de Navidad grande, estrella, luces/guirnalda y regalos.
+- Caminos con farolas tipo bastón de caramelo y guirnaldas con luz cálida.
+- Casitas con nieve y tejado a dos aguas (función común de casa) + taller de Santa con regalos.
+- Pinos, muñecos de nieve, regalos, bancos y lago helado.
+- Nieve (`ParticleEmitter`), niebla suave, atardecer invernal, paleta rojo/verde/dorado/blanco.
+- Rendimiento: pocas piezas, `Anchored`, `CanCollide` solo donde hace falta, sin scripts por decoración.
 
 ## Generar el build
 
 ```bash
-rojo build PetRush2/default.project.json -o build/PetRush-Navidad-2.0.0-h1.rbxl
+cd "/Users/katya/Roblox Juegos PetRush/PetRush-hito1-extracted/Pet-Rush-"
+rojo build PetRush2/default.project.json -o build/PetRush-Navidad-2.0.0-h2.rbxl
 ```
 
 Después, en Roblox Studio: **File → Open from File…** y elige ese `.rbxl`. Cada versión nueva lleva un nombre distinto.
+
+## Pruebas de lógica (fuera de Roblox)
+
+```bash
+cd PetRush2/tests/harness
+cargo run --release -- ../../src ../logic_test.luau
+```
+
+Resultado en esta sesión: **71 comprobaciones correctas, 0 fallos**.
 
 ## Recuperar el trabajo anterior
 

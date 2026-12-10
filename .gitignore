@@ -22,3 +22,7 @@ build/
 # Secrets
 *.env
 .secrets
+
+# Rust test harness
+PetRush2/tests/harness/target/
+PetRush2/tests/harness/Cargo.lock
