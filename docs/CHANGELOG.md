@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased] - rama `modelos-musica` (2026-12-10)
+
+### Añadido (assets/música, sin tocar lógica)
+- `PetRush2/assets/blender/incoming/` y `PetRush2/assets/blender/exports/` preparados para flujo de importación.
+- Pack descargado (CC0): **KayKit Holiday Bits 1.0** (Kay Lousberg, CC0) para uso como fuente de modelos navideños.
+- Script Blender: `PetRush2/assets/blender/process_holiday_assets.py` (importa FBX, limpia, aplica transforms, normaliza escala/origen, decima a <=1500 tris cuando aplica, exporta FBX + preview PNG 512x512).
+- 10 FBX exportados + previews PNG 512x512 en `PetRush2/assets/blender/exports/` (ver tabla/rutas en `ASSETS_LICENSES.md`).
+- Música (código, sin IDs inventados): `PetRush2/src/client/Music.luau` (lista vacía por defecto, volumen 0.25, reproducción aleatoria, sin IDs). Botón de silencio en HUD (`PetRush2/src/client/HUD.luau`) e inicio en `init.client.luau`.
+- Herramienta de verificación: `PetRush2/tools/verify_audio_ids.lua` (Command Bar de Studio; usa `MarketplaceService:GetProductInfo` y muestra nombre/creador/AssetTypeId/disponibilidad). Plantilla de audio en `ASSETS_LICENSES.md`.
+
+### Pendiente
+- Importar los FBX exportados en Roblox Studio (Asset Manager / Bulk Import) y devolver IDs; aún no importados en esta sesión.
+- Elegir IDs de música en Creator Store (infantil, sin copyright comercial) y verificarlos con el script antes de cablear.
+- Probar h3 en Roblox Studio Play (no probado aquí).
+
 ## [Unreleased] - rama `diseno-navidad` (2026-12-10)
 
 ### Cambiado (solo diseño/escenario)

@@ -13,10 +13,12 @@ Juego de Roblox navideño de coleccionar y mascotas (estilo pet simulator). Obje
 | Diseño navideño del escenario (mapa) | **Código escrito** en `PetRush2/src/server/MapBuilder.luau` (rama `diseno-navidad`). **No probado en Play.** |
 | Lógica de juego (monedas, mascotas, cajas, tienda, guardado) | **Sin cambios** en esta iteración de diseño |
 | Build con Rojo (h2) | **Generado** localmente: `build/PetRush-Navidad-2.0.0-h2.rbxl` (no se sube a git). h1 no se pisa |
+| Modelos 3D (FBX/preview, rama `modelos-musica`) | **Generados (código/assets locales).** 10 FBX + 10 PNG preview desde KayKit Holiday Bits (CC0). **No importados en Roblox Studio** (falta Bulk Import y IDs). |
+| Música | **Código listo, sin IDs.** `Music.luau` + botón silencio + script de verificación. No se han añadido IDs (pendiente elegir/verificar). |
+| Build con Rojo (h3) | **Generado** localmente: `build/PetRush-Navidad-2.0.0-h3.rbxl` (no se sube a git). h1/h2 no se pisan |
 | Pruebas de lógica fuera de Roblox | **Pasadas.** 71/71 correctas, 0 fallos (`PetRush2/tests/logic_test.luau`) |
 | `stylua --check` | **No ejecutado** (stylua no está instalado en este Mac) |
-| Probado en Play (Studio) | **No.** Falta abrir el `.rbxl` en Roblox Studio y validar visualmente + Output |
-| Música, modelos 3D importados, habilidades nuevas | **Pendiente / no incluido.** No se añadieron IDs de música |
+| Probado en Play (Studio) | **No.** Falta abrir el `.rbxl` h3 en Roblox Studio y validar visualmente + Output |
 
 ## Estructura
 
@@ -33,6 +35,14 @@ docs/           Notas/cambios (CHANGELOG.md)
 build/          Salida de Rojo (ignorada por git)
 ```
 
+## Modelos 3D y música (rama `modelos-musica`, no probado en Play)
+
+- FBX/preview generados (CC0, KayKit Holiday Bits): `PetRush2/assets/blender/exports/` y `PetRush2/assets/blender/exports/previews/`.
+- Script Blender: `PetRush2/assets/blender/process_holiday_assets.py`.
+- Script de verificación de audio (Studio Command Bar): `PetRush2/tools/verify_audio_ids.lua`.
+- Módulo de música: `PetRush2/src/client/Music.luau` (volumen 0.25 por defecto, aleatorio, botón silencio en HUD). **Sin IDs configurados**.
+- Pendiente: que Katya importe FBX en Studio y pase IDs; que Katya elija IDs de música y se verifiquen antes de usarlos.
+
 ## Diseño navideño (rama `diseno-navidad`, no probado en Play)
 
 Implementado en `PetRush2/src/server/MapBuilder.luau` (solo visual, sin tocar lógica):
@@ -47,7 +57,7 @@ Implementado en `PetRush2/src/server/MapBuilder.luau` (solo visual, sin tocar l�
 
 ```bash
 cd "/Users/katya/Roblox Juegos PetRush/PetRush-hito1-extracted/Pet-Rush-"
-rojo build PetRush2/default.project.json -o build/PetRush-Navidad-2.0.0-h2.rbxl
+rojo build PetRush2/default.project.json -o build/PetRush-Navidad-2.0.0-h3.rbxl
 ```
 
 Después, en Roblox Studio: **File → Open from File…** y elige ese `.rbxl`. Cada versión nueva lleva un nombre distinto.

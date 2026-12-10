@@ -6,6 +6,7 @@ local TweenService = game:GetService("TweenService")
 
 local State = require(script.Parent.State)
 local UI = require(script.Parent.UI)
+local Music = require(script.Parent.Music)
 
 local HUD = {}
 
@@ -127,6 +128,29 @@ local function build(gui: ScreenGui)
 		BackgroundTransparency = 1,
 		Parent = gui,
 	}, { UI.List(Enum.FillDirection.Horizontal, 8) })
+
+	-- Botón de música/silencio (abajo a la derecha). No reproduce nada si no hay IDs configurados.
+	local musicButton = UI.Button({
+		Name = "MusicToggle",
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -12, 1, -12),
+		Size = UDim2.fromOffset(132, 48),
+		Text = "🔇 Música: OFF",
+		BackgroundColor3 = UI.Colors.PanelLight,
+		ZIndex = 20,
+		Parent = gui,
+	})
+	local function refreshMusicButton()
+		musicButton.Text = if Music.IsEnabled() then "🔊 Música: ON" else "🔇 Música: OFF"
+	end
+	refreshMusicButton()
+	musicButton.Activated:Connect(function()
+		Music.Toggle()
+		refreshMusicButton()
+		if Music.IsEnabled() and #Music.TrackIds == 0 then
+			HUD.Toast("Música no configurada (faltan IDs verificados).", "warn")
+		end
+	end)
 
 	-- Avisos (abajo al centro).
 	toastHolder = UI.Create("Frame", {
