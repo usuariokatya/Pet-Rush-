@@ -30,13 +30,14 @@
 ### 1) KayKit : Holiday Bits
 - **Pack:** KayKit : Holiday Bits (Holiday Bits 1.0)
 - **Autor:** Kay Lousberg (KayKit) — https://kaylousberg.com/
-- **URL fuente:** https://kaylousberg.itch.io/holiday-bits
+- **Origen oficial:** https://kaylousberg.itch.io/holiday-bits
+- **Fuente de descarga usada en esta sesión (espejo):** https://github.com/GeorgeQLe/assets-kaykit-3d-props (paquete `holiday-bits-1.0`, clon local en `PetRush2/assets/blender/incoming/`, ignorado por git)
 - **Licencia:** Creative Commons Zero (CC0) / CC0 1.0 Universal (dominio público). "Free for personal and commercial use, no attribution required."
-- **Prueba/licencia incluida:** `LICENSES/KayKit-CC0-License.txt` en el mirror descargado; página itch.io indica "Asset license: Creative Commons Zero v1.0 Universal".
+- **Prueba/licencia incluida:** `LICENSES/KayKit-CC0-License.txt` en el espejo descargado; página oficial itch.io indica "Asset license: Creative Commons Zero v1.0 Universal".
 - **Fecha de descarga/registro:** 2026-12-10
-- **Archivos fuente usados (FBX originales):** desde `KayKit Holiday Bits 1.0/Assets/fbx(unity)/` (mirror git: https://github.com/GeorgeQLe/assets-kaykit-3d-props, paquete `holiday-bits-1.0`).
+- **Archivos fuente usados (FBX originales):** desde `KayKit Holiday Bits 1.0/Assets/fbx(unity)/` (espejo GeorgeQLe/assets-kaykit-3d-props).
 - **Uso:** base para generar FBX limpios para importar en Roblox Studio (Asset Manager / Bulk Import).
-- **Notas:** no se redistribuyen como pack de assets; se usan como modelos dentro del juego. El clone completo se descargó localmente en `PetRush2/assets/blender/incoming/` (ignorado por git).
+- **Notas:** no se redistribuyen como pack de assets; se usan como modelos dentro del juego. Se dejó constancia explícita de que la descarga fue desde el espejo y que el origen oficial es itch.io de Kay Lousberg.
 
 ## Modelos 3D exportados para Roblox (generados en esta rama)
 Generados con Blender 5.2.3 LTS por script (`PetRush2/assets/blender/process_holiday_assets.py`) a partir de KayKit Holiday Bits (CC0). Limpieza: solo mallas, transformaciones aplicadas, normales consistentes, origen abajo-centro, escala uniforme (studs aprox), decimación a <=1500 triángulos cuando aplica. Sin cámaras/luces.

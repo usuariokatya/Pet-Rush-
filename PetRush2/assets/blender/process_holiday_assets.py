@@ -4,6 +4,7 @@ import math
 import os
 import sys
 import mathutils
+import shutil
 
 # Usage:
 # blender --background --python process_holiday_assets.py -- <repo_root>
@@ -13,20 +14,24 @@ REPO = argv[0] if argv else os.getcwd()
 INCOMING = os.path.join(REPO, "PetRush2/assets/blender/incoming/assets-kaykit-3d-props/assets/kaykit/holiday-bits-1.0/Assets/fbx(unity)")
 EXPORTS = os.path.join(REPO, "PetRush2/assets/blender/exports")
 PREVIEWS = os.path.join(EXPORTS, "previews")
+TEXTURES = os.path.join(EXPORTS, "textures")
 os.makedirs(EXPORTS, exist_ok=True)
 os.makedirs(PREVIEWS, exist_ok=True)
+os.makedirs(TEXTURES, exist_ok=True)
+TEXTURE_SRC = os.path.join(REPO, "PetRush2/assets/blender/incoming/assets-kaykit-3d-props/assets/kaykit/holiday-bits-1.0/Assets/fbx(unity)/holiday_bits_texture.png")
+TEXTURE_DST = os.path.join(TEXTURES, "holiday_bits_texture.png")
 
 # (output_name, source_fbx, target_max_dim_studs, max_tris)
 # target_max_dim_studs is the desired max dimension in Roblox studs (approx). 
 # We scale uniformly so the object's max dimension equals this.
 ASSETS = [
-    ("christmas_tree_decorated", "christmas_tree_decorated.fbx", 10.0, 1500),
+    ("christmas_tree_decorated", "christmas_tree_decorated.fbx", 10.0, 3000),  # raised: 1500 deteriorated shape
     ("present_red", "present_A_red.fbx", 2.5, 800),
     ("present_green", "present_B_green.fbx", 2.0, 800),
     ("snowman", "snowman_B.fbx", 5.0, 1200),
     ("candycane_large", "candycane_large.fbx", 4.0, 800),
     ("lantern", "lantern_decorated.fbx", 3.5, 1200),
-    ("gingerbread_house", "gingerbread_house_decorated.fbx", 10.0, 1500),
+    ("gingerbread_house", "gingerbread_house_decorated.fbx", 10.0, 3000),  # raised: preserve silhouette
     ("train_locomotive", "train_locomotive.fbx", 4.5, 1500),
     ("gingerbread_man", "gingerbread_man.fbx", 2.5, 800),
     ("snowball_pile", "snowball_pile.fbx", 3.0, 800),
@@ -74,6 +79,7 @@ def join_meshes(meshes, name):
 
 
 def remove_materials(obj):
+    # Intentionally unused: we KEEP materials/UVs for atlas texture.
     obj.data.materials.clear()
 
 
@@ -137,6 +143,30 @@ def uniform_scale_to_max_dim(obj, target):
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     return s
+
+
+def ensure_texture_exported():
+    # Copy atlas texture to exports/textures so FBX imports have a portable texture.
+    if os.path.exists(TEXTURE_SRC):
+        if (not os.path.exists(TEXTURE_DST)) or (os.path.getsize(TEXTURE_DST) != os.path.getsize(TEXTURE_SRC)):
+            shutil.copy2(TEXTURE_SRC, TEXTURE_DST)
+        return TEXTURE_DST
+    return None
+
+
+def repoint_image_paths():
+    # Make image references portable (relative to exports/) and avoid nested absolute garbage.
+    for img in bpy.data.images:
+        if not img:
+            continue
+        name = os.path.basename(img.filepath) if img.filepath else img.name
+        if 'holiday_bits_texture' in name:
+            # Point to local exported texture
+            img.filepath = '//textures/holiday_bits_texture.png'
+            try:
+                img.reload()
+            except Exception:
+                pass
 
 
 def ensure_face_orientation_outside(obj):
@@ -225,6 +255,7 @@ def render_preview(path):
     bpy.ops.render.render(write_still=True)
 
 
+ensure_texture_exported()
 results = []
 for out_name, src_name, target_dim, max_tris in ASSETS:
     src = os.path.join(INCOMING, src_name)
@@ -250,21 +281,12 @@ for out_name, src_name, target_dim, max_tris in ASSETS:
 
     out_fbx = os.path.join(EXPORTS, out_name + ".fbx")
     out_png = os.path.join(PREVIEWS, out_name + ".png")
+    repoint_image_paths()
     export_fbx(obj, out_fbx)
 
     # preview render
     setup_preview_scene(obj)
-    # use a simple clay material for visibility
-    mat = bpy.data.materials.new(name="PreviewMat")
-    mat.use_nodes = True
-    bsdf = mat.node_tree.nodes.get('Principled BSDF')
-    if bsdf:
-        bsdf.inputs['Base Color'].default_value = (0.85, 0.85, 0.88, 1)
-        bsdf.inputs['Roughness'].default_value = 0.6
-    if obj.data.materials:
-        obj.data.materials[0] = mat
-    else:
-        obj.data.materials.append(mat)
+    # Keep original materials/textures so preview reflects real colors.
     render_preview(out_png)
 
     dims = obj.dimensions

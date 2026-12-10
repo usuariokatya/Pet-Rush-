@@ -50,3 +50,12 @@ No añadas nuevas funciones hasta estabilizar el prototipo.
 - Qué pendiente
 - Bloqueos
 - Si cambios guardados y dónde
+## ACTUALIZACIÓN NAVIDAD (prevalece sobre lo anterior si hay conflicto)
+- Objetivo: Pet Rush! navideño, funcional y publicable antes del 31 de diciembre.
+- Repositorio actual: Pet-Rush- (código en PetRush2/). Rutas antiguas de arriba, solo como histórico.
+- No borrar ni sobrescribir trabajo existente. Al editar este archivo, solo añadir.
+- No tocar main, no hacer merge ni push sin mi autorización expresa.
+- Distinguir siempre: código escrito, build generado y prueba real en Studio Play.
+- Solo assets con licencia CC0 y registrados en ASSETS_LICENSES.md.
+- Commits con este trailer:
+  Co-authored-by: opencode-agent[bot] <opencode-agent[bot]@users.noreply.github.com>
