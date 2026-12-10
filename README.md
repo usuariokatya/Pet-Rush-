@@ -1,45 +1,45 @@
-# Pet Rush! (Roblox) — Prototipo
+# 🎄 Pet Rush! (Navidad)
 
-Prototipo jugable en desarrollo para Roblox (Luau). Tema actual: **Navidad** (conmutable a Halloween por código).
+Juego de Roblox navideño de coleccionar y mascotas (estilo pet simulator). Objetivo: publicarlo antes del 31 de diciembre de 2026.
+
+> **Este README es provisional (hito 1).** Se completa al final con el juego, probabilidades, mascotas, habilidades y guía de publicación.
 
 ## Estado (honesto)
 
-- **Código presente:** sí (`PetRush/prototype/ServerScript.server.luau`, `Theme.luau`, `HUDController.client.luau`).
-- **Build generado:** sí (`PetRush/prototype/PetRush-Navidad-v5.rbxlx`, también v3/v4).
-- **Probado en Play (evidencia MCP):** solo se verificó una sesión Play sobre la place vieja abierta en Studio (no v4/v5). v4/v5 **no han sido validados en Play** todavía.
-- **Assets 3D (FBX):** generados localmente en `PetRush/assets/blender/exports/` (incluye Reno, Muñeco de Nieve, Gato Elfo, Bola de Navidad, bastón, caja de regalo). **No importados a Roblox / AssetIds sin rellenar** (se usan partes provisionales con nombre/color).
+| Qué | Estado |
+|---|---|
+| Archivo del trabajo anterior | **Hecho.** Etiqueta `archivo-halloween-v5` y copia en `archivo/` |
+| Código nuevo en `PetRush2/` | **Escrito.** Base reutilizada de hoy, aún sin tema navideño |
+| Build con Rojo | **Generado** en el entorno de desarrollo (`build/`, no se sube a git) |
+| Pruebas de lógica fuera de Roblox | **71/71 correctas** |
+| Probado en Play (Studio) | **No.** Nada de `PetRush2/` se ha probado todavía en Roblox Studio |
+| Música, modelos 3D, habilidades, tema navideño | **Pendiente** |
 
-## Qué incluye el prototipo
+## Estructura
 
-- Mapa base + spawn.
-- Monedas y caramelos coleccionables (servidor) con respawn.
-- HUD: monedas, caramelos, nivel/XP, mascota equipada, botones de tienda/huevos y 3 habilidades con cooldown.
-- Mascotas: nombres por rareza y tema navideño (Reno, Muñeco de Nieve, Gato Elfo, Bola de Navidad), límite de slots, multiplicador.
-- Huevos/cajas de regalo (Common/Rare/Epic) con rarezas.
-- Tienda: 2 mejoras (multiplicador / velocidad) + slot extra.
-- Tema conmutable: `PetRush/prototype/Theme.luau` (`Theme.ACTIVE = "Christmas"` o `"Halloween"`).
-- Decoración navideña en código: árbol, luces, valla, nieve (`ParticleEmitter`), bastones y cajas de regalo.
-- Persistencia: DataStore con `pcall` (guardado seguro en cierre/intervalo).
-
-## Abrir / probar
-
-1. Abrir en Roblox Studio: `PetRush/prototype/PetRush-Navidad-v5.rbxlx` (o regenerar con Rojo).
-2. Pulsar Play en Studio.
-3. Verificar Output, HUD y objetos del mapa (árbol/regalos/bastones/nieve/sonidos).
-
-## Regenerar build (Rojo)
-
-```bash
-/Users/katya/.cargo/bin/rojo build PetRush/prototype/prototype.project.json -o "PetRush/prototype/PetRush-Navidad-v5.rbxlx"
+```
+archivo/        Trabajo anterior (prototipos Halloween/Navidad v3-v5). No se borra.
+PetRush2/       Juego nuevo
+  default.project.json
+  src/shared    Config, datos de mascotas, remotes
+  src/server    Lógica autoritativa (el cliente nunca decide monedas ni recompensas)
+  src/client    Interfaz y efectos
+  tests/        Pruebas de lógica
+  assets/       Scripts de Blender
+docs/           Guías (PUBLICAR.md al final)
+build/          Salida de Rojo (ignorada por git)
 ```
 
-## Modelos 3D (Blender)
+## Generar el build
 
-Script: `PetRush/assets/blender/build_models.py`  
-Genera FBX en `PetRush/assets/blender/exports/` (Blender CLI).
+```bash
+rojo build PetRush2/default.project.json -o build/PetRush-Navidad-2.0.0-h1.rbxl
+```
 
-## Notas / pendientes
+Después, en Roblox Studio: **File → Open from File…** y elige ese `.rbxl`. Cada versión nueva lleva un nombre distinto.
 
-- Importar FBX a Roblox Studio y rellenar `AssetIds` reales en `ServerScript.server.luau`.
-- Validar en Play con evidencia (Output + captura HUD/mapa) sobre la build v4/v5 abierta.
-- El audio `183152967` fue descartado (no es audio público); se usa `1839945406` (Jingle Bells, APM Music, verificado como audio público) documentado en `PetRush/prototype/Assets_LICENSES.md`.
+## Recuperar el trabajo anterior
+
+```bash
+git checkout archivo-halloween-v5
+```

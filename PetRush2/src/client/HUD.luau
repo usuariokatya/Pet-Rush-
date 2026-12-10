@@ -1,0 +1,361 @@
+-- HUD.luau
+-- Interfaz principal: monedas, caramelos, nivel, combo, botones de menú y avisos.
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local State = require(script.Parent.State)
+local UI = require(script.Parent.UI)
+
+local HUD = {}
+
+HUD.Gui = nil :: ScreenGui?
+
+local panels = {}
+local coinsLabel: TextLabel
+local candiesLabel: TextLabel
+local multiplierLabel: TextLabel
+local levelLabel: TextLabel
+local xpFill: Frame
+local comboLabel: TextLabel
+local tempBanner: TextLabel
+local toastHolder: Frame
+local menuHolder: Frame
+local bannerLabel: TextLabel
+
+local comboToken = 0
+local bannerToken = 0
+
+local function chip(parent: Instance, order: number, color: Color3): TextLabel
+	local frame = UI.Create("Frame", {
+		Size = UDim2.new(0, 190, 0, 38),
+		BackgroundColor3 = UI.Colors.Panel,
+		BackgroundTransparency = 0.1,
+		LayoutOrder = order,
+		Parent = parent,
+	}, { UI.Corner(12), UI.Stroke(color, 2, 0.2) })
+
+	return UI.Label({
+		Size = UDim2.new(1, -14, 1, 0),
+		Position = UDim2.fromOffset(7, 0),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextColor3 = color,
+		TextSize = 20,
+		Parent = frame,
+	})
+end
+
+local function build(gui: ScreenGui)
+	-- Estadísticas (arriba a la izquierda).
+	local stats = UI.Create("Frame", {
+		Name = "Stats",
+		Position = UDim2.fromOffset(12, 12),
+		Size = UDim2.fromOffset(190, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = gui,
+	}, { UI.List(Enum.FillDirection.Vertical, 6) })
+
+	coinsLabel = chip(stats, 1, UI.Colors.Coin)
+	candiesLabel = chip(stats, 2, UI.Colors.Candy)
+	multiplierLabel = chip(stats, 3, UI.Colors.Good)
+
+	tempBanner = UI.Label({
+		Name = "TempBanner",
+		Size = UDim2.fromOffset(190, 36),
+		Text = "⚠ Progreso temporal: no se guardará",
+		TextColor3 = UI.Colors.Warn,
+		TextSize = 13,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		LayoutOrder = 4,
+		Visible = false,
+		Parent = stats,
+	})
+
+	-- Nivel y XP (arriba al centro).
+	local levelFrame = UI.Create("Frame", {
+		Name = "Level",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 12),
+		Size = UDim2.fromOffset(260, 52),
+		BackgroundColor3 = UI.Colors.Panel,
+		BackgroundTransparency = 0.1,
+		Parent = gui,
+	}, { UI.Corner(14), UI.Stroke(UI.Colors.Xp, 2, 0.2) })
+
+	levelLabel = UI.Label({
+		Size = UDim2.new(1, 0, 0, 26),
+		Position = UDim2.fromOffset(0, 4),
+		TextSize = 17,
+		Parent = levelFrame,
+	})
+
+	local track = UI.Create("Frame", {
+		Position = UDim2.new(0, 12, 0, 34),
+		Size = UDim2.new(1, -24, 0, 10),
+		BackgroundColor3 = UI.Colors.PanelLight,
+		Parent = levelFrame,
+	}, { UI.Corner(5) })
+
+	xpFill = UI.Create("Frame", {
+		Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = UI.Colors.Xp,
+		Parent = track,
+	}, { UI.Corner(5) })
+
+	-- Combo.
+	comboLabel = UI.Label({
+		Name = "Combo",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 72),
+		Size = UDim2.fromOffset(300, 30),
+		TextSize = 22,
+		TextColor3 = UI.Colors.Warn,
+		TextStrokeTransparency = 0.4,
+		Visible = false,
+		Parent = gui,
+	})
+
+	-- Botones de menú (abajo a la izquierda).
+	menuHolder = UI.Create("Frame", {
+		Name = "Menu",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 12, 1, -12),
+		Size = UDim2.fromOffset(0, 0),
+		AutomaticSize = Enum.AutomaticSize.XY,
+		BackgroundTransparency = 1,
+		Parent = gui,
+	}, { UI.List(Enum.FillDirection.Horizontal, 8) })
+
+	-- Avisos (abajo al centro).
+	toastHolder = UI.Create("Frame", {
+		Name = "Toasts",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -76),
+		Size = UDim2.fromOffset(380, 200),
+		BackgroundTransparency = 1,
+		ZIndex = 30,
+		Parent = gui,
+	}, {
+		UI.Create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Vertical,
+			VerticalAlignment = Enum.VerticalAlignment.Bottom,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			Padding = UDim.new(0, 6),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}),
+	})
+
+	-- Cartel grande (subida de nivel).
+	bannerLabel = UI.Label({
+		Name = "Banner",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.28),
+		Size = UDim2.fromOffset(520, 70),
+		TextSize = 44,
+		Font = Enum.Font.FredokaOne,
+		TextColor3 = UI.Colors.Coin,
+		TextStrokeTransparency = 0.2,
+		Visible = false,
+		ZIndex = 40,
+		Parent = gui,
+	})
+end
+
+local function refresh(data)
+	coinsLabel.Text = "🪙 " .. UI.Format(data.Coins)
+	candiesLabel.Text = "🍬 " .. UI.Format(data.Candies)
+	multiplierLabel.Text = string.format("🐾 Mascotas x%.2f", data.Multiplier)
+	levelLabel.Text =
+		string.format("Nivel %d  ·  %s / %s XP", data.Level, UI.Format(data.XP), UI.Format(data.XPNeeded))
+	tempBanner.Visible = data.Persistent == false
+
+	local ratio = math.clamp(data.XP / math.max(1, data.XPNeeded), 0, 1)
+	TweenService:Create(xpFill, TweenInfo.new(0.25, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(ratio, 1) }):Play()
+end
+
+-- API pública ----------------------------------------------------------------
+
+function HUD.Toast(text: string, kind: string?)
+	local color = UI.Colors.Text
+	if kind == "good" then
+		color = UI.Colors.Good
+	elseif kind == "bad" then
+		color = UI.Colors.Bad
+	elseif kind == "warn" then
+		color = UI.Colors.Warn
+	end
+
+	local label = UI.Label({
+		Size = UDim2.fromOffset(360, 36),
+		BackgroundColor3 = UI.Colors.Panel,
+		BackgroundTransparency = 0.1,
+		Text = text,
+		TextColor3 = color,
+		TextSize = 16,
+		TextWrapped = true,
+		AutomaticSize = Enum.AutomaticSize.Y,
+		ZIndex = 31,
+		Parent = toastHolder,
+	})
+	UI.Corner(10).Parent = label
+	UI.Padding(6).Parent = label
+
+	task.delay(3, function()
+		if not label.Parent then
+			return
+		end
+		local tween =
+			TweenService:Create(label, TweenInfo.new(0.4), { TextTransparency = 1, BackgroundTransparency = 1 })
+		tween:Play()
+		tween.Completed:Wait()
+		label:Destroy()
+	end)
+end
+
+function HUD.Banner(text: string)
+	bannerToken += 1
+	local token = bannerToken
+	bannerLabel.Text = text
+	bannerLabel.TextTransparency = 0
+	bannerLabel.TextStrokeTransparency = 0.2
+	bannerLabel.Visible = true
+	task.delay(2.5, function()
+		if token ~= bannerToken then
+			return
+		end
+		local tween =
+			TweenService:Create(bannerLabel, TweenInfo.new(0.5), { TextTransparency = 1, TextStrokeTransparency = 1 })
+		tween:Play()
+		tween.Completed:Wait()
+		if token == bannerToken then
+			bannerLabel.Visible = false
+		end
+	end)
+end
+
+function HUD.SetCombo(count: number, multiplier: number, window: number)
+	comboToken += 1
+	local token = comboToken
+	if count < 2 then
+		comboLabel.Visible = false
+		return
+	end
+	comboLabel.Text = string.format("COMBO x%d  (+%d%%)", count, math.floor((multiplier - 1) * 100 + 0.5))
+	comboLabel.Visible = true
+	task.delay(window, function()
+		if token == comboToken then
+			comboLabel.Visible = false
+		end
+	end)
+end
+
+function HUD.AddMenuButton(text: string, onClick: () -> ())
+	local button = UI.Button({
+		Size = UDim2.fromOffset(132, 48),
+		Text = text,
+		LayoutOrder = #menuHolder:GetChildren(),
+		Parent = menuHolder,
+	})
+	button.Activated:Connect(onClick)
+	return button
+end
+
+-- Crea un panel central (ventana). Solo uno abierto a la vez.
+function HUD.CreatePanel(title: string, onOpen: (() -> ())?)
+	-- En pantallas estrechas (móvil) la ventana ocupa casi todo el ancho.
+	local camera = workspace.CurrentCamera
+	local narrow = camera ~= nil and camera.ViewportSize.X < 800
+
+	local frame = UI.Create("Frame", {
+		Name = title .. "Panel",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = if narrow then UDim2.fromScale(0.96, 0.82) else UDim2.fromScale(0.62, 0.74),
+		BackgroundColor3 = UI.Colors.Panel,
+		Visible = false,
+		ZIndex = 10,
+		Parent = HUD.Gui,
+	}, {
+		UI.Corner(18),
+		UI.Stroke(UI.Colors.Accent, 3),
+		UI.Create("UISizeConstraint", { MinSize = Vector2.new(340, 320), MaxSize = Vector2.new(780, 580) }),
+	})
+
+	UI.Label({
+		Text = title,
+		Font = Enum.Font.FredokaOne,
+		TextSize = 28,
+		Size = UDim2.new(1, -70, 0, 50),
+		Position = UDim2.fromOffset(16, 6),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 11,
+		Parent = frame,
+	})
+
+	local content = UI.Create("Frame", {
+		Position = UDim2.fromOffset(16, 62),
+		Size = UDim2.new(1, -32, 1, -78),
+		BackgroundTransparency = 1,
+		ZIndex = 11,
+		Parent = frame,
+	})
+
+	local panel = { Frame = frame, Content = content }
+
+	function panel.Close()
+		frame.Visible = false
+	end
+
+	function panel.Open()
+		for _, other in ipairs(panels) do
+			if other ~= panel then
+				other.Frame.Visible = false
+			end
+		end
+		frame.Visible = true
+		if onOpen then
+			onOpen()
+		end
+	end
+
+	function panel.Toggle()
+		if frame.Visible then
+			panel.Close()
+		else
+			panel.Open()
+		end
+	end
+
+	local close = UI.Button({
+		Text = "✕",
+		Size = UDim2.fromOffset(40, 40),
+		Position = UDim2.new(1, -52, 0, 10),
+		BackgroundColor3 = UI.Colors.Bad,
+		ZIndex = 12,
+		Parent = frame,
+	})
+	close.Activated:Connect(panel.Close)
+
+	table.insert(panels, panel)
+	return panel
+end
+
+function HUD.Start()
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+	local gui = UI.Create("ScreenGui", {
+		Name = "PetRushHUD",
+		ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		DisplayOrder = 5,
+		Parent = playerGui,
+	})
+	HUD.Gui = gui
+
+	build(gui)
+	State.Subscribe(refresh)
+end
+
+return HUD
