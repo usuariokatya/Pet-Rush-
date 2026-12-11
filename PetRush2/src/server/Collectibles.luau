@@ -121,6 +121,9 @@ local function collect(player: Player, item: Item)
 	local base = if item.Kind == "Coin" then Config.Collect.CoinValue else Config.Collect.CandyValue
 	local xpBase = if item.Kind == "Coin" then Config.Collect.CoinXP else Config.Collect.CandyXP
 	local total = base * zone.Multiplier * Stats.PetMultiplier(data) * comboMultiplier
+	if item.Kind == "Coin" then
+		total *= Stats.CoinMultiplier(data)
+	end
 	local amount = math.max(1, math.floor(total + 0.5))
 
 	Economy.Add(player, if item.Kind == "Coin" then "Coins" else "Candies", amount)

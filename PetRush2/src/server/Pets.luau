@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("PetRush")
 local PetData = require(Shared:WaitForChild("PetData"))
 local Stats = require(Shared:WaitForChild("Stats"))
+local Monetization = require(Shared:WaitForChild("Monetization"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local PlayerData = require(script.Parent.PlayerData)
 local Economy = require(script.Parent.Economy)
@@ -35,7 +36,8 @@ function Pets.Hatch(player: Player, eggId: string): (boolean, string)
 		return false, ("Te faltan monedas (cuesta %d)."):format(egg.Cost)
 	end
 
-	local petId = PetData.RollEgg(eggId, rng)
+	local restricted = player:GetAttribute("PaidRandomRestricted") == true
+	local petId = PetData.RollEgg(eggId, rng, Monetization.LuckFor(data, restricted))
 	if not petId then
 		-- No debería pasar (PetData lo valida al cargar), pero si pasa se devuelve el dinero.
 		Economy.Add(player, "Coins", egg.Cost)

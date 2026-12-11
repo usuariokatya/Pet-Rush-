@@ -13,6 +13,7 @@ local Characters = require(script.Characters)
 local Zones = require(script.Zones)
 local Collectibles = require(script.Collectibles)
 local Shop = require(script.Shop)
+local Monetization = require(script.Monetization)
 
 local map = MapBuilder.Build()
 
@@ -22,5 +23,6 @@ Characters.Start()
 Zones.Start()
 Collectibles.Start(map)
 Shop.Start()
+Monetization.Start()
 
 print("[PetRush] Servidor listo.")

@@ -15,6 +15,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local PetData = require(Shared:WaitForChild("PetData"))
 local Stats = require(Shared:WaitForChild("Stats"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Monetization = require(Shared:WaitForChild("Monetization"))
 
 local PlayerData = {}
 
@@ -55,6 +56,9 @@ local function newData()
 		ExtraSlots = 0,
 		Upgrades = { Speed = 0, Magnet = 0 },
 		Zones = { [Config.StartingZone] = true },
+		Passes = {}, -- Game Passes poseídos { DoubleCoins = true, ... }
+		Receipts = {}, -- ids de compras de productos ya procesadas (para no duplicar)
+		Cosmetics = {}, -- { Trail = true/false, Aura = true/false }
 	}
 end
 
@@ -88,6 +92,35 @@ local function reconcile(saved)
 		for zoneId in pairs(Config.ZoneById) do
 			if saved.Zones[zoneId] == true then
 				data.Zones[zoneId] = true
+			end
+		end
+	end
+
+	-- Game Passes: solo los que existen en la config.
+	if type(saved.Passes) == "table" then
+		for passKey in pairs(Monetization.Passes) do
+			if saved.Passes[passKey] == true then
+				data.Passes[passKey] = true
+			end
+		end
+	end
+
+	-- Ids de compra ya procesadas: lista de textos, con tope.
+	if type(saved.Receipts) == "table" then
+		for _, id in ipairs(saved.Receipts) do
+			if type(id) == "string" and #id <= 64 then
+				table.insert(data.Receipts, id)
+			end
+		end
+		while #data.Receipts > Monetization.MaxReceipts do
+			table.remove(data.Receipts, 1)
+		end
+	end
+
+	if type(saved.Cosmetics) == "table" then
+		for _, key in ipairs({ "Trail", "Aura" }) do
+			if type(saved.Cosmetics[key]) == "boolean" then
+				data.Cosmetics[key] = saved.Cosmetics[key]
 			end
 		end
 	end
@@ -177,6 +210,10 @@ function PlayerData.Snapshot(player: Player)
 		Multiplier = Stats.PetMultiplier(data),
 		Upgrades = table.clone(data.Upgrades),
 		Zones = table.clone(data.Zones),
+		Passes = table.clone(data.Passes),
+		Cosmetics = table.clone(data.Cosmetics),
+		PaidRandomRestricted = player:GetAttribute("PaidRandomRestricted") == true,
+		Luck = Monetization.LuckFor(data, player:GetAttribute("PaidRandomRestricted") == true),
 		Persistent = profile.Persistent,
 	}
 end
