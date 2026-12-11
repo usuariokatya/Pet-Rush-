@@ -96,6 +96,10 @@ function Music.IsEnabled(): boolean
 	return Music.Enabled
 end
 
+function Music.GetVolume(): number
+	return Music.DefaultVolume
+end
+
 function Music.SetVolume(volume: number)
 	Music.DefaultVolume = math.clamp(volume, 0, 1)
 	local s = getSound()

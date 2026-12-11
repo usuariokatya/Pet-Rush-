@@ -2,7 +2,10 @@
 -- Interfaz principal: monedas, caramelos, nivel, combo, botones de menú y avisos.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+
+local Rewards = require(ReplicatedStorage:WaitForChild("PetRush"):WaitForChild("Rewards"))
 
 local State = require(script.Parent.State)
 local UI = require(script.Parent.UI)
@@ -23,6 +26,8 @@ local tempBanner: TextLabel
 local toastHolder: Frame
 local menuHolder: Frame
 local bannerLabel: TextLabel
+local eventLabel: TextLabel
+local narrowScreen = false
 
 local comboToken = 0
 local bannerToken = 0
@@ -74,6 +79,21 @@ local function build(gui: ScreenGui)
 		Parent = stats,
 	})
 
+	-- Evento navideño: cuenta atrás (se actualiza solo).
+	eventLabel = UI.Label({
+		Name = "EventChip",
+		Size = UDim2.fromOffset(190, 34),
+		Text = "",
+		TextColor3 = UI.Colors.Snow,
+		TextSize = 14,
+		TextWrapped = true,
+		BackgroundColor3 = UI.Colors.Accent,
+		BackgroundTransparency = 0.15,
+		LayoutOrder = 5,
+		Parent = stats,
+	})
+	UI.Corner(10).Parent = eventLabel
+
 	-- Nivel y XP (arriba al centro).
 	local levelFrame = UI.Create("Frame", {
 		Name = "Level",
@@ -118,24 +138,35 @@ local function build(gui: ScreenGui)
 		Parent = gui,
 	})
 
-	-- Botones de menú (abajo a la izquierda).
+	-- Botones de menú (abajo a la izquierda). Si no caben, pasan a otra fila (móvil).
+	local camera = workspace.CurrentCamera
+	narrowScreen = camera ~= nil and camera.ViewportSize.X < 800
 	menuHolder = UI.Create("Frame", {
 		Name = "Menu",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 12, 1, -12),
-		Size = UDim2.fromOffset(0, 0),
-		AutomaticSize = Enum.AutomaticSize.XY,
+		Size = UDim2.new(1, -170, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		Parent = gui,
-	}, { UI.List(Enum.FillDirection.Horizontal, 8) })
+	}, {
+		UI.Create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			Wraps = true,
+			Padding = UDim.new(0, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			VerticalAlignment = Enum.VerticalAlignment.Bottom,
+		}),
+	})
 
 	-- Botón de música/silencio (abajo a la derecha). No reproduce nada si no hay IDs configurados.
 	local musicButton = UI.Button({
 		Name = "MusicToggle",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -12, 1, -12),
-		Size = UDim2.fromOffset(132, 48),
+		Size = UDim2.fromOffset(150, 52),
 		Text = "🔇 Música: OFF",
+		TextSize = 16,
 		BackgroundColor3 = UI.Colors.PanelLight,
 		ZIndex = 20,
 		Parent = gui,
@@ -277,7 +308,9 @@ end
 
 function HUD.AddMenuButton(text: string, onClick: () -> ())
 	local button = UI.Button({
-		Size = UDim2.fromOffset(132, 48),
+		Size = if narrowScreen then UDim2.fromOffset(104, 46) else UDim2.fromOffset(128, 52),
+		TextSize = if narrowScreen then 14 else 17,
+		TextWrapped = true,
 		Text = text,
 		LayoutOrder = #menuHolder:GetChildren(),
 		Parent = menuHolder,
@@ -380,6 +413,25 @@ function HUD.Start()
 
 	build(gui)
 	State.Subscribe(refresh)
+
+	-- Cuenta atrás del evento (usa el reloj del servidor, no el del jugador).
+	task.spawn(function()
+		while gui.Parent do
+			local status = Rewards.EventStatus(workspace:GetServerTimeNow())
+			if status.Phase == "active" then
+				eventLabel.Text = string.format(
+					"🎄 Navidad: quedan %s · +%d%%",
+					Rewards.FormatDuration(status.SecondsLeft),
+					Rewards.Event.Bonus * 100
+				)
+			elseif status.Phase == "before" then
+				eventLabel.Text = "🎄 Navidad en " .. Rewards.FormatDuration(status.SecondsLeft)
+			else
+				eventLabel.Text = "🎄 ¡Feliz Navidad!"
+			end
+			task.wait(20)
+		end
+	end)
 end
 
 return HUD
