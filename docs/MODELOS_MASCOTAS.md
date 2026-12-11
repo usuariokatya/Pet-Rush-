@@ -38,9 +38,29 @@ hay que pintar una textura aparte.
 | muneco_rara, muneco_epica, muneco_legendaria, reno_comun, reno_epica, gato_elfo_comun, gato_elfo_rara, gato_elfo_legendaria, bola_comun, bola_rara, bola_epica | ninguna todavía (11 FBX) | sin campo: se pueden importar pero ahora no se usan |
 | regalo.fbx, baston.fbx | ninguna (decoración) | sin campo |
 
-Las 11 mascotas antiguas (Gominola, Piruleta, Galletita, Nubecita, Conejo Menta, Gatito Fresa,
-Osito Choco, Unicornio Dulce, Pingüino Hielo, Dragón Caramelo, Fénix Miel) no tienen FBX y
-seguirán siendo bolas.
+## Las 11 mascotas dulces (antiguas)
+
+Ahora también tienen modelo, generado con `PetRush2/assets/blender/pets_dulces.py` (menos de 1000
+caras cada una, hoja en `assets/blender/previews/hoja-mascotas-dulces.png`). Cada una tiene su
+entrada en `PetModels.ByPet` con `MeshId = ""`:
+
+| FBX | Mascota | Campo |
+|---|---|---|
+| gominola.fbx | Gominola | `ByPet.Gominola.MeshId` |
+| piruleta.fbx | Piruleta | `ByPet.Piruleta.MeshId` |
+| galletita.fbx | Galletita | `ByPet.Galletita.MeshId` |
+| nubecita.fbx | Nubecita | `ByPet.Nubecita.MeshId` |
+| conejo_menta.fbx | Conejo Menta | `ByPet.ConejoMenta.MeshId` |
+| gatito_fresa.fbx | Gatito Fresa | `ByPet.GatitoFresa.MeshId` |
+| osito_choco.fbx | Osito Choco | `ByPet.OsitoChoco.MeshId` |
+| unicornio_dulce.fbx | Unicornio Dulce | `ByPet.UnicornioDulce.MeshId` |
+| pinguino_hielo.fbx | Pingüino Hielo | `ByPet.PinguinoHielo.MeshId` |
+| dragon_caramelo.fbx | Dragón Caramelo | `ByPet.DragonCaramelo.MeshId` |
+| fenix_miel.fbx | Fénix Miel | `ByPet.FenixMiel.MeshId` |
+
+Para regenerarlas: `blender -b --python pets_dulces.py -- --out exports/mascotas --preview previews/mascotas`.
+Las alas del Dragón Caramelo y del Fénix Miel son simples (planos y conos); si no te gustan en
+Play se pueden mejorar.
 
 ## Qué no está probado
 

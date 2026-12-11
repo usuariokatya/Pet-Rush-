@@ -15,11 +15,24 @@
 local PetModels = {}
 
 PetModels.ByPet = {
+	-- Mascotas navideñas (pets_navidad.py)
 	MunecoNieve = { Fbx = "muneco_comun.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
 	RenoRojo = { Fbx = "reno_rara.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
 	GatoElfo = { Fbx = "gato_elfo_epica.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
 	BolaNavidad = { Fbx = "bola_legendaria.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
 	RenoDorado = { Fbx = "reno_legendaria.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	-- Mascotas dulces originales (pets_dulces.py)
+	Gominola = { Fbx = "gominola.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	Piruleta = { Fbx = "piruleta.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	Galletita = { Fbx = "galletita.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	Nubecita = { Fbx = "nubecita.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	ConejoMenta = { Fbx = "conejo_menta.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	GatitoFresa = { Fbx = "gatito_fresa.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	OsitoChoco = { Fbx = "osito_choco.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	UnicornioDulce = { Fbx = "unicornio_dulce.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	PinguinoHielo = { Fbx = "pinguino_hielo.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	DragonCaramelo = { Fbx = "dragon_caramelo.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	FenixMiel = { Fbx = "fenix_miel.fbx", MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
 }
 
 -- FBX generadas que todavía no son ninguna mascota del juego (sin uso en el código).
