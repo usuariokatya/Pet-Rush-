@@ -64,7 +64,6 @@ Modelos: [`docs/BLENDER_MASCOTAS.md`](docs/BLENDER_MASCOTAS.md); hoja de preview
 - **Roblox + Luau**, proyecto gestionado con **Rojo** (`PetRush2/default.project.json`).
 - **StyLua** para el formato; pruebas propias con un intérprete Luau embebido en Rust.
 - **Blender (bpy)** para las mascotas, con un script reproducible (`PetRush2/assets/blender/pets_navidad.py`).
-- Pack CC0 *KayKit Holiday Bits* para algunos modelos de decoración.
 - El mapa se construye por código (`PetRush2/src/server/MapBuilder/`).
 - Herramientas de IA: **OpenCode** y **Claude** ayudaron a escribir código, scripts y documentación.
 
@@ -134,7 +133,6 @@ reales, guardado en el DataStore real, rendimiento en móvil, música y sonidos 
 ## Créditos y licencias
 
 - Juego creado por **Katya**, con asistencia de herramientas de IA (OpenCode y Claude).
-- *KayKit : Holiday Bits* por Kay Lousberg, licencia **CC0**.
 - Mascotas, mapa y código: obra propia del proyecto.
 - Registro de assets y licencias: [`ASSETS_LICENSES.md`](ASSETS_LICENSES.md). No hay música ni
   sonidos todavía; solo se añadirán con licencia verificada.
