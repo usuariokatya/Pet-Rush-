@@ -12,6 +12,7 @@ local PetData = require(Shared:WaitForChild("PetData"))
 local PetModels = require(Shared:WaitForChild("PetModels"))
 
 local UI = require(script.Parent.UI)
+local PetAccessories = require(script.Parent.PetAccessories)
 
 local PetView = {}
 
@@ -62,6 +63,14 @@ local function fillViewport(viewport: ViewportFrame, template: Model, def, silho
 			elseif item:IsA("Script") or item:IsA("LocalScript") then
 				item:Destroy()
 			end
+		end
+		if not silhouette then
+			for _, item in ipairs(model:GetDescendants()) do
+				if item:IsA("BasePart") then
+					PetAccessories.Finish(item, def)
+				end
+			end
+			PetAccessories.Add(model, def)
 		end
 		model.Parent = viewport
 		local cf, size = model:GetBoundingBox()

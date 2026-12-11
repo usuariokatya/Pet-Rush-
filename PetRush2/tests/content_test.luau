@@ -465,6 +465,23 @@ do
 	)
 end
 
+print("== Aspecto por rareza (PetStyle) ==")
+local PetStyle = load("shared/PetStyle.luau")
+local lastShine, lastSparks = -1, -1
+for _, rarityId in ipairs(PetData.RarityOrder) do
+	local st = PetStyle.For(rarityId)
+	check("PetStyle " .. rarityId .. ": brillo entre 0 y 1", st.Reflectance >= 0 and st.Reflectance <= 1)
+	check("PetStyle " .. rarityId .. ": brillo no baja con la rareza", st.Reflectance >= lastShine)
+	check("PetStyle " .. rarityId .. ": chispas no bajan con la rareza", st.SparkRate >= lastSparks)
+	lastShine, lastSparks = st.Reflectance, st.SparkRate
+end
+check(
+	"PetStyle: Común sin adornos",
+	not (PetStyle.For("Common").Gem or PetStyle.For("Common").Belt or PetStyle.For("Common").Halo)
+)
+check("PetStyle: Legendaria con aureola", PetStyle.For("Legendary").Halo)
+check("PetStyle: rareza desconocida = Común", PetStyle.For("Nada") == PetStyle.ByRarity.Common)
+
 print(("%d comprobaciones correctas, %d fallos"):format(passes, failures))
 if failures > 0 then
 	error("content_test falló")

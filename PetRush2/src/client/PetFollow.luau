@@ -10,6 +10,9 @@ local Workspace = game:GetService("Workspace")
 
 local PetData = require(ReplicatedStorage:WaitForChild("PetRush"):WaitForChild("PetData"))
 local PetModels = require(ReplicatedStorage:WaitForChild("PetRush"):WaitForChild("PetModels"))
+local PetStyle = require(ReplicatedStorage:WaitForChild("PetRush"):WaitForChild("PetStyle"))
+
+local PetAccessories = require(script.Parent.PetAccessories)
 
 local PetFollow = {}
 
@@ -32,9 +35,9 @@ local function addGlow(body: BasePart, def: any)
 	local light = Instance.new("PointLight")
 	light.Color = if def.Rarity == "Common" then def.Color else rarity.Color
 	light.Range = if def.Rarity == "Legendary" then 12 else 8
-	light.Brightness = if def.Rarity == "Legendary" then 1.8 elseif def.Rarity == "Common" then 0.5 else 1
+	light.Brightness = 0.5 * PetStyle.For(def.Rarity).LightBoost
 	light.Parent = body
-	if def.Rarity ~= "Common" then
+	if PetStyle.For(def.Rarity).SparkRate > 0 then
 		local sparks = Instance.new("ParticleEmitter")
 		sparks.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 		sparks.Color = ColorSequence.new(rarity.Color)
@@ -43,7 +46,7 @@ local function addGlow(body: BasePart, def: any)
 		sparks.Lifetime = NumberRange.new(0.8, 1.4)
 		sparks.Speed = NumberRange.new(0.5, 1.5)
 		sparks.SpreadAngle = Vector2.new(180, 180)
-		sparks.Rate = if def.Rarity == "Legendary" then 8 else 4
+		sparks.Rate = PetStyle.For(def.Rarity).SparkRate
 		sparks.Parent = body
 	end
 end
@@ -81,6 +84,7 @@ local function buildMeshPet(petId: string, def: any, scale: number): Model?
 				if item:IsA("MeshPart") and item.TextureID == "" then
 					item.Color = def.Color
 				end
+				PetAccessories.Finish(item, def)
 				if not body or item.Size.Magnitude > body.Size.Magnitude then
 					body = item
 				end
@@ -95,6 +99,7 @@ local function buildMeshPet(petId: string, def: any, scale: number): Model?
 		model:ScaleTo(model:GetScale() * (3.4 / math.max(size.Y, 0.01)) * scale * entry.Scale)
 		model:SetAttribute("Yaw", entry.Yaw or 0)
 		addGlow(body, def)
+		PetAccessories.Add(model, def)
 		return model
 	end)
 	if not ok then
@@ -140,6 +145,8 @@ local function buildPet(petId: string): Model
 	end
 
 	addGlow(body, def)
+	PetAccessories.Finish(body, def)
+	PetAccessories.Add(model, def)
 
 	return model
 end
