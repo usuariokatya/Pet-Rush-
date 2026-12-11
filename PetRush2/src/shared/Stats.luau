@@ -4,6 +4,7 @@
 
 local Config = require(script.Parent.Config)
 local PetData = require(script.Parent.PetData)
+local Rewards = require(script.Parent.Rewards)
 
 local Stats = {}
 
@@ -15,8 +16,10 @@ end
 -- Multiplicador total de las mascotas equipadas: 1 + suma de bonus.
 function Stats.PetMultiplier(data): number
 	local total = 1
+	local petXP = data.PetXP or {}
 	for _, petId in ipairs(data.Equipped) do
-		total += PetData.GetBonus(petId)
+		local level = Rewards.PetLevel(petXP[petId])
+		total += PetData.GetBonus(petId) * Rewards.PetBonusFactor(level)
 	end
 	return total
 end

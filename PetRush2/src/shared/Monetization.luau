@@ -134,6 +134,9 @@ function Monetization.GrantPass(data, passKey: string): boolean
 	if def.PetId then
 		data.Pets = data.Pets or {}
 		data.Pets[def.PetId] = math.max(1, data.Pets[def.PetId] or 0)
+		if data.Discovered then
+			data.Discovered[def.PetId] = true
+		end
 	end
 	if def.Cosmetic then
 		data.Cosmetics = data.Cosmetics or {}

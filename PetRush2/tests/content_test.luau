@@ -40,6 +40,7 @@ end
 modules.Theme = load("shared/Theme.luau")
 modules.Config = load("shared/Config.luau")
 modules.PetData = load("shared/PetData.luau")
+modules.Rewards = load("shared/Rewards.luau")
 modules.Stats = load("shared/Stats.luau")
 local PetData, Monetization, Stats = modules.PetData, load("shared/Monetization.luau"), modules.Stats
 modules.Monetization = Monetization
@@ -176,6 +177,166 @@ do
 	end
 	check("lista de recibos con tope", #data.Receipts == Monetization.MaxReceipts)
 	check("los recientes se recuerdan", Monetization.HasReceipt(data, 10000 + Monetization.MaxReceipts + 20))
+end
+
+----------------------------------------------------------------------------------------
+print("== Recompensas, misiones, logros, ruleta, evento, nivel de mascotas ==")
+local Rewards = modules.Rewards
+local function freshData()
+	return {
+		Level = 1,
+		Daily = { Streak = 0, LastDay = 0 },
+		Missions = { Day = 0, List = {} },
+		Totals = {},
+		Achievements = {},
+		Wheel = { LastDay = 0 },
+		Discovered = {},
+		PetXP = {},
+	}
+end
+
+do -- racha diaria
+	local d = freshData()
+	local DAY = 20000
+	check("día 1: se puede reclamar", Rewards.DailyStatus(d, DAY).CanClaim)
+	local ok, reward, streak = Rewards.ClaimDaily(d, DAY)
+	check("primer reclamo ok, racha 1", ok and streak == 1 and reward.Coins == 100)
+	local ok2 = Rewards.ClaimDaily(d, DAY)
+	check("no se reclama dos veces el mismo día", ok2 == false)
+	check("después de reclamar ya no se puede", Rewards.DailyStatus(d, DAY).CanClaim == false)
+	local _, r2, s2 = Rewards.ClaimDaily(d, DAY + 1)
+	check("día siguiente: racha 2 y recompensa 2", s2 == 2 and r2.Candies == 60)
+	for i = 2, 6 do
+		Rewards.ClaimDaily(d, DAY + i)
+	end
+	local _, r7, s7 = Rewards.ClaimDaily(d, DAY + 7)
+	check("día 8 consecutivo: racha 8 -> vuelve a empezar el ciclo", s7 == 8 and r7.Coins == 100)
+	local _, r7b = Rewards.ClaimDaily(freshData(), 1)
+	check("ciclo de 7 días tiene premio grande el 7º", Rewards.DailyCycle[7].Coins == 1500 and r7b ~= nil)
+	local _, _, sGap = Rewards.ClaimDaily(d, DAY + 20)
+	check("saltarse días reinicia la racha a 1 (sin castigo extra)", sGap == 1)
+end
+
+do -- misiones
+	local d = freshData()
+	Rewards.EnsureMissions(d, 20000)
+	check("hay 3 misiones al día", #d.Missions.List == 3)
+	local again = d.Missions.List[1].Id
+	Rewards.EnsureMissions(d, 20000)
+	check("EnsureMissions no cambia las del día", d.Missions.List[1].Id == again and #d.Missions.List == 3)
+	local a, b = Rewards.PickMissions(20000), Rewards.PickMissions(20000)
+	check("elección determinista por día", a[1] == b[1] and a[2] == b[2] and a[3] == b[3])
+	local seen = {}
+	for day = 20000, 20020 do
+		for _, id in ipairs(Rewards.PickMissions(day)) do
+			seen[id] = true
+		end
+	end
+	local count = 0
+	for _ in pairs(seen) do
+		count += 1
+	end
+	check("a lo largo de los días salen misiones variadas", count >= 7, count)
+
+	-- Forzamos misiones conocidas para probar progreso y reclamo.
+	d.Missions.List = {
+		{ Id = "coins30", Progress = 0, Claimed = false },
+		{ Id = "combo8", Progress = 0, Claimed = false },
+		{ Id = "egg1", Progress = 0, Claimed = false },
+	}
+	d.Missions.Day = 20000
+	Rewards.Record(d, "Coin", 20, 20000)
+	check("progreso suma", d.Missions.List[1].Progress == 20)
+	local ok = Rewards.ClaimMission(d, 1)
+	check("no se reclama incompleta", ok == false)
+	Rewards.Record(d, "Coin", 50, 20000)
+	check("progreso se limita al objetivo", d.Missions.List[1].Progress == 30)
+	local ok2, reward = Rewards.ClaimMission(d, 1)
+	check("se reclama completa", ok2 and reward.Coins == 60)
+	check("no se reclama dos veces", Rewards.ClaimMission(d, 1) == false)
+	Rewards.Record(d, "Combo", 5, 20000)
+	Rewards.Record(d, "Combo", 3, 20000)
+	check("combo guarda el mejor", d.Missions.List[2].Progress == 5 and d.Totals.Combo == 5)
+	check("índice inválido", Rewards.ClaimMission(d, 9) == false)
+	-- cambio de día: se regeneran
+	Rewards.Record(d, "Coin", 1, 20001)
+	check("nuevo día = misiones nuevas", d.Missions.Day == 20001)
+end
+
+do -- logros
+	local d = freshData()
+	check("sin progreso no hay logros", #Rewards.CheckAchievements(d) == 0)
+	d.Totals.Coin = 600
+	local got = Rewards.CheckAchievements(d)
+	check("logro de 500 monedas", #got == 1 and got[1].Id == "coins500")
+	check("no se repite", #Rewards.CheckAchievements(d) == 0)
+	d.Discovered = { a = true, b = true, c = true, d = true, e = true }
+	check("logro de colección", Rewards.CheckAchievements(d)[1].Id == "pets5")
+	d.Level = 12
+	check("logro de nivel", Rewards.CheckAchievements(d)[1].Id == "level10")
+end
+
+do -- ruleta
+	local total = 0
+	for _, seg in ipairs(Rewards.Wheel) do
+		total += seg.Weight
+	end
+	check("la ruleta suma 100", total == 100, total)
+	local d = freshData()
+	local rng = newRng(5)
+	local ok, index, reward = Rewards.SpinWheel(d, 20000, rng)
+	check("gira una vez", ok and index >= 1 and reward ~= nil)
+	check("no gira dos veces el mismo día", Rewards.SpinWheel(d, 20000, rng) == false)
+	check("gira al día siguiente", Rewards.SpinWheel(d, 20001, rng) == true)
+	local counts = {}
+	for i = 1, #Rewards.Wheel do
+		counts[i] = 0
+	end
+	local N = 100000
+	local r2 = newRng(11)
+	for _ = 1, N do
+		local d2 = freshData()
+		local _, idx = Rewards.SpinWheel(d2, 1, r2)
+		counts[idx] += 1
+	end
+	check(
+		"ruleta respeta pesos (±1%)",
+		math.abs(counts[1] / N * 100 - 30) < 1 and math.abs(counts[7] / N * 100 - 1) < 0.5
+	)
+end
+
+do -- evento
+	local e = Rewards.Event
+	check("evento antes", Rewards.EventStatus(e.StartsAt - 100).Phase == "before")
+	check("evento activo", Rewards.EventStatus(e.StartsAt + 100).Active)
+	check("tiempo restante exacto", Rewards.EventStatus(e.EndsAt - 3600).SecondsLeft == 3600)
+	check("evento después", Rewards.EventStatus(e.EndsAt + 1).Phase == "after")
+	check("bonus durante el evento", Rewards.EventMultiplier(e.StartsAt + 5) == 1.25)
+	check("sin bonus fuera del evento", Rewards.EventMultiplier(e.EndsAt + 5) == 1)
+	check("fin del evento = 25-dic-2026 23:59:59 (Madrid)", e.EndsAt == 1798239599)
+	check("formato días/horas", Rewards.FormatDuration(2 * 86400 + 5 * 3600) == "2 d 5 h")
+	check("formato horas/min", Rewards.FormatDuration(3 * 3600 + 120) == "3 h 2 min")
+	check("formato minutos", Rewards.FormatDuration(10) == "1 min")
+end
+
+do -- nivel de mascotas
+	local lvl, into, need = Rewards.PetLevel(0)
+	check("0 XP = nivel 1", lvl == 1 and into == 0 and need == 30)
+	check("30 XP = nivel 2", (Rewards.PetLevel(30)) == 2)
+	check("29 XP = nivel 1", (Rewards.PetLevel(29)) == 1)
+	check("30 + 60 XP = nivel 3", (Rewards.PetLevel(90)) == 3)
+	local top = Rewards.PetLevel(1e9)
+	check("tope en nivel 10", top == 10)
+	check("factor nivel 1 = 1", Rewards.PetBonusFactor(1) == 1)
+	check("factor nivel 10 = 1.72", math.abs(Rewards.PetBonusFactor(10) - 1.72) < 1e-9)
+	local data = { Equipped = { "Gominola" }, PetXP = { Gominola = 90 } }
+	local base = Stats.PetMultiplier({ Equipped = { "Gominola" } })
+	local leveled = Stats.PetMultiplier(data)
+	check(
+		"multiplicador sube con el nivel de la mascota",
+		leveled > base and math.abs(leveled - (1 + 0.10 * 1.16)) < 1e-9,
+		leveled
+	)
 end
 
 print(("%d comprobaciones correctas, %d fallos"):format(passes, failures))
