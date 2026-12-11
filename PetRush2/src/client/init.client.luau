@@ -16,17 +16,29 @@ local CollectionPanel = require(script.CollectionPanel)
 local SettingsPanel = require(script.SettingsPanel)
 local Quality = require(script.Quality)
 
-State.Start()
-HUD.Start()
-Music.Start()
-ShopPanel.Start()
-PetsPanel.Start()
-DailyPanel.Start()
-CollectionPanel.Start()
-SettingsPanel.Start()
-Quality.Start()
-Feedback.Start()
-Hatch.Start()
-PetFollow.Start()
-Spin.Start()
-Cosmetics.Start()
+-- Cada módulo arranca por separado: si uno falla, el error sale en Output con su nombre
+-- y los demás siguen funcionando (antes un fallo paraba todo lo que venía después).
+local function start(name: string, module: any)
+	local ok, err = pcall(module.Start)
+	if ok then
+		print(string.format("[PetRush] cliente: %s listo", name))
+	else
+		warn(string.format("[PetRush] cliente: ERROR al iniciar %s: %s", name, tostring(err)))
+	end
+end
+
+start("State", State)
+start("HUD", HUD)
+start("Music", Music)
+start("ShopPanel", ShopPanel)
+start("PetsPanel", PetsPanel)
+start("DailyPanel", DailyPanel)
+start("CollectionPanel", CollectionPanel)
+start("SettingsPanel", SettingsPanel)
+start("Quality", Quality)
+start("Feedback", Feedback)
+start("Hatch", Hatch)
+start("PetFollow", PetFollow)
+start("Spin", Spin)
+start("Cosmetics", Cosmetics)
+print("[PetRush] Cliente listo (version hito3-contenido)")

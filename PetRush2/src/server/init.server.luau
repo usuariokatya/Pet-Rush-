@@ -18,13 +18,24 @@ local Engagement = require(script.Engagement)
 
 local map = MapBuilder.Build()
 
-PlayerData.Start()
-Pets.Start()
-Characters.Start()
-Zones.Start()
-Collectibles.Start(map)
-Shop.Start()
-Monetization.Start()
-Engagement.Start()
+local function start(name: string, fn: () -> ())
+	local ok, err = pcall(fn)
+	if ok then
+		print(string.format("[PetRush] servidor: %s listo", name))
+	else
+		warn(string.format("[PetRush] servidor: ERROR al iniciar %s: %s", name, tostring(err)))
+	end
+end
 
-print("[PetRush] Servidor listo.")
+start("PlayerData", PlayerData.Start)
+start("Pets", Pets.Start)
+start("Characters", Characters.Start)
+start("Zones", Zones.Start)
+start("Collectibles", function()
+	Collectibles.Start(map)
+end)
+start("Shop", Shop.Start)
+start("Monetization", Monetization.Start)
+start("Engagement", Engagement.Start)
+
+print("[PetRush] Servidor listo (version hito3-contenido).")

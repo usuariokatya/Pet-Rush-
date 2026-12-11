@@ -127,7 +127,7 @@ local function renderDaily(data)
 		}, {
 			UI.Corner(8),
 			UI.Label({
-				Text = string.format("Día %d\n%s%s", i, rewardText(reward), if done then "\n✔" else ""),
+				Text = string.format("Día %d\n%s%s", i, rewardText(reward), if done then "\nOK" else ""),
 				TextSize = 11,
 				TextWrapped = true,
 				Size = UDim2.fromScale(1, 1),
@@ -137,7 +137,7 @@ local function renderDaily(data)
 	end
 
 	local button = UI.Button({
-		Text = if daily.CanClaim then "🎁 Reclamar regalo" else "✔ Vuelve mañana",
+		Text = if daily.CanClaim then "🎁 Reclamar regalo" else "OK Vuelve mañana",
 		Size = UDim2.new(0, 220, 0, 44),
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -10),
@@ -209,7 +209,7 @@ local function renderWheel(data)
 
 	local canSpin = data.CanSpin and not spinning
 	local button = UI.Button({
-		Text = if data.CanSpin then "🎡 Girar gratis" else "✔ Vuelve mañana",
+		Text = if data.CanSpin then "🎡 Girar gratis" else "OK Vuelve mañana",
 		Size = UDim2.new(0, 220, 0, 40),
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -8),
@@ -268,7 +268,7 @@ local function renderMissions(data)
 			local complete = mission.Progress >= def.Target
 			local text
 			if mission.Claimed then
-				text = "✔ Hecha"
+				text = "OK Hecha"
 			elseif complete then
 				text = "Reclamar " .. rewardText(def.Reward)
 			else

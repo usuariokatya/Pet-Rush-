@@ -102,7 +102,7 @@ local function row(
 	end
 	if onInfo then
 		local info = UI.Button({
-			Text = "ℹ Info",
+			Text = "Info",
 			TextSize = 13,
 			Size = UDim2.fromOffset(60, 22),
 			AnchorPoint = Vector2.new(1, 0),
@@ -209,7 +209,7 @@ local function showOdds(eggId: string, luck: number)
 	end
 
 	local close = UI.Button({
-		Text = "✕",
+		Text = "X",
 		Size = UDim2.fromOffset(36, 36),
 		Position = UDim2.new(1, -46, 0, 6),
 		BackgroundColor3 = UI.Colors.Bad,
@@ -300,7 +300,7 @@ local function renderZones(data)
 		local enabled
 		local onClick = nil
 		if unlocked then
-			buttonText = "✔ Tuya"
+			buttonText = "OK Tuya"
 			enabled = false
 		else
 			buttonText = "🪙 " .. UI.Format(zone.Cost)
@@ -314,7 +314,7 @@ local function renderZones(data)
 end
 
 local function robuxRow(order: number, def, owned: boolean, configured: boolean, openPurchase: () -> ())
-	local buttonText = if owned then "✔ Tuyo" elseif configured then "Comprar" else "Próximamente"
+	local buttonText = if owned then "OK Tuyo" elseif configured then "Comprar" else "Próximamente"
 	row(
 		order,
 		def.Icon,

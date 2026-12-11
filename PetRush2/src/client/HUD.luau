@@ -69,7 +69,7 @@ local function build(gui: ScreenGui)
 	tempBanner = UI.Label({
 		Name = "TempBanner",
 		Size = UDim2.fromOffset(190, 36),
-		Text = "⚠ Progreso temporal: no se guardará",
+		Text = "! Progreso temporal: no se guardará",
 		TextColor3 = UI.Colors.Warn,
 		TextSize = 13,
 		TextWrapped = true,
@@ -390,7 +390,7 @@ function HUD.CreatePanel(title: string, onOpen: (() -> ())?)
 	end
 
 	local close = UI.Button({
-		Text = "✕",
+		Text = "X",
 		Size = UDim2.fromOffset(40, 40),
 		Position = UDim2.new(1, -52, 0, 10),
 		BackgroundColor3 = UI.Colors.Bad,
