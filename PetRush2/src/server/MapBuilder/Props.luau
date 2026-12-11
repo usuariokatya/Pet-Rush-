@@ -262,7 +262,8 @@ end
 -- Humo suave para una chimenea.
 function Props.Smoke(part: BasePart)
 	local emitter = Instance.new("ParticleEmitter")
-	emitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	-- Textura integrada confirmada (la de ParticleEmitter por defecto); smoke_main.dds no se pudo confirmar.
+	emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 	emitter.Rate = 6
 	emitter.Lifetime = NumberRange.new(3, 4.5)
 	emitter.Speed = NumberRange.new(2, 3.5)
