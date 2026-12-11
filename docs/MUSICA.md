@@ -4,21 +4,28 @@ Estado (11-12-2026): **código escrito y probado con tests lógicos; no probado 
 
 ## Qué hay
 
-| Canción | Origen | Duración | Estado |
-|---|---|---|---|
-| Navidad alegre (`navidad_alegre`) | original del proyecto | 1:04 | **subida y aprobada** (ID en `AssetIds.luau`) |
-| Noche de nieve (`noche_de_nieve`) | original del proyecto | 2:31 | generada, **pendiente de subir** |
-| Trineo veloz (`trineo_veloz`) | original del proyecto | 2:10 | generada, **pendiente de subir** |
-| Villancico suave (`villancico_suave`) | original del proyecto | 2:30 | generada, **pendiente de subir** |
-| Fiesta de duendes (`fiesta_de_duendes`) | original del proyecto | 2:11 | generada, **pendiente de subir** |
-| 5 huecos `extra_1` … `extra_5` | tuyos (Creator Store con licencia clara o propios) | – | **TODO**: vacíos (`Id = 0`) |
+Siete canciones **originales** de géneros y ambientes distintos (todas generadas por código, sin muestras ni melodías de terceros):
 
-Las 5 canciones del proyecto las crea `PetRush2/tools/generar_musica.py` (síntesis con numpy; las melodías son
-originales, no copian ningún villancico). **No las he podido escuchar**: comprobé solo que tienen volumen
-parecido (media −17 a −20 dB), sin recortes y que acaban y empiezan sin corte. Escúchalas antes de publicar; si alguna no te
-gusta, bórrala de `MusicTracks.luau` o cámbiala.
+| Estilo (menú) | Canción | Género | Tempo / tonalidad | Instrumentos | Duración |
+|---|---|---|---|---|---|
+| Animada | Navidad alegre | campanitas | 120 · Do M | campanitas FM, bajo, cascabeles | 1:04 (ya subida) |
+| Animada | Trineo veloz | pop festivo | 124 · Sol M | bombo a negras, palmas, acordes de sierra, bajo sintético, campana | 2:04 |
+| Animada | Aurora de neón | synthwave | 108 · La m | arpegio de sierra en semicorcheas, bajo pulsante, caja con eco, pads | 2:22 |
+| Jazz | Fiesta de duendes | swing | 132 · Fa M | contrabajo caminando, piano eléctrico, vibráfono, platillo y escobillas | 2:11 |
+| Relajada | Noche de nieve | lo-fi | 72 · Do M | Rhodes con vaivén, batería suelta, crujido de vinilo, glockenspiel | 2:40 |
+| Relajada | Villancico suave | acústico 3/4 | 96 · Sol M | guitarra en arpegio, shaker, contrabajo suave, glockenspiel | 2:15 |
+| Épica | Gran noche | orquestal | 84 · Re m → Re M | cuerdas, metales, timbales, coro, crescendo | 3:03 |
+| (6 huecos) `extra_1`…`extra_6` | tuyas (Creator Store con licencia clara o propias) | – | – | – | **TODO**, vacíos (`Id = 0`) |
 
-Una canción que aún no está subida simplemente se ignora (no hay errores): suena lo que esté disponible.
+### Cuánto se diferencian (medido, no solo prometido)
+Medí sobre el audio real: brillo medio (centroide espectral), ataques por segundo, graves/agudos, rango dinámico y tonalidad estimada.
+Resultado: **sí son claramente distintas en timbre, energía y dinámica** (aurora_neon es la más brillante, ~3.5 kHz; navidad_alegre la más oscura, ~1.3 kHz;
+gran_noche tiene 16 dB de rango dinámico y las animadas solo 3-9 dB; lo-fi y synthwave tienen 1.4 ataques/s frente a 3.2 del villancico).
+**Límites honestos:** las melodías son generadas con reglas (motivos de 2 compases que se repiten), así que suenan "correctas" pero menos memorables
+que una canción compuesta por una persona. Las pistas son sintetizadas (no suenan a grabación real; la orquestal y el coro son las que más lo notan). El volumen
+está igualado, pero el gusto es tuyo: **escúchalas antes de publicar**. La tonalidad estimada por ordenador es aproximada. Navidad alegre y Fiesta de duendes son las dos más parecidas entre sí (ambas suaves y con campanitas).
+
+No hay ninguna melodía, letra ni armonía de una canción con derechos: las melodías son aleatorias con semilla fija, y las progresiones (I-vi-IV-V, ii-V-I…) son patrones comunes sin autor.
 
 ## Cómo funciona el reproductor (`src/client/Music.luau`)
 
@@ -49,25 +56,25 @@ Cada línea es `{ Key, Name, Audio | Id, Volume }`. Los huecos libres ya están 
 - `Volume` (0 a 1) iguala canciones que suenan más fuertes.
 - Registra cada canción en `ASSETS_LICENSES.md` (nombre, creador, ID, licencia, fecha, URL).
 
-## Subir las 4 canciones nuevas (tú, en tu Terminal)
+## Subir las canciones nuevas (tú, en tu Terminal)
 
 ```bash
 cd "$HOME/Roblox Juegos PetRush/Pet-Rush-clon/PetRush2"
 python3 tools/generar_musica.py --salida "$HOME/Roblox Juegos PetRush/hito2-entrega/musica"
 python3 tools/subir_assets.py --musica "$HOME/Roblox Juegos PetRush/hito2-entrega/musica" --usuario 954752113 \
    --salida "$HOME/Roblox Juegos PetRush/hito2-entrega/privado/assets-ids.json" --luau src/shared/AssetIds.luau
-# El simulacro te dice cuántos archivos subirá; repite con --si-subir N (N = ese número) para subir de verdad.
+# El simulacro dice cuántos archivos subirá (deben ser 6: todas menos navidad_alegre). Repite con --si-subir 6.
 ```
 
-(Usa la clave de la variable de entorno `ROBLOX_API_KEY`; nunca la escribas en un archivo.)
-El script salta lo que ya tiene ID en `privado/assets-ids.json` (como `navidad_alegre`), así que el simulacro
-debe decir **4 archivos**; solo entonces repite el comando con `--si-subir 4`. Las canciones nuevas no suenan
-hasta que Roblox las apruebe y `AssetIds.luau` tenga sus IDs (el propio script lo escribe).
+(Usa la clave de la variable de entorno `ROBLOX_API_KEY`; nunca la escribas en un archivo.) El script salta lo que ya tiene ID en
+`privado/assets-ids.json`. Si en tu carpeta `musica/` quedaron .ogg de la ronda anterior con el mismo nombre, el generador los sobrescribe
+(son las mismas claves con música distinta); **no subas antes de regenerar**. Las canciones no suenan hasta que Roblox las apruebe
+y `AssetIds.luau` tenga sus IDs.
 
 ## Canciones extra: Creator Store (huecos TODO)
 
 **No puedo buscar ni verificar IDs por ti** (no tengo acceso a la Creator Store desde aquí, y no invento IDs).
-Pasos:
+Pasos (elige el estilo: Animada, Jazz, Relajada o Épica, y pon esa `Category` en el hueco):
 
 1. Creator Store (create.roblox.com/store) → pestaña **Audio**, o Studio → *Toolbox → Audio*.
 2. Busca, p. ej.: `christmas instrumental`, `winter calm`, `music box`, `sleigh bells`, `holiday jazz piano`.

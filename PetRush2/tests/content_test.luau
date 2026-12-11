@@ -421,6 +421,36 @@ do
 	local idx = Playlist.NextIndex(3, 2, { 2, 3 }, fakeRng)
 	check("NextIndex evita la actual aunque venga en la cola", idx ~= 2)
 
+	-- Categorías
+	local catIds = {}
+	for _, c in ipairs(MusicTracks.Categories) do
+		catIds[c.Id] = true
+		check(
+			"Categoría con ID válido: " .. c.Id,
+			Playlist.SanitizePrefs({ Category = c.Id }, MusicTracks.Defaults).Category == c.Id
+		)
+	end
+	for _, track in ipairs(MusicTracks.Tracks) do
+		check("Canción con categoría existente: " .. track.Key, catIds[track.Category] == true)
+	end
+	local all = Playlist.Resolve(MusicTracks.Tracks, {
+		navidad_alegre = 1,
+		trineo_veloz = 2,
+		aurora_neon = 3,
+		fiesta_de_duendes = 4,
+		noche_de_nieve = 5,
+		villancico_suave = 6,
+		gran_noche = 7,
+	})
+	check("7 canciones propias resueltas", #all == 7)
+	check("Filter vacío = todas", #Playlist.Filter(all, "") == 7)
+	check("Filter Animada = 3", #Playlist.Filter(all, "Animada") == 3)
+	check("Filter Epica = 1", #Playlist.Filter(all, "Epica") == 1)
+	check("Filter categoría inexistente = 0", #Playlist.Filter(all, "Nada") == 0)
+	check(
+		"SanitizePrefs rechaza Category con símbolos",
+		Playlist.SanitizePrefs({ Category = "a b!" }, MusicTracks.Defaults).Category == ""
+	)
 	local d = MusicTracks.Defaults
 	check("SanitizePrefs sin datos = valores por defecto", Playlist.SanitizePrefs(nil, d).Volume == d.Volume)
 	check("SanitizePrefs limita volumen > 1", Playlist.SanitizePrefs({ Volume = 99 }, d).Volume == 1)

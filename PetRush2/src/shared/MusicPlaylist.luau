@@ -32,6 +32,7 @@ function MusicPlaylist.Resolve(entries, audio)
 				Name = if type(entry.Name) == "string" and entry.Name ~= "" then entry.Name else key,
 				Id = id,
 				Volume = math.clamp(if type(entry.Volume) == "number" then entry.Volume else 1, 0, 1),
+				Category = if type(entry.Category) == "string" then entry.Category else "",
 			})
 		end
 	end
@@ -77,9 +78,24 @@ function MusicPlaylist.NextIndex(count: number, current: number?, queue: { numbe
 	return index, q
 end
 
+-- Canciones de una categoria (category = "" o nil -> todas).
+function MusicPlaylist.Filter(list, category)
+	if category == nil or category == "" then
+		return list
+	end
+	local out = {}
+	for _, track in ipairs(list) do
+		if track.Category == category then
+			table.insert(out, track)
+		end
+	end
+	return out
+end
+
 -- Limpia lo que manda el cliente (nunca nos fiamos). Devuelve siempre una tabla válida.
 function MusicPlaylist.SanitizePrefs(value, defaults)
-	local out = { Muted = defaults.Muted, Volume = defaults.Volume, Track = defaults.Track }
+	local out =
+		{ Muted = defaults.Muted, Volume = defaults.Volume, Track = defaults.Track, Category = defaults.Category or "" }
 	if type(value) ~= "table" then
 		return out
 	end
@@ -95,6 +111,13 @@ function MusicPlaylist.SanitizePrefs(value, defaults)
 		and string.match(value.Track, "^[%w_]*$") ~= nil
 	then
 		out.Track = value.Track
+	end
+	if
+		type(value.Category) == "string"
+		and #value.Category <= MusicPlaylist.MaxKeyLength
+		and string.match(value.Category, "^[%w_]*$") ~= nil
+	then
+		out.Category = value.Category
 	end
 	return out
 end

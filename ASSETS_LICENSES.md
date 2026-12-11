@@ -1,7 +1,24 @@
 # Assets / Licencias (PetRush2)
 
 ## Audio
-- **Música / SFX:** no se han añadido IDs de audio todavía.
+- **Música propia (original de este proyecto):** 7 canciones generadas por código con `PetRush2/tools/generar_musica.py`
+  y `PetRush2/tools/musica_generos.py` (síntesis con numpy/scipy; sin muestras, sin melodías de terceros; semilla fija).
+  Autora/titular: Katya (con ayuda de IA para el código). Licencia: propia, uso libre en este juego. Revisadas a nivel técnico
+  (volumen, bucle); **no verificado por oído ni por detector de coincidencias**: escúchalas y, si algo te recuerda a una canción
+  conocida, quítala de `MusicTracks.luau`.
+
+| Clave | Nombre | Género | Tempo / tonalidad | Duración | Estado en Roblox |
+|---|---|---|---|---|---|
+| `navidad_alegre` | Navidad alegre | campanitas animadas | 120 BPM · Do mayor | 1:04 | subida, Approved (ID en `AssetIds.luau`) |
+| `trineo_veloz` | Trineo veloz | pop festivo | 124 BPM · Sol mayor | 2:04 | pendiente de subir |
+| `fiesta_de_duendes` | Fiesta de duendes | jazz / swing | 132 BPM · Fa mayor | 2:11 | pendiente de subir |
+| `noche_de_nieve` | Noche de nieve | lo-fi nevado | 72 BPM · Do mayor | 2:40 | pendiente de subir |
+| `aurora_neon` | Aurora de neón | synthwave navideño | 108 BPM · La menor | 2:22 | pendiente de subir |
+| `gran_noche` | Gran noche | orquestal épico | 84 BPM · Re menor / mayor | 3:03 | pendiente de subir |
+| `villancico_suave` | Villancico suave | acústico (3/4) | 96 BPM · Sol mayor | 2:15 | pendiente de subir |
+
+- **Audios de la Creator Store:** ninguno todavía (huecos `extra_1`…`extra_6` en `MusicTracks.luau`, con `Id = 0`).
+- **SFX:** no se han añadido IDs de audio todavía.
 - `Config.Sounds` mantiene valores vacíos (`""`) a propósito para no usar IDs no verificados.
 - Regla: no usar canciones comerciales con copyright. Usar solo audio con licencia/verificación confirmada para público infantil.
 - Cuando Katya proporcione IDs de la Creator Store, verificarlos con `PetRush2/tools/verify_audio_ids.lua` (Command Bar de Studio) y anotarlos aquí antes de cablearlos.

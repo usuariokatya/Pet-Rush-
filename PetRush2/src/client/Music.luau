@@ -39,6 +39,7 @@ local rng = Random.new()
 local playlist = MusicPlaylist.Resolve(MusicTracks.Tracks, AssetIds.Audio)
 local queue: { number } = {}
 local currentKey: string? = nil
+local category = "" -- "" = todas las categorias
 local preferredStart: string? = nil -- última canción guardada del jugador
 local history: { string } = {} -- claves ya sonadas, para el botón "Anterior"
 local badUntil: { [string]: number } = {} -- canciones que fallaron: no se reintentan hasta esa hora
@@ -62,10 +63,20 @@ function Music.OnChange(listener: () -> ())
 	table.insert(listeners, listener)
 end
 
+-- Canciones que entran en la cola automatica (la categoria elegida, o todas).
+local function activeList()
+	return MusicPlaylist.Filter(playlist, category)
+end
+
 -- Consultas -----------------------------------------------------------------------------------------
 
 function Music.PlayableTracks()
 	return playlist
+end
+
+-- Canciones del estilo elegido (para el menú).
+function Music.CategoryTracks()
+	return activeList()
 end
 
 function Music.HasTracks(): boolean
@@ -206,7 +217,8 @@ local function scheduleSave()
 		if token ~= saveToken then
 			return
 		end
-		local prefs = { Muted = not Music.Enabled, Volume = Music.DefaultVolume, Track = currentKey or "" }
+		local prefs =
+			{ Muted = not Music.Enabled, Volume = Music.DefaultVolume, Track = currentKey or "", Category = category }
 		local ok, err = pcall(function()
 			return Remotes.Function("Engage"):InvokeServer("SetMusic", prefs)
 		end)
@@ -238,8 +250,9 @@ local playByKey: (string, boolean?) -> ()
 -- Elige la siguiente canción (cola aleatoria) saltando las que fallaron hace poco.
 local function pickNextKey(): string?
 	local now = os.clock()
+	local list = activeList()
 	local firstUsable: string? = nil
-	for _, track in ipairs(playlist) do
+	for _, track in ipairs(list) do
 		if (badUntil[track.Key] or 0) <= now then
 			firstUsable = track.Key
 			break
@@ -248,15 +261,20 @@ local function pickNextKey(): string?
 	if not firstUsable then
 		return nil
 	end
-	local _, currentIndex = trackByKey(currentKey)
+	local currentIndex = nil
+	for i, track in ipairs(list) do
+		if track.Key == currentKey then
+			currentIndex = i
+		end
+	end
 	-- Hasta 2 * n intentos para sortear canciones "castigadas" sin salirse de la cola.
-	for _ = 1, #playlist * 2 do
+	for _ = 1, #list * 2 do
 		local index
-		index, queue = MusicPlaylist.NextIndex(#playlist, currentIndex, queue, rng)
+		index, queue = MusicPlaylist.NextIndex(#list, currentIndex, queue, rng)
 		if not index then
 			return nil
 		end
-		local track = playlist[index]
+		local track = list[index]
 		if (badUntil[track.Key] or 0) <= now then
 			return track.Key
 		end
@@ -372,6 +390,32 @@ function Music.Previous()
 		-- Sin historial: vuelve a empezar la canción actual.
 		ensureSound().TimePosition = 0
 	end
+end
+
+function Music.GetCategory(): string
+	return category
+end
+
+-- Cambia el estilo ("" = todas). Si la canción actual no es de ese estilo, pasa a una que sí lo sea.
+function Music.SetCategory(id: string)
+	if id == category then
+		return
+	end
+	category = id
+	queue = {}
+	local list = activeList()
+	local currentFits = false
+	for _, track in ipairs(list) do
+		if track.Key == currentKey then
+			currentFits = true
+		end
+	end
+	if #list > 0 and not currentFits and Music.Enabled then
+		lastAdvance = 0
+		requestAdvance("cambio de categoría")
+	end
+	scheduleSave()
+	notify()
 end
 
 -- Elige una canción concreta de la lista del menú.
@@ -511,6 +555,9 @@ function Music.Start()
 			end
 			if type(prefs.Volume) == "number" then
 				Music.DefaultVolume = math.clamp(prefs.Volume, 0, 1)
+			end
+			if type(prefs.Category) == "string" then
+				category = prefs.Category
 			end
 			if type(prefs.Track) == "string" and prefs.Track ~= "" then
 				preferredStart = prefs.Track

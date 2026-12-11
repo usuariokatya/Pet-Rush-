@@ -5,6 +5,7 @@
 local HUD = require(script.Parent.HUD)
 local UI = require(script.Parent.UI)
 local Music = require(script.Parent.Music)
+local MusicTracks = require(game:GetService("ReplicatedStorage"):WaitForChild("PetRush"):WaitForChild("MusicTracks"))
 
 local MusicPanel = {}
 
@@ -138,6 +139,39 @@ local function render()
 		Music.SetVolume(Music.GetVolume() - 0.1)
 	end)
 
+	-- Estilos (categorias): Todas, Animada, Jazz, Relajada, Epica
+	order += 1
+	local styles = card(order, 92)
+	UI.Label({
+		Text = "Estilo",
+		TextSize = 16,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(12, 4),
+		Size = UDim2.new(1, -24, 0, 22),
+		ZIndex = 13,
+		Parent = styles,
+	})
+	local options = { { Id = "", Name = "Todas" } }
+	for _, c in ipairs(MusicTracks.Categories) do
+		table.insert(options, c)
+	end
+	local chipWidth = 1 / #options
+	for i, option in ipairs(options) do
+		local selected = Music.GetCategory() == option.Id
+		local chip = UI.Button({
+			Text = option.Name,
+			TextSize = 14,
+			Size = UDim2.new(chipWidth, -6, 0, 44),
+			Position = UDim2.new(chipWidth * (i - 1), 3, 0, 36),
+			BackgroundColor3 = if selected then UI.Colors.Good else UI.Colors.Accent,
+			ZIndex = 14,
+			Parent = styles,
+		})
+		chip.Activated:Connect(function()
+			Music.SetCategory(option.Id)
+		end)
+	end
+
 	-- Lista de canciones
 	order += 1
 	UI.Label({
@@ -149,7 +183,7 @@ local function render()
 		ZIndex = 13,
 		Parent = scroll,
 	})
-	for _, track in ipairs(Music.PlayableTracks()) do
+	for _, track in ipairs(Music.CategoryTracks()) do
 		order += 1
 		local row = card(order, 48)
 		local isCurrent = Music.CurrentKey() == track.Key
