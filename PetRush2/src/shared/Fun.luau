@@ -404,8 +404,8 @@ Fun.Sites = {
 	-- Lago (centro 200, 0): pesca y patinaje sobre el hielo, dianas en la orilla sur
 	Fishing = { 204, 0.4, 16 },
 	Cones = { { 185, 0.4, -8 }, { 196, 0.4, -17 }, { 210, 0.4, -14 }, { 217, 0.4, -2 } },
-	DartsStand = { 170, 0, 40 },
-	DartsTargets = { { 162, 0, 62 }, { 170, 0, 62 }, { 178, 0, 62 } },
+	DartsStand = { 130, 0, 30 },
+	DartsTargets = { { 122, 0, 52 }, { 130, 0, 52 }, { 138, 0, 52 } },
 	-- Taller (centro -200, 0)
 	-- alturas del centro del personaje (HumanoidRootPart): la pendiente va de y 6 (arriba) a 0 (abajo) + 3,2
 	SledTop = { -250, 9.2, -2 },

@@ -18,8 +18,8 @@ local M = Util.Mat
 
 local MapBuilder = {}
 
--- Orden: primero lo grande, al final la nieve y el ambiente.
-local ZONE_MODULES = { "Plaza", "Camino", "Casitas", "Lago", "Taller", "Arboles", "Nieve", "Tren", "Torre", "Juegos" }
+-- Orden: primero lo grande; Arboles va el ULTIMO porque mira los carteles ya construidos para no taparlos.
+local ZONE_MODULES = { "Plaza", "Camino", "Casitas", "Lago", "Taller", "Nieve", "Tren", "Torre", "Juegos", "Arboles" }
 
 local BARRIER_HEIGHT = 80
 

@@ -1,6 +1,7 @@
 -- Torre.luau
--- Torre de 15 niveles junto a la estacion "Torre" (centro en shared/TowerData.luau). Aqui solo hay piezas FIJAS:
---   * la entrada a nivel del suelo (pad, aro y haz de luz que se ve desde lejos) y un cartel,
+-- Torre de 15 niveles en SU PROPIA ISLA (centro en shared/TowerData.luau). Aqui solo hay piezas FIJAS:
+--   * la isla (suelo, roca, muro, cristales), el portal de ida junto a la Estacion Torre y el de vuelta en la isla,
+--   * la entrada a nivel del suelo (pad, aro y haz de luz) y un cartel,
 --   * 15 salas flotantes, una cada 40 studs: 16 plataformas en serpiente (salida, checkpoint, meta), una red de
 --     seguridad translucida debajo y un aro de portal en la meta.
 -- Lo que se MUEVE (plataformas que aparecen o van y vienen, bastones, viento) lo anima client/Tower.luau con la hora
@@ -21,6 +22,98 @@ local Torre = {}
 
 local function rgb(c): Color3
 	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
+-- Mira horizontalmente de `from` hacia `to` (las SurfaceGui de los carteles salen por la cara frontal = direccion de mirada).
+local function facing(from: Vector3, to: Vector3): CFrame
+	return CFrame.lookAt(from, Vector3.new(to.X, from.Y, to.Z))
+end
+
+-- Isla: suelo con la cara de arriba en y = 0, roca por debajo y un muro nevado que impide caerse (mas alto que un salto).
+local function buildIsland(parent: Instance)
+	local isl = TowerData.Island
+	local folder = Util.Folder(parent, "Isla")
+	Util.Cylinder(folder, "Suelo", isl.Radius, 6, CFrame.new(isl.X, -3, isl.Z), C.Snow, M.Snow, true)
+	-- roca colgando (decorativa, sin colision)
+	local radius = isl.Radius - 14
+	for i = 1, 4 do
+		Util.Cylinder(
+			folder,
+			"Roca_" .. i,
+			radius,
+			16,
+			CFrame.new(isl.X, -6 - 16 * (i - 0.5), isl.Z),
+			if i % 2 == 0 then C.Stone else C.IceDeep,
+			M.Slate,
+			false
+		)
+		radius = radius * 0.62
+	end
+	-- muro nevado alrededor
+	local segments = 28
+	local center = Vector3.new(isl.X, 5, isl.Z)
+	for i = 1, segments do
+		local angle = (i / segments) * math.pi * 2
+		local pos = Vector3.new(isl.X + math.cos(angle) * isl.WallRadius, 5, isl.Z + math.sin(angle) * isl.WallRadius)
+		Util.Part(
+			folder,
+			"Muro_" .. i,
+			Vector3.new(20, 10, 3.5),
+			CFrame.lookAt(pos, Vector3.new(center.X, 5, center.Z)),
+			C.SnowShade,
+			M.Snow,
+			true
+		)
+	end
+	-- cristales de hielo alrededor de la torre (sin colision, solo decoracion)
+	local count = 9
+	for i = 1, count do
+		local angle = (i / count) * math.pi * 2 + 0.3
+		local r = 38 + (i % 3) * 5
+		local x, z = isl.X + math.cos(angle) * r, isl.Z + math.sin(angle) * r
+		if not (math.abs(x - TowerData.Arrival.X) < 20 and z > TowerData.Entrance.Z + 12) then
+			local h = 7 + (i % 4) * 2.5
+			Util.Part(
+				folder,
+				"Cristal_" .. i,
+				Vector3.new(2.6, h, 2.6),
+				CFrame.lookAt(Vector3.new(x, h / 2, z), Vector3.new(isl.X, h * 0.9, isl.Z)),
+				C.Ice,
+				M.Ice,
+				false,
+				0.25
+			)
+		end
+	end
+end
+
+-- Portal: pad, aro y haz de luz; el aviso de proximidad lo anade server/Tower.luau a "Pad".
+local function buildPortal(
+	parent: Instance,
+	name: string,
+	x: number,
+	z: number,
+	text: string,
+	lookAtPoint: Vector3,
+	color: Color3
+)
+	local folder = Util.Folder(parent, name)
+	Util.Cylinder(folder, "Pad", 5, 0.6, CFrame.new(x, 0.3, z), C.Stone, M.Slate, true)
+	Util.Cylinder(folder, "Aro", 4.4, 0.2, CFrame.new(x, 0.7, z), color, M.Neon, false)
+	Util.Part(folder, "Haz", Vector3.new(7, 14, 7), CFrame.new(x, 7.6, z), color, M.Neon, false, 0.8)
+	for _, dx in ipairs({ -5.4, 5.4 }) do
+		Util.Part(folder, "Poste", Vector3.new(0.9, 9, 0.9), CFrame.new(x + dx, 4.5, z), C.WoodDark, M.Wood, true)
+	end
+	Util.Sign(
+		folder,
+		"Cartel",
+		Vector3.new(11.8, 2.6, 0.4),
+		facing(Vector3.new(x, 9.8, z), lookAtPoint),
+		text,
+		C.Snow,
+		C.WoodDark,
+		M.Planks
+	)
 end
 
 local function buildEntrance(parent: Instance)
@@ -52,11 +145,12 @@ local function buildEntrance(parent: Instance)
 			true
 		)
 	end
+	-- El cartel mira hacia donde llegas (el sur de la isla), no hacia la torre.
 	Util.Sign(
 		folder,
 		"Cartel",
 		Vector3.new(11, 2.6, 0.4),
-		CFrame.new(e.X, 5.4, e.Z + 5.2),
+		facing(Vector3.new(e.X, 5.4, e.Z + 5.2), Vector3.new(TowerData.Arrival.X, 5.4, TowerData.Arrival.Z)),
 		"TORRE - 15 NIVELES",
 		C.Snow,
 		C.WoodDark,
@@ -167,7 +261,29 @@ end
 
 function Torre.Build(map: Instance)
 	local folder = Util.Folder(map, "Torre")
+	local arrival = Vector3.new(TowerData.Arrival.X, 4, TowerData.Arrival.Z)
+	pcall(buildIsland, folder)
 	buildEntrance(folder)
+	-- Portal de ida (mapa principal, junto a la Estacion Torre; el cartel mira a la estacion) y de vuelta (isla)
+	local pin, pout = TowerData.PortalIn, TowerData.PortalOut
+	buildPortal(
+		folder,
+		"Portal_Ida",
+		pin.X,
+		pin.Z,
+		"ISLA DE LA TORRE",
+		Vector3.new(pin.X, 4, pin.Z + 40),
+		rgb({ 120, 200, 255 })
+	)
+	buildPortal(
+		folder,
+		"Portal_Vuelta",
+		pout.X,
+		pout.Z,
+		"VOLVER A LA PLAZA",
+		arrival + Vector3.new(0, 0, 0),
+		rgb({ 255, 170, 120 })
+	)
 	for level = 1, TowerData.Levels do
 		local ok, err = pcall(buildLevel, folder, level)
 		if not ok then

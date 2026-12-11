@@ -595,6 +595,67 @@ do
 	)
 end
 
+print("== Isla de la Torre ==")
+do
+	-- Huella del diseno de los 15 niveles RELATIVA al centro: mover la torre de sitio no puede cambiar ningun nivel.
+	local parts = {}
+	for lv = 1, TowerData.Levels do
+		local L = TowerData.Layout(lv)
+		table.insert(parts, string.format("L%d|b%.3f|len%.3f|min%d", lv, L.Base, L.PathLength, L.MinSeconds))
+		for _, p in ipairs(L.Platforms) do
+			table.insert(
+				parts,
+				string.format(
+					"%d,%s,%s,%.3f,%.3f,%.3f,%.3f,%.3f",
+					p.Index,
+					p.Role,
+					p.Kind,
+					p.X - L.Center.X,
+					p.Y,
+					p.Z - L.Center.Z,
+					p.SX or 0,
+					p.SZ or 0
+				)
+			)
+		end
+		table.insert(parts, string.format("net%.3f,%.3f", L.Net.Y, L.Net.Size))
+		table.insert(parts, "h" .. #L.Hazards .. "w" .. #L.Winds)
+	end
+	local text = table.concat(parts, ";")
+	local h = 5381
+	for i = 1, #text do
+		h = (h * 33 + string.byte(text, i)) % 4294967296
+	end
+	check("el diseno de los 15 niveles no cambia al mover la torre (huella)", h == 668100921, h)
+
+	local I = TowerData.Island
+	check("el centro de la torre es el centro de la isla", TowerData.Center.X == I.X and TowerData.Center.Z == I.Z)
+	local worst = 0
+	for lv = 1, TowerData.Levels do
+		local L = TowerData.Layout(lv)
+		for _, p in ipairs(L.Platforms) do
+			worst = math.max(worst, math.sqrt((p.X - I.X) ^ 2 + (p.Z - I.Z) ^ 2) + 6)
+		end
+		check("la red del nivel " .. lv .. " cae dentro del muro", L.Net.Size / 2 * 1.5 < I.WallRadius)
+	end
+	check("todas las plataformas quedan dentro del muro de la isla", worst < I.WallRadius, worst)
+	local function dist(a, b)
+		return math.sqrt((a.X - b.X) ^ 2 + (a.Z - b.Z) ^ 2)
+	end
+	check(
+		"la entrada esta a menos de 45 studs de la llegada (se puede ir andando)",
+		dist(TowerData.Entrance, TowerData.Arrival) <= TowerData.MaxEntryDistance
+	)
+	check(
+		"el portal de vuelta esta a menos de 45 studs de la llegada",
+		dist(TowerData.PortalOut, TowerData.Arrival) <= 45
+	)
+	check("la isla esta a mas de 1000 studs del portal de ida", dist(TowerData.PortalIn, I) > 1000)
+	check("el nivel 1 empieza por encima del suelo de la isla", TowerData.BaseOf(1) > 20)
+	check("la entrada queda a nivel del suelo (y < 20: nearEntrance)", TowerData.Arrival.Y < 20)
+	check("el vacio se detecta por debajo del suelo de la isla", TowerData.VoidY < -5 and TowerData.VoidY > -400)
+end
+
 print(("\n%d comprobaciones correctas, %d fallos"):format(passes, failures))
 if failures > 0 then
 	error("tower_test fallo")

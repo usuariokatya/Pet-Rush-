@@ -477,12 +477,14 @@ sharedFolder.Name = "PetRush"
 sharedFolder.Parent = replicated
 local nodeConfig = moduleNode("Config", "shared/Config.luau", sharedFolder)
 local nodeTheme = moduleNode("Theme", "shared/Theme.luau", sharedFolder)
-moduleNode("MapFeatures", "shared/MapFeatures.luau", sharedFolder)
-moduleNode("TrainPath", "shared/TrainPath.luau", sharedFolder)
+local nodeMapFeatures = moduleNode("MapFeatures", "shared/MapFeatures.luau", sharedFolder)
+local nodeTrainPath = moduleNode("TrainPath", "shared/TrainPath.luau", sharedFolder)
 local nodeTowerData = moduleNode("TowerData", "shared/TowerData.luau", sharedFolder)
 local nodeFun = moduleNode("Fun", "shared/Fun.luau", sharedFolder)
+local nodeMapClear = moduleNode("MapClear", "shared/MapClear.luau", sharedFolder)
 
 local mb = moduleNode("MapBuilder", "server/MapBuilder/init.luau", nil)
+local nodeArboles
 for _, n in ipairs({
 	"Util",
 	"Props",
@@ -498,7 +500,10 @@ for _, n in ipairs({
 	"Juegos",
 	"Atmosphere",
 }) do
-	moduleNode(n, "server/MapBuilder/" .. n .. ".luau", mb)
+	local node = moduleNode(n, "server/MapBuilder/" .. n .. ".luau", mb)
+	if n == "Arboles" then
+		nodeArboles = node
+	end
 end
 
 local cache = {}
@@ -608,15 +613,16 @@ check("emisores de nieve = 10 + humo", emitters >= 10 and emitters <= 30, emitte
 -- Ninguna pieza de colisión ni de luz fuera del suelo (+20 de margen). La nieve queda arriba.
 local size = Config.Map.FloorSize
 local outside = 0
+local ISLAND = require(nodeTowerData).Island
+local function onIsland(p)
+	return (p.X - ISLAND.X) ^ 2 + (p.Z - ISLAND.Z) ^ 2 <= (ISLAND.Radius + 6) ^ 2
+end
 local function scan(inst)
 	for _, c in ipairs(inst.Children) do
-		if c.ClassName == "Part" and c.Name ~= "Muro" then
+		if c.ClassName == "Part" and c.Name ~= "Muro" and not onIsland(c.CFrame.Position) then
 			local p = c.CFrame.Position
-			-- La Torre es alta a proposito (se comprueba aparte): aqui solo se mira X y Z.
-			local tall = inst.Name == "Torre"
-				or (inst.Parent and inst.Parent.Name == "Torre")
-				or (inst.Parent and inst.Parent.Parent and inst.Parent.Parent.Name == "Torre")
-			local badY = p.Y < -2 or (p.Y > 120 and not tall)
+			-- La isla de la Torre (suelo, salas, arboles, portal de vuelta) se comprueba aparte.
+			local badY = p.Y < -2 or p.Y > 120
 			if math.abs(p.X) > size.X / 2 + 20 or math.abs(p.Z) > size.Z / 2 + 20 or badY then
 				outside += 1
 				print("  fuera de rango: " .. c.Name .. " en " .. p.X .. "," .. p.Y .. "," .. p.Z)
@@ -713,11 +719,11 @@ do
 		maxY
 	)
 	check(
-		"las salas caben dentro del suelo (X y Z)",
-		minX > -Config.Map.FloorSize.X / 2
-			and maxX < Config.Map.FloorSize.X / 2
-			and minZ > -Config.Map.FloorSize.Z / 2
-			and maxZ < Config.Map.FloorSize.Z / 2,
+		"las salas caben dentro de la isla (X y Z, dentro del muro)",
+		minX > TowerData.Island.X - TowerData.Island.WallRadius
+			and maxX < TowerData.Island.X + TowerData.Island.WallRadius
+			and minZ > TowerData.Island.Z - TowerData.Island.WallRadius
+			and maxZ < TowerData.Island.Z + TowerData.Island.WallRadius,
 		minX .. "," .. maxX .. "," .. minZ .. "," .. maxZ
 	)
 	-- la entrada no solapa con ninguna otra pieza solida del suelo (nivel del suelo)
@@ -867,6 +873,292 @@ do
 		local r = math.sqrt(p[1] ^ 2 + p[3] ^ 2)
 		check("fuera del anillo de monedas de la Plaza: " .. name, r > 62 and r < 75, r)
 	end
+end
+
+-- Isla de la Torre: aparte, lejos del suelo principal y de las zonas reservadas, con portales de ida y de vuelta
+do
+	local TowerData = require(nodeTowerData)
+	local MapFeatures = require(nodeMapFeatures)
+	local I = TowerData.Island
+	local torre = map:FindFirstChild("Torre")
+	local isla = torre:FindFirstChild("Isla")
+	check("existe la isla de la Torre", isla ~= nil)
+
+	-- lejos del suelo principal (el suelo llega a x = 300) y de las zonas reservadas
+	local gap = I.X - I.Radius - size.X / 2
+	check("la isla esta a mas de 800 studs del borde del suelo principal", gap > 800, gap)
+	for name, r in pairs(MapFeatures.Reserved) do
+		local d = math.sqrt((I.X - r.X) ^ 2 + (I.Z - r.Z) ^ 2)
+		check("la isla no toca la zona reservada " .. name, d > r.Radius + I.Radius + 300, d)
+		-- ademas la torre (cima) queda muy por debajo de su altura
+		check(
+			"la cima de la torre queda por debajo de la altura reservada de " .. name,
+			TowerData.BaseOf(TowerData.Levels) + 100 < r.Y - 500,
+			r.Y
+		)
+	end
+	check(
+		"la zona reservada de la arena sigue en Y 1200, Z -2400",
+		MapFeatures.Reserved.Arena.Y == 1200 and MapFeatures.Reserved.Arena.Z == -2400
+	)
+	check(
+		"la zona reservada del tycoon sigue en Y 1800, Z 2400",
+		MapFeatures.Reserved.Tycoon.Y == 1800 and MapFeatures.Reserved.Tycoon.Z == 2400
+	)
+
+	-- suelo y muro
+	local suelo = isla and isla:FindFirstChild("Suelo")
+	check(
+		"el suelo de la isla tiene la cara de arriba en y = 0 y colisiona",
+		suelo ~= nil and math.abs(suelo.CFrame.Position.Y + suelo.Size.X / 2) < 1e-6 and suelo.CanCollide,
+		suelo and (suelo.CFrame.Position.Y + suelo.Size.X / 2)
+	)
+	local walls, minH, maxGap = 0, 1e9, 0
+	local angles = {}
+	for _, c in ipairs(isla and isla:GetChildren() or {}) do
+		if c.Name:sub(1, 5) == "Muro_" then
+			walls += 1
+			minH = math.min(minH, c.Size.Y)
+			check("el muro colisiona: " .. c.Name, c.CanCollide)
+			local p = c.CFrame.Position
+			table.insert(angles, math.atan2(p.Z - I.Z, p.X - I.X))
+		end
+	end
+	table.sort(angles)
+	for i = 1, #angles do
+		local nextA = angles[i % #angles + 1] + (if i == #angles then 2 * math.pi else 0)
+		maxGap = math.max(maxGap, (nextA - angles[i]) * I.WallRadius)
+	end
+	check("la isla tiene un muro continuo (>= 24 tramos)", walls >= 24, walls)
+	check("el muro es mas alto que un salto (>= 9 studs)", minH >= 9, minH)
+	check("entre dos tramos del muro no queda hueco (separacion <= ancho del tramo)", maxGap <= 20, maxGap)
+
+	-- todo lo que no es el muro, la roca ni arboles queda dentro del muro
+	local inside = true
+	for _, c in ipairs(isla and isla:GetChildren() or {}) do
+		if c.Name:sub(1, 5) ~= "Muro_" and c.Name ~= "Suelo" then
+			local p = c.CFrame.Position
+			if (p.X - I.X) ^ 2 + (p.Z - I.Z) ^ 2 > I.WallRadius ^ 2 then
+				inside = false
+			end
+		end
+	end
+	check("las piezas de la isla quedan dentro del muro", inside)
+
+	-- puntos de la isla
+	local function inIsland(p, margin)
+		return (p.X - I.X) ^ 2 + (p.Z - I.Z) ^ 2 <= (I.WallRadius - margin) ^ 2
+	end
+	check("la entrada esta dentro de la isla", inIsland(TowerData.Entrance, 10))
+	check("la llegada esta dentro de la isla", inIsland(TowerData.Arrival, 10))
+	check("el portal de vuelta esta dentro de la isla", inIsland(TowerData.PortalOut, 10))
+	local function dist(a, b)
+		return math.sqrt((a.X - b.X) ^ 2 + (a.Z - b.Z) ^ 2)
+	end
+	check(
+		"la llegada esta a mas de 12 studs del portal de vuelta (no se pisan)",
+		dist(TowerData.Arrival, TowerData.PortalOut) > 12
+	)
+	check(
+		"la llegada esta a mas de 20 studs de la entrada de la Torre",
+		dist(TowerData.Arrival, TowerData.Entrance) > 20
+	)
+	-- portales
+	local ida = torre:FindFirstChild("Portal_Ida")
+	local vuelta = torre:FindFirstChild("Portal_Vuelta")
+	check(
+		"existen el portal de ida y el de vuelta con su Pad y su Cartel",
+		ida ~= nil
+			and vuelta ~= nil
+			and ida:FindFirstChild("Pad") ~= nil
+			and ida:FindFirstChild("Cartel") ~= nil
+			and vuelta:FindFirstChild("Pad") ~= nil
+			and vuelta:FindFirstChild("Cartel") ~= nil
+	)
+	local TrainPath = require(nodeTrainPath)
+	local P = TrainPath.Build(MapFeatures.Train)
+	local info = TrainPath.StationInfo(P, "Torre")
+	local anden = {
+		X = info.X + info.NX * MapFeatures.Train.PlatformOffset,
+		Z = info.Z + info.NZ * MapFeatures.Train.PlatformOffset,
+	}
+	local dAnden = dist(TowerData.PortalIn, anden)
+	check(
+		"el portal de ida esta junto a la Estacion Torre (<= 30 studs del anden)",
+		dAnden <= 30 and dAnden >= 12,
+		dAnden
+	)
+	check(
+		"el portal de ida esta en el suelo principal",
+		math.abs(TowerData.PortalIn.X) < size.X / 2 - 10 and math.abs(TowerData.PortalIn.Z) < size.Z / 2 - 10
+	)
+	check(
+		"la vuelta lleva a la Plaza (junto al arco de entrada)",
+		dist(TowerData.PlazaReturn, Config.Map.SpawnPosition) <= 12
+	)
+	check(
+		"la distancia de uso de los portales es razonable (8..30)",
+		TowerData.PortalDistance >= 8 and TowerData.PortalDistance <= 30
+	)
+	-- los carteles de los portales y de la entrada miran hacia donde llegas
+	local function faces(part, target)
+		local cf = part.CFrame
+		local dx, dz = target.X - cf.Position.X, target.Z - cf.Position.Z
+		local len = math.sqrt(dx * dx + dz * dz)
+		return (cf.LookVector.X * dx + cf.LookVector.Z * dz) / len
+	end
+	check(
+		"el cartel del portal de ida mira hacia la estacion",
+		faces(ida.Cartel, { X = anden.X, Z = anden.Z }) > 0.8,
+		faces(ida.Cartel, anden)
+	)
+	check("el cartel del portal de vuelta mira hacia la llegada", faces(vuelta.Cartel, TowerData.Arrival) > 0.8)
+	check("el cartel de la entrada mira hacia la llegada", faces(torre.Entrada_Torre.Cartel, TowerData.Arrival) > 0.8)
+	-- el tren y su estacion siguen intactos
+	local estaciones = map.Tren:FindFirstChild("Estaciones")
+	local torreStation = estaciones and estaciones:FindFirstChild("Estacion_Torre")
+	check(
+		"la Estacion Torre del tren sigue construida con su anden",
+		torreStation ~= nil and torreStation:FindFirstChild("Anden") ~= nil
+	)
+	check("las 4 estaciones siguen en su sitio", estaciones ~= nil and #estaciones:GetChildren() == 4)
+end
+
+-- Despejado: ningun arbol (ni ningun prop alto) tapa un cartel, un panel, una puerta del calendario ni un aviso
+do
+	local MapClear = require(nodeMapClear)
+	local Arboles = require(nodeArboles)
+
+	-- reglas puras con casos inventados
+	local sign = { X = 0, Z = 0, NX = 0, NZ = 1, Half = 3 } -- mira hacia +Z
+	check("MapClear: un arbol delante del cartel lo tapa", MapClear.BlocksSign({ X = 0, Z = 8, R = 5 }, sign))
+	check("MapClear: un arbol detras del cartel no lo tapa", not MapClear.BlocksSign({ X = 0, Z = -12, R = 5 }, sign))
+	check("MapClear: un arbol muy a un lado no lo tapa", not MapClear.BlocksSign({ X = 20, Z = 6, R = 5 }, sign))
+	check(
+		"MapClear: un arbol lejos delante (mas de 14 + radio) no lo tapa",
+		not MapClear.BlocksSign({ X = 0, Z = 25, R = 5 }, sign)
+	)
+	check("MapClear: el follaje que roza el pasillo lo tapa", MapClear.BlocksSign({ X = 8, Z = 6, R = 5 }, sign))
+	check(
+		"MapClear: un arbol encima de un aviso lo tapa",
+		MapClear.BlocksPoint({ X = 3, Z = 0, R = 5 }, { X = 0, Z = 0 })
+	)
+	check(
+		"MapClear: un arbol lejos de un aviso no lo tapa",
+		not MapClear.BlocksPoint({ X = 20, Z = 0, R = 5 }, { X = 0, Z = 0 })
+	)
+	check("MapClear: radio del follaje = 4,6 por la escala", math.abs(MapClear.TreeRadius(2) - 9.2) < 1e-9)
+
+	-- carteles y avisos del mapa construido
+	local signs, points = Arboles.Targets(map)
+	check("se han encontrado los carteles del mapa (>= 40: estaciones, calendario, entrada...)", #signs >= 40, #signs)
+	check("se han encontrado los avisos del mapa (>= 40 puntos)", #points >= 40, #points)
+	local doors = 0
+	local adv = map.Juegos.Adviento
+	for _, c in ipairs(adv:GetChildren()) do
+		if c.Name:match("^Puerta_%d+$") then
+			doors += 1
+		end
+	end
+	check("las 24 puertas del calendario estan entre los carteles protegidos", doors == 24 and #signs >= 24)
+
+	-- arboles construidos (el pino de adornos va aparte: es el arbol del juego)
+	local trees = {}
+	local function collect(inst)
+		for _, c in ipairs(inst.Children) do
+			if c.ClassName == "Part" and c.Name == "Tronco" and inst.Name ~= "ArbolAdornos" then
+				local p = c.CFrame.Position
+				table.insert(trees, { X = p.X, Z = p.Z, R = MapClear.TreeRadius(MapClear.ScaleFromTrunk(c.Size.X)) })
+			end
+			collect(c)
+		end
+	end
+	collect(map)
+	check("hay arboles suficientes (>= 150)", #trees >= 150, #trees)
+	local blocked, what = 0, nil
+	for _, t in ipairs(trees) do
+		local isBlocked, by = MapClear.Blocked(t, signs, points)
+		if isBlocked then
+			blocked += 1
+			what = ("arbol en %.1f,%.1f tapa %.1f,%.1f"):format(t.X, t.Z, by.X, by.Z)
+			print("  tapa: " .. what)
+		end
+	end
+	check("ningun arbol tapa un cartel, un panel, una puerta del calendario ni un aviso", blocked == 0, what)
+	local rep = Arboles.Report
+	print(("  arboles puestos=%d  movidos=%d  quitados=%d"):format(rep.Placed, #rep.Moved, #rep.Removed))
+	if MAP_MOVED then
+		for _, m in ipairs(rep.Moved) do
+			print(("  movido (%.0f,%.0f) -> (%.0f,%.0f) s=%.2f"):format(m.From.X, m.From.Z, m.To.X, m.To.Z, m.Scale))
+		end
+	end
+	check("se movieron arboles (no se quitaron): quitados <= 12", #rep.Removed <= 12, #rep.Removed)
+	check("el informe de arboles cuadra con los construidos", #trees >= rep.Placed, rep.Placed .. " vs " .. #trees)
+
+	-- el calendario: lo que hay delante de las 24 puertas esta libre de props altos
+	local panel = adv:FindFirstChild("Panel")
+	local look = panel.CFrame.LookVector
+	local pos = panel.CFrame.Position
+	local blockers = {}
+	for _, s2 in ipairs(solids) do
+		local p = s2.CFrame.Position
+		local dx, dz = p.X - pos.X, p.Z - pos.Z
+		local t = dx * look.X + dz * look.Z -- el frente del panel (-Z local) es su LookVector
+		local l = dx * look.Z - dz * look.X
+		-- Delante de las puertas hay 14 studs de pasillo; ningun solido de mas de 3 studs de alto dentro
+		-- (sin contar las piezas del propio calendario, el suelo ni las piezas bajas).
+		if
+			s2.Parent ~= adv
+			and s2.Name ~= "Suelo"
+			and s2.Size.Y > 3
+			and t > 1
+			and t < MapClear.SignDepth
+			and math.abs(l) < 9
+		then
+			table.insert(blockers, s2.Name .. "@" .. string.format("%.0f,%.0f", p.X, p.Z))
+		end
+	end
+	check("delante del calendario no hay solidos altos", #blockers == 0, table.concat(blockers, " "))
+end
+
+-- Los interactivos nuevos (Juegos) no se solapan con ninguna pieza solida de otra zona (casitas, taller, arboles...)
+do
+	local function foot(c)
+		local p = c.CFrame.Position
+		if c.Shape == Enum.PartType.Cylinder then
+			return p.X, p.Z, c.Size.Y / 2, p.Y - c.Size.X / 2, p.Y + c.Size.X / 2
+		elseif c.Shape == Enum.PartType.Ball then
+			return p.X, p.Z, c.Size.X / 2, p.Y - c.Size.X / 2, p.Y + c.Size.X / 2
+		end
+		return p.X, p.Z, math.min(c.Size.X, c.Size.Z) / 2, p.Y - c.Size.Y / 2, p.Y + c.Size.Y / 2
+	end
+	local function isUnder(inst, name)
+		local n = inst.Parent
+		while n do
+			if n.Name == name then
+				return true
+			end
+			n = n.Parent
+		end
+		return false
+	end
+	local mine, others = {}, {}
+	for _, c in ipairs(solids) do
+		if c.Name ~= "Suelo" and c.Name ~= "Muro" and c.Size.Y > 0.3 then
+			table.insert(if isUnder(c, "Juegos") then mine else others, c)
+		end
+	end
+	local clashes = {}
+	for _, a in ipairs(mine) do
+		local ax, az, ar, ay0, ay1 = foot(a)
+		for _, b in ipairs(others) do
+			local bx, bz, br, by0, by1 = foot(b)
+			if ay1 > by0 + 0.2 and by1 > ay0 + 0.2 and (ax - bx) ^ 2 + (az - bz) ^ 2 < (ar + br) ^ 2 * 0.64 then
+				table.insert(clashes, a.Parent.Name .. "/" .. a.Name .. " x " .. b.Parent.Name .. "/" .. b.Name)
+			end
+		end
+	end
+	check("ninguna pieza solida de Juegos se solapa con otra zona", #clashes == 0, clashes[1])
 end
 print(("%d comprobaciones correctas, %d fallos"):format(passes, failures))
 if failures > 0 then

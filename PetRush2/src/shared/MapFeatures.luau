@@ -197,6 +197,14 @@ MapFeatures.Train = {
 MapFeatures.PlayedTickSeconds = 30
 
 -- Boosts (ventajas temporales GRATIS, nunca se venden)
+-- Zonas lejanas ya reservadas (cada una es un volumen alrededor de su centro; nada mas debe construirse dentro).
+-- Arena de la batalla de nieve (Y 1200, Z -2400) e isla tycoon (Y 1800, Z 2400). La isla de la Torre
+-- (shared/TowerData.luau) esta en otro sitio: lo comprueba tests/map_test.luau.
+MapFeatures.Reserved = {
+	Arena = { X = 0, Y = 1200, Z = -2400, Radius = 700 },
+	Tycoon = { X = 0, Y = 1800, Z = 2400, Radius = 900 },
+}
+
 MapFeatures.Boost = { MaxSeconds = 300 } -- la Torre da hasta 5 min (shared/TowerData.luau)
 
 -- Resto de segundos de espera (0 si ya se puede).

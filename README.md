@@ -22,7 +22,7 @@ publicarse a tiempo y se rehízo desde cero con temática navideña (versión ac
 - Del 1 al 25 de diciembre hay un **evento navideño** con un 25 % extra de recompensas y cuenta atrás.
 - **Mapa vivo:** cofres, buzón y pozo con premios, 5 huevos escondidos (puntos x3 un rato), **rankings** (puntos, tiempo
   jugado y torre) y ventajas temporales. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md).
-- **Torre de 15 niveles:** sustituye al parkour en espiral. Cada nivel tiene una mecánica distinta (trampolines, hielo, cintas, plataformas que se hunden, péndulos, viento...) y da una ventaja gratuita (permanente o temporal). Ranking propio. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md) (5c).
+- **Torre de 15 niveles (en su propia isla, se llega por un portal junto a la Estación Torre):** sustituye al parkour en espiral. Cada nivel tiene una mecánica distinta (trampolines, hielo, cintas, plataformas que se hunden, péndulos, viento...) y da una ventaja gratuita (permanente o temporal). Ranking propio. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md) (5c).
 - **13 interactivos gratis:** calendario de adviento (puertas por día), trampolines, árbol de adornos, arco de luces, farolas mágicas, pesca, patinaje, dianas, tobogán, muñeco decorable, ángeles de nieve, calcetines y máquina de juguetes, con esperas y tope diario en el servidor.
 - **Menú escondible:** un botón pequeño a la derecha esconde los botones y contadores (queda el contador de monedas) y se recuerda entre sesiones; también hay un interruptor en Ajustes. Lo contextual (bajar del tren, salir de la torre) y los avisos nunca se esconden.
 - **Tren navideño:** el Expreso Estrella recorre el mapa con 4 estaciones; sube, viaja y gana un premio por viaje completo (con espera y tope diario).
@@ -73,14 +73,14 @@ Comandos desde la raíz del repositorio (instrucciones completas en [`docs/BUILD
 rojo build PetRush2/default.project.json -o build/PetRush-Navidad.rbxl
 stylua --check --syntax Luau PetRush2/src PetRush2/tests
 cd PetRush2/tests/harness
-cargo run --release -- ../../src ../logic_test.luau     # 104 comprobaciones
+cargo run --release -- ../../src ../logic_test.luau     # 120 comprobaciones
 cargo run --release -- ../../src ../content_test.luau   # 231 comprobaciones
-cargo run --release -- ../../src ../map_test.luau       # 35 comprobaciones
+cargo run --release -- ../../src ../map_test.luau       # 142 comprobaciones
 cargo run --release -- ../../src ../features_test.luau  # 127 comprobaciones
 cargo run --release -- ../../src ../train_test.luau     # 66 comprobaciones
 cargo run --release -- ../../src ../train_server_test.luau  # 21 comprobaciones
-cargo run --release -- ../../src ../tower_test.luau      # 123 comprobaciones
-cargo run --release -- ../../src ../tower_server_test.luau  # 47 comprobaciones
+cargo run --release -- ../../src ../tower_test.luau      # 147 comprobaciones
+cargo run --release -- ../../src ../tower_server_test.luau  # 68 comprobaciones
 cargo run --release -- ../../src ../hud_test.luau  # 133 comprobaciones
 cargo run --release -- ../../src ../fun_test.luau  # 282 comprobaciones
 cargo run --release -- ../../src ../fun_server_test.luau  # 68 comprobaciones

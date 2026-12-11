@@ -51,7 +51,11 @@ Pulsa **Play** y marca cada punto. Anota cualquier error rojo de *Output*.
   - [ ] Con 2 jugadores: nadie ve premios ajenos; el tope diario avisa y no gasta la espera.
   - [ ] Cofre, buzón, pozo y huevos: ya no flotan 0,5 studs.
 - [ ] **Torre** (sección 5c de `docs/MAPA_FUNCIONES.md`; el parkour en espiral ya no existe):
-  - [ ] En la entrada (150, -128) hay un haz de luz dorado, el aviso "Subir a la Torre" y el botón **Torre** del menú abre el panel con los 15 niveles; solo el 1 está libre y los demás salen "Bloqueado".
+  - [ ] **Isla**: en (150, -130), junto a la Estación Torre, hay un portal azul con el aviso "Viajar a la isla". Al usarlo apareces en la isla (1500, 42), con muro alrededor, pinos y la Torre al fondo.
+  - [ ] En la isla: el portal naranja "Volver a la Plaza" te devuelve a la Plaza; el cartel de la entrada se lee desde la llegada; no hay forma de caerse por el borde (prueba a saltar el muro).
+  - [ ] Con el tren: la Estación Torre sigue funcionando (subir, viajar, bajar) y el portal no tapa el andén.
+  - [ ] Cuánto tarda en cargar la isla al llegar (si usas StreamingEnabled) y que no se ve "vacío" un rato; si hay problema, avisa y se prepara una pantalla de carga.
+  - [ ] En la entrada de la isla (1500, 6) hay un haz de luz dorado, el aviso "Subir a la Torre" y el botón **Torre** del menú abre el panel con los 15 niveles; solo el 1 está libre y los demás salen "Bloqueado".
   - [ ] Nivel 1: se llega a la salida, se ve el cartel, se puede recorrer con saltos normales; el punto de control a la mitad avisa; al caer aterrizas en la red y vuelves al punto de control.
   - [ ] Saltarte el punto de control y llegar a la meta no completa el nivel; con el punto de control, sí: pasas al nivel 2, aparece el aviso y la ventaja (Puntos x2 arriba).
   - [ ] Botones de la barra: "Ultimo punto", "Inicio del nivel" y "Salir" (te deja en la entrada). Reaparecer (reset) termina la carrera.

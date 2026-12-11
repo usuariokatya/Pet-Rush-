@@ -12,9 +12,19 @@ local TowerData = {}
 
 TowerData.Levels = 15
 
--- Colocacion en el mapa ------------------------------------------------------------------------------
-TowerData.Center = { X = 150, Z = -134 } -- centro de todas las salas (cada una flota sobre la anterior)
-TowerData.Entrance = { X = 150, Z = -128 } -- plataforma de entrada, a nivel del suelo
+-- Colocacion: la Torre vive en su propia ISLA, muy lejos del suelo principal (que llega hasta x = 300) ---------------
+-- Se llega con el portal junto a la Estacion Torre (PortalIn) y se vuelve a la Plaza con el portal de la isla
+-- (PortalOut). Las zonas reservadas para la batalla de nieve (Y 1200, Z -2400) y la isla tycoon (Y 1800, Z 2400)
+-- estan en MapFeatures.Reserved; la isla de la Torre esta a mas de 2.500 studs de las dos.
+TowerData.Island = { X = 1500, Z = 0, Radius = 88, WallRadius = 83 } -- suelo de la isla: cara de arriba en y = 0
+TowerData.Center = { X = 1500, Z = 0 } -- centro de todas las salas (cada una flota sobre la anterior)
+TowerData.Entrance = { X = 1500, Z = 6 } -- plataforma de entrada, a nivel del suelo de la isla
+TowerData.Arrival = { X = 1500, Y = 4, Z = 42 } -- donde apareces al cruzar el portal de ida
+TowerData.PortalIn = { X = 150, Z = -130 } -- portal de ida, en el mapa principal junto a la Estacion Torre
+TowerData.PortalOut = { X = 1474, Z = 36 } -- portal de vuelta, en la isla
+TowerData.PlazaReturn = { X = 0, Y = 4, Z = 60 } -- la Plaza (junto al arco de entrada)
+TowerData.PortalDistance = 18 -- distancia maxima al portal para usarlo (el servidor la comprueba)
+TowerData.VoidY = -30 -- por debajo de esto, en la isla y sin carrera, vuelves a la llegada
 TowerData.BaseY = 30 -- altura de la cara de arriba de la plataforma de salida del nivel 1
 TowerData.LevelHeight = 40 -- separacion vertical entre niveles
 TowerData.RoomSize = 48 -- lado de la red de seguridad de cada sala

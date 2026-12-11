@@ -95,6 +95,9 @@ local services = {
 		GetServerTimeNow = function()
 			return now
 		end,
+		FindFirstChild = function()
+			return nil -- sin mapa: los avisos de los portales se prueban llamando a Tower.Travel
+		end,
 	},
 }
 game = {
@@ -419,6 +422,85 @@ check(
 	"no se puede saltar al nivel 2 sin completar el 1",
 	act("TowerGo", c, 2).ok == false or c.attrs.TowerNow == 2 and false
 )
+
+print("== Portales e isla ==")
+local PI, PO, AR, PZ = TowerData.PortalIn, TowerData.PortalOut, TowerData.Arrival, TowerData.PlazaReturn
+local t = newPlayer("Tere")
+t.data.World.Tower.Level = 4
+place(t, { X = 0, Y = 4, Z = 68 })
+check("lejos del portal de ida no viaja", Tower.Travel(t, "in") == false and t.hrp.Position.Z == 68)
+check(
+	"la antigua entrada (150, -128) ya no sirve para subir",
+	(function()
+		place(t, { X = 150, Y = 3, Z = -128 })
+		return act("TowerGo", t, 1).ok == false and t.attrs.TowerNow == 0
+	end)()
+)
+place(t, { X = PI.X + 4, Y = 3, Z = PI.Z })
+check("junto al portal de ida viaja a la isla", Tower.Travel(t, "in") == true)
+check(
+	"llegas al punto de llegada de la isla",
+	t.hrp.Position.X == AR.X and t.hrp.Position.Z == AR.Z and t.hrp.Position.Y == AR.Y
+)
+check("avisa de la llegada", t.messages[#t.messages]:find("Isla de la Torre") ~= nil, t.messages[#t.messages])
+check("desde la isla el portal de ida no funciona", Tower.Travel(t, "in") == false and t.hrp.Position.X == AR.X)
+check("en la llegada aun no se puede salir (el portal de vuelta esta aparte)", Tower.Travel(t, "out") == false)
+check("el progreso guardado no cambia al viajar", t.data.World.Tower.Level == 4)
+check(
+	"desde la llegada se llega andando a la entrada de la Torre",
+	(function()
+		place(t, { X = E.X, Y = 3, Z = E.Z + 5 })
+		return act("TowerGo", t, 4).ok and t.attrs.TowerNow == 4
+	end)()
+)
+check(
+	"en plena carrera los portales no funcionan",
+	(function()
+		place(t, { X = PO.X, Y = 3, Z = PO.Z })
+		local before = t.hrp.Position.X
+		return Tower.Travel(t, "out") == false and t.attrs.TowerNow == 4 and t.hrp.Position.X == before
+	end)()
+)
+check(
+	"Salir de la carrera te deja en la entrada de la isla",
+	(function()
+		local ok = act("TowerExit", t).ok
+		return ok and t.attrs.TowerNow == 0 and t.hrp.Position.X == E.X and t.hrp.Position.Z == E.Z
+	end)()
+)
+place(t, { X = PO.X - 3, Y = 3, Z = PO.Z + 2 })
+check("junto al portal de vuelta se vuelve a la Plaza", Tower.Travel(t, "out") == true)
+check("llegas a la Plaza", t.hrp.Position.X == PZ.X and t.hrp.Position.Z == PZ.Z and t.hrp.Position.Y == PZ.Y)
+check("el progreso sigue intacto tras ida y vuelta", t.data.World.Tower.Level == 4)
+check("direccion desconocida no hace nada", Tower.Travel(t, "otro") == false and Tower.Travel(t, nil) == false)
+check(
+	"el portal de vuelta lejos no sirve",
+	(function()
+		place(t, { X = PO.X + 100, Y = 3, Z = PO.Z })
+		return Tower.Travel(t, "out") == false
+	end)()
+)
+local dead = newPlayer("Dani")
+place(dead, { X = PI.X, Y = 3, Z = PI.Z })
+dead.humanoid.Health = 0
+check("un personaje sin vida no viaja", Tower.Travel(dead, "in") == false)
+
+print("== Caida al vacio de la isla ==")
+local v = newPlayer("Vera")
+place(v, { X = TowerData.Island.X + 20, Y = TowerData.VoidY - 10, Z = TowerData.Island.Z + 20 })
+check(
+	"en el vacio de la isla (sin carrera) vuelves a la llegada",
+	Tower.RescueVoid(v) == true and v.hrp.Position.Y == AR.Y
+)
+place(v, { X = 0, Y = -50, Z = 0 })
+check("en el mapa principal no actua", Tower.RescueVoid(v) == false and v.hrp.Position.Y == -50)
+place(v, { X = TowerData.Island.X, Y = 10, Z = TowerData.Island.Z })
+check("en la isla sobre el suelo no actua", Tower.RescueVoid(v) == false)
+local w = newPlayer("Wanda")
+place(w, { X = E.X, Y = 3, Z = E.Z })
+act("TowerGo", w, 1)
+place(w, { X = TowerData.Island.X, Y = TowerData.VoidY - 10, Z = TowerData.Island.Z })
+check("en carrera no actua (la red y el checkpoint se ocupan)", Tower.RescueVoid(w) == false)
 
 print(("\n%d comprobaciones correctas, %d fallos"):format(passes, failures))
 if failures > 0 then

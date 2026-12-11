@@ -33,6 +33,8 @@ local runs: { [Player]: any } = {}
 local lastWarn: { [Player]: number } = {}
 
 local ENTRANCE_SPAWN = Vector3.new(TowerData.Entrance.X, 4, TowerData.Entrance.Z)
+local ARRIVAL = TowerData.Arrival
+local PLAZA = TowerData.PlazaReturn
 
 local function now(): number
 	return Workspace:GetServerTimeNow()
@@ -165,7 +167,7 @@ local function go(player: Player, data, level)
 		return { ok = false, message = "Completa antes el nivel " .. (data.World.Tower.Level + 1) .. "." }
 	end
 	if not runs[player] and not nearEntrance(player) then
-		return { ok = false, message = "Acercate a la entrada de la Torre." }
+		return { ok = false, message = "Cruza el portal junto a la Estacion Torre y acercate a la entrada de la Torre." }
 	end
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not hum or hum.Health <= 0 then
@@ -196,6 +198,86 @@ local function handler(action: string)
 		end
 		return { ok = false, message = "Accion no valida." }
 	end
+end
+
+-- Portales (mapa principal <-> isla de la Torre) ---------------------------------------------------------------------
+
+local function distanceXZ(player: Player, x: number, z: number): number
+	local hrp = rootOf(player)
+	if not hrp then
+		return math.huge
+	end
+	local p = hrp.Position
+	return math.sqrt((p.X - x) ^ 2 + (p.Z - z) ^ 2)
+end
+
+local function onIsland(player: Player): boolean
+	local isl = TowerData.Island
+	return distanceXZ(player, isl.X, isl.Z) < 400
+end
+
+-- direction "in": del portal junto a la estacion a la isla; "out": de la isla a la Plaza. Solo cerca del portal.
+function Tower.Travel(player: Player, direction: string): boolean
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not rootOf(player) or not hum or hum.Health <= 0 then
+		return false
+	end
+	if runs[player] then
+		notify(player, "Estas en un nivel de la Torre. Pulsa Salir para volver a la entrada.", "warn")
+		return false
+	end
+	if direction == "in" then
+		local p = TowerData.PortalIn
+		if distanceXZ(player, p.X, p.Z) > TowerData.PortalDistance then
+			return false
+		end
+		teleport(player, Vector3.new(ARRIVAL.X, ARRIVAL.Y, ARRIVAL.Z))
+		notify(player, "Bienvenido a la Isla de la Torre. Para volver usa el portal naranja.", "good")
+		return true
+	elseif direction == "out" then
+		local p = TowerData.PortalOut
+		if distanceXZ(player, p.X, p.Z) > TowerData.PortalDistance then
+			return false
+		end
+		teleport(player, Vector3.new(PLAZA.X, PLAZA.Y, PLAZA.Z))
+		notify(player, "Has vuelto a la Plaza.", "good")
+		return true
+	end
+	return false
+end
+
+local function attachPortal(map: Instance, folderName: string, direction: string, action: string, object: string)
+	local folder = map:FindFirstChild("Torre")
+	local portal = folder and folder:FindFirstChild(folderName)
+	local pad = portal and portal:FindFirstChild("Pad")
+	if not pad then
+		warn("[PetRush] Torre: falta el portal " .. folderName)
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = action
+	prompt.ObjectText = object
+	prompt.HoldDuration = 0.5
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.ClickablePrompt = true
+	prompt.Parent = pad
+	prompt.Triggered:Connect(function(player)
+		Tower.Travel(player, direction)
+	end)
+end
+
+-- Seguridad: si alguien cae de la isla (no deberia: hay muro) sin estar en una carrera, vuelve a la llegada.
+function Tower.RescueVoid(player: Player): boolean
+	if runs[player] or not onIsland(player) then
+		return false
+	end
+	local hrp = rootOf(player)
+	if hrp and hrp.Position.Y < TowerData.VoidY then
+		teleport(player, Vector3.new(ARRIVAL.X, ARRIVAL.Y, ARRIVAL.Z))
+		return true
+	end
+	return false
 end
 
 -- Bucle por jugador --------------------------------------------------------------------------------------------------
@@ -274,6 +356,26 @@ function Tower.Start()
 	Players.PlayerRemoving:Connect(function(player)
 		runs[player] = nil
 		lastWarn[player] = nil
+	end)
+
+	local map = Workspace:FindFirstChild("PetRushMap")
+	if map then
+		local ok, err = pcall(function()
+			attachPortal(map, "Portal_Ida", "in", "Viajar a la isla", "Portal de la Torre")
+			attachPortal(map, "Portal_Vuelta", "out", "Volver a la Plaza", "Portal de vuelta")
+		end)
+		if not ok then
+			warn("[PetRush] Torre: portales: " .. tostring(err))
+		end
+	end
+
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			for _, player in ipairs(Players:GetPlayers()) do
+				pcall(Tower.RescueVoid, player)
+			end
+		end
 	end)
 
 	task.spawn(function()

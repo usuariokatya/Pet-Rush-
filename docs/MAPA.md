@@ -20,7 +20,7 @@ Suelo de nieve 600 × 1 × 320 studs (superficie en y = 0). Muros invisibles en 
 | Casitas | `Casitas.luau` | alrededor del lago | r46 | — | 6 casas 14×11×7.5 (tejado a 34°), puertas, coronas, ventanas con luz, chimeneas con humo, 3 muñecos |
 | Lago Helado | `Lago.luau` | (200,0,0) | 60 | 5 / 500 / ×1.5 | Hielo r24 (caminable), orilla de nieve r27, 7 grietas, 14 destellos Neon, muelle de madera 14×4 con 2 farolillos |
 | Taller de Santa | `Taller.luau` | (−200,0,0) | 60 | 10 / 2000 / ×2 | Taller 34×22×11 (tejado a 30°, puerta doble roja, 4 ventanas, chimenea, cartel), montón de 9 regalos, trineo, cartel de bienvenida |
-| Árboles | `Arboles.luau` | borde + anillos | — | — | Pinos nevados (solo el tronco colisiona) |
+| Árboles | `Arboles.luau` | borde + anillos + isla de la Torre | — | — | Pinos nevados (solo el tronco colisiona). Se construye el último: no tapa carteles ni avisos (`shared/MapClear.luau`) |
 | Nieve | `Nieve.luau` | todo el mapa | — | — | 10 emisores de partículas a 48 de altura (130×160), ~480 copos vivos cada uno |
 | Ambiente | `Atmosphere.luau` | — | — | — | Atardecer: ClockTime 18.2, Atmosphere con bruma, estrellas, Bloom, ColorCorrection |
 

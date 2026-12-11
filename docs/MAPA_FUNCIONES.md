@@ -109,9 +109,14 @@ subir normalmente). Para un juego infantil sin premios de valor es un nivel razo
 
 ## 5c. Torre de 15 niveles (rama `mejoras-tren-parkour`)
 
-> Estado: **lógica probada en automático (tower 123, tower_server 47, map 35, logic 104) y build con Rojo. Pendiente de probar en Studio** (ver la lista al final de esta sección y en `docs/PUBLICAR.md`).
+> Estado: **lógica probada en automático (tower 147, tower_server 68, map 142, logic 120) y build con Rojo. Pendiente de probar en Studio** (ver la lista al final de esta sección y en `docs/PUBLICAR.md`).
 
-**Dónde:** al norte de la estación Torre del tren, centro en (150, -134). La entrada está a nivel del suelo en (150, -128): un pad con un haz de luz dorado que se ve desde lejos y un cartel. Cada nivel es una sala flotante, **40 studs más alta que la anterior** (el nivel 1 a 30 studs, el 15 a 590).
+**Dónde:** en su **propia isla**, lejos del suelo principal (que llega hasta x = 300): centro en (1500, 0), suelo de 88 de radio con la cara de arriba en y = 0, un muro nevado de 10 studs de alto alrededor (no se puede caer) y pinos y cristales de hielo dentro. Cada nivel es una sala flotante, **40 studs más alta que la anterior** (el nivel 1 a 30 studs, el 15 a 590); el diseño de los 15 niveles no cambió (hay una huella en `tower_test` que lo comprueba).
+- **Ida:** portal azul "ISLA DE LA TORRE" en (150, -130), junto a la Estación Torre. Aviso "Viajar a la isla" (mantener 0,5 s): te deja en la llegada (1500, 42).
+- **En la isla:** la entrada de la Torre (pad dorado con haz de luz, aviso "Subir a la Torre") está en (1500, 6); el cartel mira hacia la llegada.
+- **Vuelta:** portal naranja "VOLVER A LA PLAZA" en (1474, 36); te deja en la Plaza, junto al arco de entrada.
+- El servidor comprueba la distancia al portal (18 studs), que estés vivo y que no estés en una carrera; subir a un nivel solo funciona desde la entrada de la isla. Si alguien cayera al vacío de la isla sin estar en una carrera, el servidor lo devuelve a la llegada. El progreso (`World.Tower`) no cambia.
+- Coordenadas reservadas para lo que viene (`MapFeatures.Reserved`): arena de batalla Y 1200 / Z -2400 e isla tycoon Y 1800 / Z 2400; la isla de la Torre está a más de 2.800 studs de las dos y su cima (y ≈ 620) queda mucho más abajo.
 
 **Cómo se juega**
 1. En la entrada aparece el aviso "Subir a la Torre" (o el botón **Torre** del menú). Se abre un panel con los 15 niveles: nombre, mecánica, ventaja, mejor tiempo y botón **Ir** (los niveles no desbloqueados salen apagados).

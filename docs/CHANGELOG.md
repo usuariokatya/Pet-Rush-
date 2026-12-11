@@ -1,8 +1,16 @@
 # Changelog
 
-## [Sin publicar] - rama `mejoras-tren-parkour` (2026-12-12, interactivos)
+## [Sin publicar] - rama `mejoras-tren-parkour` (2026-12-12, interactivos, arboles e isla)
 
-Estado: **código escrito y probado fuera de Roblox (logic 120, content 231, map 69, features 127, train 66, train_server 21, tower 123, tower_server 47, hud 133, fun 282, fun_server 68) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: tren (commit 1), torre de 15 niveles (commit 2) menú escondible (commit 3) y los 13 interactivos (commit 4).
+Estado: **código escrito y probado fuera de Roblox (logic 120, content 231, map 142, features 127, train 66, train_server 21, tower 147, tower_server 68, hud 133, fun 282, fun_server 68) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: tren (commit 1), torre de 15 niveles (commit 2) menú escondible (commit 3) y los 13 interactivos (commit 4).
+
+### Corregido y cambiado (despejado de carteles e isla de la Torre, commit 5)
+- **Árboles que tapaban carteles y avisos**: `Arboles` se construye ahora el último, recoge los carteles ya construidos (cualquier pieza con una `SurfaceGui`: estaciones, calendario de adviento, interactivos, entrada de la Torre...) y los puntos de aviso (cofre, buzón, pozo, huevos, interactivos, entradas, andenes) y **mueve** al hueco libre más cercano cualquier árbol cuyo follaje entre en los 14 studs de delante de un cartel o a menos de 2,5 studs de un aviso. Las reglas son puras (`shared/MapClear.luau`) y las comprueba `map_test` sobre el mapa construido (ningún árbol tapa nada; ningún sólido alto delante del calendario). 19 árboles movidos de 160 (menos de 17 studs cada uno), ninguno quitado.
+- **Puesto de bolas de nieve**: estaba encima de una casita del Lago (las dos piezas se solapaban); ahora está junto al Camino, en (130, 30), con las dianas en z = 52. Nuevo test: ninguna pieza sólida de `Juegos` se solapa con otra zona.
+- **Torre en una isla aparte** (centro (1500, 0)) con muro, pinos y cristales; portal de ida junto a la Estación Torre y portal de vuelta a la Plaza (`Tower.Travel`, validado en servidor) y rescate si alguien cayera al vacío de la isla. El diseño de los 15 niveles no cambia (huella en `tower_test`), el progreso `World.Tower` se conserva y el cartel de la entrada ahora mira hacia donde llegas (antes quedaba de espaldas).
+- `MapFeatures.Reserved`: arena de batalla (Y 1200, Z -2400) e isla tycoon (Y 1800, Z 2400); `map_test` comprueba que la isla de la Torre no se acerca.
+- Pruebas: `map_test` 142, `tower_test` 147, `tower_server_test` 68.
+- **Pendiente de Studio**: que ninguna vista concreta siga quedando tapada (props y casitas no se movieron), que los portales y su aviso se vean y respondan bien en móvil, la carga de la isla al teletransportarte y el aspecto del muro y los cristales.
 
 ### Añadido (13 interactivos, commit 4)
 - **Calendario de adviento** (24 puertas en la Plaza): cada puerta solo se abre en su día de diciembre de 2026 (50 monedas; 120 en las puertas 6, 12 y 18; 300 en la 24). **Decisión:** quien se pierda días puede abrir las puertas atrasadas hasta el 6 de enero de 2027; después se cierra. El día lo decide el servidor (UTC).
