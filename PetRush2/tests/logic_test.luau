@@ -217,6 +217,7 @@ end
 -- Módulos compartidos --------------------------------------------------------------------
 
 print("== Config / PetData / Stats ==")
+modules.Theme = load("shared/Theme.luau")
 local Config = load("shared/Config.luau")
 modules.Config = Config
 local PetData = load("shared/PetData.luau")
@@ -310,7 +311,7 @@ check("jugador nuevo es persistente", PlayerData.IsPersistent(alice))
 local data = PlayerData.Get(alice)
 check("empieza con 0 monedas", data.Coins == 0)
 check("empieza con la mascota inicial", data.Pets.Gominola == 1 and data.Equipped[1] == "Gominola")
-check("empieza solo con la Pradera", data.Zones.Meadow == true and data.Zones.SweetForest == nil)
+check("empieza solo con la Pradera", data.Zones.Plaza == true and data.Zones.Lago == nil)
 
 -- Economía y niveles.
 Economy.Add(alice, "Coins", 100)
@@ -356,7 +357,7 @@ backing["Player_2"] = {
 	Equipped = { "Gominola", "Gominola", "Gominola", "Foo", "Gominola" },
 	ExtraSlots = 99,
 	Upgrades = { Speed = 999, Magnet = "x" },
-	Zones = { SweetForest = true, Fake = true },
+	Zones = { Lago = true, Fake = true },
 }
 local bob = makePlayer(2, "Bob")
 task.spawn(playerAdded, bob)
@@ -374,7 +375,7 @@ check(
 )
 check(
 	"zonas falsas eliminadas, válidas conservadas",
-	bd.Zones.Fake == nil and bd.Zones.SweetForest == true and bd.Zones.Meadow == true
+	bd.Zones.Fake == nil and bd.Zones.Lago == true and bd.Zones.Plaza == true
 )
 
 -- DataStore caído: modo temporal.
@@ -412,13 +413,13 @@ purchase(alice2, "Slot")
 r = purchase(alice2, "Slot")
 check("no se pasa del máximo de slots", not r.ok and d.ExtraSlots == Config.Slots.MaxExtra)
 
-r = purchase(alice2, "Zone", "RainbowCave")
-check("zona bloqueada por nivel baja", d.Level >= Config.ZoneById.RainbowCave.RequiredLevel or not r.ok)
+r = purchase(alice2, "Zone", "Taller")
+check("zona bloqueada por nivel baja", d.Level >= Config.ZoneById.Taller.RequiredLevel or not r.ok)
 d.Level = 10
 local coinsBefore = d.Coins
-r = purchase(alice2, "Zone", "SweetForest")
-check("desbloquear zona cobra y desbloquea", r.ok and d.Zones.SweetForest and d.Coins == coinsBefore - 500, r.message)
-r = purchase(alice2, "Zone", "SweetForest")
+r = purchase(alice2, "Zone", "Lago")
+check("desbloquear zona cobra y desbloquea", r.ok and d.Zones.Lago and d.Coins == coinsBefore - 500, r.message)
+r = purchase(alice2, "Zone", "Lago")
 check("no se puede comprar una zona dos veces", not r.ok)
 
 d.Coins = 10
