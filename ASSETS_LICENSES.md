@@ -63,3 +63,7 @@ Generados con Blender 5.2.3 LTS por script (`PetRush2/assets/blender/process_hol
 - Fecha de esta anotación: 2026-12-10.
 - No se añadieron audios nuevos: no hay IDs de música que verificar.
 - Pack 3D usado: KayKit Holiday Bits (CC0) — verificado por página oficial y licencia incluida.
+
+## Estado de la música (Hito 3)
+- `Music.Tracks` está vacío: el juego no incluye música ni efectos de sonido todavía.
+- Pasos para añadir audio verificado: `docs/MUSICA.md`.
