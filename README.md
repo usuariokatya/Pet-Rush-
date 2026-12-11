@@ -8,7 +8,15 @@ herramientas de IA. Objetivo: publicarlo antes del 31 de diciembre de 2026.
 > "escrito" o "build generado" abajo está sin ver funcionando. Lo que sí se ha comprobado son las
 > pruebas automáticas fuera de Roblox (ver [Qué está probado](#qué-está-probado-y-qué-no)).
 
-## Novedades de la versión 2.0.0 (rama `mascotas-3d`)
+## Novedades de la versión 2.1.0 (rama `mascotas-3d`, segunda ronda)
+
+- **Música con variedad**: 7 canciones originales de 6 estilos (pop, swing, lo-fi, synthwave, orquestal, acústico) con categorías en el menú. Ver [`docs/MUSICA.md`](docs/MUSICA.md).
+- **Galería de mascotas**: foto 3D de cada mascota en *Mascotas* y *Colección* (silueta si no la tienes); acabados y adornos según la rareza.
+- **Mapa vivo**: cofres, buzón y pozo con premios, 5 huevos escondidos, **rankings** (puntos, tiempo jugado, parkour) y un **parkour que crece**. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md).
+- Todo gratis y validado en el servidor; las compras con Robux no cambian. Estado de ramas y comandos: [`docs/RAMAS.md`](docs/RAMAS.md).
+- Nada de esto está probado en Studio Play todavía (ver "Qué está probado y qué no").
+
+### Versión 2.0.0 (primera ronda)
 
 - **Música**: lista de reproducción de canciones originales, menú *Música* (siguiente, anterior, volumen, elegir canción) y preferencias guardadas. Ver [`docs/MUSICA.md`](docs/MUSICA.md).
 - **Caramelos** de cuatro formas con colores navideños y confeti al recogerlos.
@@ -77,9 +85,10 @@ Comandos desde la raíz del repo (instrucciones completas en [`docs/BUILD.md`](d
 rojo build PetRush2/default.project.json -o build/PetRush-Navidad-2.0.0-h3-contenido.rbxl
 stylua --check --syntax Luau PetRush2/src PetRush2/tests
 cd PetRush2/tests/harness
-cargo run --release -- ../../src ../logic_test.luau     # 83 comprobaciones
-cargo run --release -- ../../src ../content_test.luau   # 97 comprobaciones
+cargo run --release -- ../../src ../logic_test.luau     # 96 comprobaciones
+cargo run --release -- ../../src ../content_test.luau   # 231 comprobaciones
 cargo run --release -- ../../src ../map_test.luau       # 23 comprobaciones
+cargo run --release -- ../../src ../features_test.luau  # 127 comprobaciones
 ```
 
 Después, en Roblox Studio: *File → Open from File…* y elige el `.rbxl`.
@@ -90,10 +99,12 @@ Después, en Roblox Studio: *File → Open from File…* y elige el `.rbxl`.
 archivo/        Trabajo anterior (prototipos). No se borra.
 PetRush2/
   default.project.json
-  src/shared    Config, Theme, PetData, Stats, Remotes, Monetization, Rewards
-  src/server    Lógica autoritativa (PlayerData, Economy, Shop, Pets, Engagement, Monetization...)
+  src/shared    Config, Theme, PetData, Stats, Remotes, Monetization, Rewards, MusicTracks, PetStyle,
+                MapFeatures, Boosts, ParkourGen, Boards
+  src/server    Lógica autoritativa (PlayerData, Economy, Shop, Pets, Engagement, Monetization,
+                Interactables, Leaderboards, Parkour, Boosts...)
                 y MapBuilder/ (mapa por módulos)
-  src/client    Interfaz: HUD, tienda, mascotas, diario, colección, ajustes, música, efectos
+  src/client    Interfaz: HUD, tienda, mascotas, diario, colección, ajustes, música, ranking (MapUI), efectos
   tests/        Pruebas fuera de Roblox (lógica, contenido, mapa) y su harness
   assets/       Scripts de Blender, FBX y previews
   tools/        verify_audio_ids.lua
@@ -108,7 +119,7 @@ contenido: probabilidades, compras idempotentes, racha, misiones, logros, ruleta
 construcción completa del mapa contra una API de Roblox simulada, sin piezas dentro de las zonas
 de aparición (23). Formato con StyLua correcto. El `.rbxl` se genera sin errores con Rojo.
 
-**No probado:** nada de lo que requiere Roblox Studio en Play: que el mapa se vea bien, las
+**No probado:** nada de lo que requiere Roblox Studio en Play (incluidos la galería 3D, los adornos por rareza, los objetos del mapa, los rankings y el parkour): que el mapa se vea bien, las
 mascotas FBX importadas, los paneles de interfaz, animaciones (huevos, ruleta), compras con Robux
 reales, guardado en el DataStore real, rendimiento en móvil, música y sonidos (aún no hay IDs).
 

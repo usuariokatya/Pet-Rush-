@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.1.0] - rama `mascotas-3d` (2026-12-11, segunda ronda)
+
+Estado: **código escrito y probado fuera de Roblox (logic 96, content 231, map 23, features 127) + StyLua + build con Rojo; NO probado en Studio Play.**
+
+### Añadido
+- **Música**: 6 canciones originales nuevas de estilos distintos (pop festivo, swing con campanas, lo-fi nevado, synthwave navideño, orquestal épico, villancico acústico en 3/4), 2 a 3 min cada una, generadas con `tools/musica_generos.py`; categorías (Animada, Jazz, Relajada, Épica) con filtro en el menú; 6 huecos `extra_N` para música libre de la Creator Store. Detalles y diferencias medidas en `docs/MUSICA.md`.
+- **Galería de mascotas**: foto 3D (ViewportFrame, `PetView`) en *Mascotas* y *Colección*; las no descubiertas salen como silueta bloqueada; fichas reutilizadas para rendimiento.
+- **Diseño por rareza** (`PetStyle` + `PetAccessories`): brillo, gema, cinturón y aureola neón, luz y chispas según rareza.
+- **Mapa** (`docs/MAPA_FUNCIONES.md`): cofre, buzón y pozo con `ProximityPrompt`; 5 huevos escondidos; boosts gratuitos; rankings (puntos, tiempo, parkour) con `OrderedDataStore`; parkour en espiral que crece (hasta 400 pisos) con anti-trampas; menú **Ranking** y marcadores en pantalla.
+- `PlayerData.World` (campo aditivo, esquema sin cambios).
+- `tests/features_test.luau` (127 comprobaciones); `docs/RAMAS.md` (estado de ramas y comandos).
+
+### Cambiado
+- `Collectibles` multiplica por el boost activo (gratuito).
+- `docs/CUMPLIMIENTO.md`, `ASSETS_LICENSES.md`, `docs/MEJORAS_MASCOTAS.md`, README actualizados.
+
+### Pendiente (lo tienes que hacer tú)
+- Subir las 6 canciones nuevas (`subir_assets.py --musica`), esperar la aprobación y reconstruir.
+- Probar todo en Studio Play (checklists en `docs/MAPA_FUNCIONES.md` y `docs/MUSICA.md`).
+- Crear Game Passes/Products, cuestionario de madurez y publicar.
+
+
 ## [2.0.0-final] - rama `mascotas-3d` (2026-12-11)
 
 Estado: **código escrito y probado con los tests fuera de Roblox (logic 88, content 187, map 23) + StyLua; build generado; NO probado en Studio Play.**

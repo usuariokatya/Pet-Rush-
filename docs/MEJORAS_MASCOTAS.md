@@ -54,3 +54,20 @@ python3 tools/subir_assets.py --carpeta "$HOME/Roblox Juegos PetRush/hito2-entre
 ```
 
 `--repetir` sube de nuevo aunque ya tenga ID; cada subida crea un asset **nuevo con ID nuevo** (los viejos quedan en tu cuenta).
+
+
+## Lo que ya se mejora desde código (sin rehacer modelos)
+
+`src/shared/PetStyle.luau` define el aspecto por rareza y `src/client/PetAccessories.luau` lo aplica a cada mascota
+(tanto en el mundo como en el visor de los menús):
+
+| Rareza | Acabado | Adornos | Luz y chispas |
+|---|---|---|---|
+| Común | tal cual | ninguno | luz suave |
+| Rara | brillo leve (Reflectance 0,08) | gema neón sobre la cabeza | chispas lentas |
+| Épica | brillo 0,16 | gema + cinturón neón | más luz, chispas medias |
+| Legendaria | brillo 0,26 y toque dorado | gema + cinturón + aureola | luz fuerte, más chispas |
+
+Los adornos son `Part` neón pequeñas con `pcall` y `warn()` si algo falla; si el modelo no carga, la bola de reserva también recibe el acabado.
+**Qué NO se puede arreglar desde código:** la forma, las proporciones y el detalle de la malla. Eso requiere rehacer las FBX (sección anterior)
+y volver a subirlas con `tools/subir_assets.py`. Nada de esto se ha visto en Play: es la primera cosa que debes mirar.

@@ -13,7 +13,7 @@ resumido de memoria: **compruébalo en la documentación oficial antes de public
 | 1 | Objetos aleatorios de pago (huevos) | Alto si se incumple | Cumple por diseño | Los huevos se compran **solo con monedas del juego**; ningún producto vende monedas. Probabilidades numéricas visibles (botón Info) y suman 100 %. `PolicyService` honrado (Suerte oculta si está restringido). **Revisa de nuevo la guía el día de publicar.** |
 | 2 | Pase "Monedas dobles" | Medio | Revisar | Acelera ganar monedas con las que se compran huevos. No vende moneda, pero si dudas déjalo con `PassId = 0` (no sale a la venta). |
 | 3 | Pase "Suerte Navideña" | Medio | Cumple | Modifica probabilidades: se muestran con números y se oculta a jugadores restringidos. |
-| 4 | Música | Alto si hay copyright | Cumple con las canciones propias | 5 canciones **originales generadas con código** (sin material de terceros). Los huecos `extra_N` solo con música propia o con licencia clara de la Creator Store; **nunca** canciones comerciales. Anota cada una en `ASSETS_LICENSES.md`. |
+| 4 | Música | Alto si hay copyright | Cumple con las canciones propias | 7 canciones **originales generadas con código** (6 estilos distintos, ver `docs/MUSICA.md`) (sin material de terceros). Los huecos `extra_N` solo con música propia o con licencia clara de la Creator Store; **nunca** canciones comerciales. Anota cada una en `ASSETS_LICENSES.md`. |
 | 5 | Moderación de audio | Medio | Pendiente | Tus audios subidos pasan moderación automática; si alguno se rechaza, la canción no suena (el juego lo avisa en Output y sigue). |
 | 6 | Modelos 3D / imágenes | Bajo | Cumple | 29 FBX originales hechas con Blender (scripts en `assets/blender`), sin marcas ni personajes con derechos. Registra en `ASSETS_LICENSES.md`. |
 | 7 | Textos | Bajo | Cumple | Todo en español, sin lenguaje fuerte, sin enlaces externos, sin chat propio ni mensajes de jugadores. El chat de Roblox es el estándar. |
@@ -21,6 +21,10 @@ resumido de memoria: **compruébalo en la documentación oficial antes de public
 | 9 | Compras con Robux | Medio | Cumple (sin probar) | `ProcessReceipt` idempotente y solo confirma tras guardar. Prueba con una cuenta de prueba antes de publicar. Los precios y descripciones de los pases deben ser claros y honestos. |
 | 10 | Cuestionario de madurez / clasificación | Obligatorio | **Solo tú** | Ver pasos abajo. |
 | 11 | Menores y compras | Medio | Informativo | Roblox gestiona controles parentales y límites de gasto en la plataforma; el juego no los salta. No hay presión de compra (sin temporizadores falsos ni avisos que culpen al jugador). |
+| 13 | Recompensas del mapa (cofres, huevos, parkour) | Bajo | Cumple | Todas son **gratis** y las valida el servidor (distancia, espera guardada en el perfil). Nada se vende por Robux ni depende de una compra. Sin presión ni cuentas atrás agresivas. Ver `docs/MAPA_FUNCIONES.md`. |
+| 14 | Boosts de puntos | Medio | Cumple (decisión tuya) | Los boosts temporales son gratis para todos. Se **acumulan** con el pase de Monedas dobles; si quieres que no, quita una línea (ver `MAPA_FUNCIONES.md`, sección 3). No hay boost de pago nuevo. |
+| 15 | Rankings | Bajo | Cumple | Solo nombres de usuario públicos y números (el nombre ya está moderado por Roblox); no se guarda otro dato. Escrituras limitadas y con reintentos para respetar los límites de DataStore. |
+| 16 | Parkour y trampas | Bajo | Cumple (no infalible) | Anti-trampas en servidor (piso por rayo, saltos máximos, velocidad, caídas). Premios pequeños, gratuitos y solo al mejorar la marca. |
 | 12 | Nombre y miniaturas | Bajo | Pendiente | No uses nombres/imágenes de marcas, películas ni personajes famosos. "Pet Rush!" es genérico; comprueba que el nombre no esté ya en uso por algo con marca registrada. |
 
 ## Cuestionario de madurez (lo haces tú)
@@ -36,6 +40,8 @@ resumido de memoria: **compruébalo en la documentación oficial antes de public
 ## Antes de publicar (checklist de cumplimiento)
 
 - [ ] Releída la guía de *objetos aleatorios de pago* ese día (create.roblox.com/docs/production/monetization/paid-random-items).
+- [ ] Subidas y aprobadas las 6 canciones nuevas (`docs/MUSICA.md`) y anotado su ID en `ASSETS_LICENSES.md`.
+- [ ] Probados en Play los premios del mapa y que ninguno se puede repetir saltándose la espera.
 - [ ] Cada canción registrada en `ASSETS_LICENSES.md` con origen y licencia.
 - [ ] Audios y modelos aprobados (Creator Hub → Assets → estado "Aprobado").
 - [ ] Cuestionario de madurez rellenado y descripción de la experiencia honesta (qué se compra con Robux y qué no).

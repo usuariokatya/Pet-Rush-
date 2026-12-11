@@ -84,3 +84,11 @@ Generados con Blender 5.2.3 LTS por script (`PetRush2/assets/blender/process_hol
 ## Estado de la música (Hito 3)
 - `Music.Tracks` está vacío: el juego no incluye música ni efectos de sonido todavía.
 - Pasos para añadir audio verificado: `docs/MUSICA.md`.
+
+
+## Ronda 2: objetos del mapa, huevos, parkour y adornos de mascotas
+
+Estas funciones **no añaden ningún archivo externo**: todo se construye con piezas (`Part`) y efectos creados por código
+(cofres, buzón, pozo, huevos, plataformas del parkour, gemas/aureolas/cinturones de las mascotas). La textura de destellos es
+`rbxasset://textures/particles/sparkles_main.dds`, incluida en el propio Roblox. Las 6 canciones nuevas están en la tabla de música
+de arriba (originales, generadas con `tools/musica_generos.py`; ID pendiente de subir).
