@@ -58,18 +58,20 @@ Cada línea es `{ Key, Name, Audio | Id, Volume }`. Los huecos libres ya están 
 
 ## Subir las canciones nuevas (tú, en tu Terminal)
 
+**Importante:** si ya subiste la versión anterior de `trineo_veloz`, `noche_de_nieve`, `villancico_suave` y `fiesta_de_duendes`,
+esas claves ya tienen ID en `privado/assets-ids.json` y el script las **saltaría** (sonaría la música vieja). Por eso se usa
+`--repetir`: sube de nuevo y guarda el ID nuevo (los viejos quedan en tu cuenta sin usarse). La carpeta `musica-ronda3/` tiene
+solo los 6 archivos nuevos (`navidad_alegre` no cambia).
+
 ```bash
 cd "$HOME/Roblox Juegos PetRush/Pet-Rush-clon/PetRush2"
-python3 tools/generar_musica.py --salida "$HOME/Roblox Juegos PetRush/hito2-entrega/musica"
-python3 tools/subir_assets.py --musica "$HOME/Roblox Juegos PetRush/hito2-entrega/musica" --usuario 954752113 \
-   --salida "$HOME/Roblox Juegos PetRush/hito2-entrega/privado/assets-ids.json" --luau src/shared/AssetIds.luau
-# El simulacro dice cuántos archivos subirá (deben ser 6: todas menos navidad_alegre). Repite con --si-subir 6.
+python3 tools/subir_assets.py --musica "$HOME/Roblox Juegos PetRush/hito2-entrega/musica-ronda3" --usuario 954752113 \
+   --salida "$HOME/Roblox Juegos PetRush/hito2-entrega/privado/assets-ids.json" --luau src/shared/AssetIds.luau --repetir
+# El simulacro debe decir 6 archivos. Si dice 6, repite añadiendo  --si-subir 6
 ```
 
-(Usa la clave de la variable de entorno `ROBLOX_API_KEY`; nunca la escribas en un archivo.) El script salta lo que ya tiene ID en
-`privado/assets-ids.json`. Si en tu carpeta `musica/` quedaron .ogg de la ronda anterior con el mismo nombre, el generador los sobrescribe
-(son las mismas claves con música distinta); **no subas antes de regenerar**. Las canciones no suenan hasta que Roblox las apruebe
-y `AssetIds.luau` tenga sus IDs.
+(Usa la clave de la variable de entorno `ROBLOX_API_KEY`; nunca la escribas en un archivo.) Las canciones no suenan hasta que
+Roblox las apruebe y `AssetIds.luau` tenga sus IDs. Puedes regenerar los .ogg con `python3 tools/generar_musica.py --salida <carpeta>`.
 
 ## Canciones extra: Creator Store (huecos TODO)
 
