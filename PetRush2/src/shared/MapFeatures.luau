@@ -138,6 +138,52 @@ MapFeatures.Boards = {
 	MaxRetries = 3,
 }
 
+-- Tren navideño "Expreso Estrella" -----------------------------------------------------------------------
+-- Vía cerrada en forma de óvalo centrado en (0,0). La posición del tren sale SOLO de la hora compartida
+-- (workspace:GetServerTimeNow()) con shared/TrainPath.luau: el servidor y todos los clientes calculan lo mismo,
+-- sin físicas y sin mandar posiciones por la red. Todo premio y toda comprobación son del servidor.
+-- U = ángulo (grados) del punto de la vía donde está la parada: x = A cos(U), z = -B sin(U).
+MapFeatures.Train = {
+	Name = "Expreso Estrella",
+	A = 275, -- semieje en X (studs)
+	B = 125, -- semieje en Z (studs)
+	Y = 0, -- altura de la cara de arriba del suelo (el suelo mide 1 de grosor y su centro está en y = -0.5)
+	Speed = 24, -- studs/s de crucero
+	Ramp = 3, -- segundos de aceleración y de frenado
+	Dwell = 10, -- segundos parado en cada estación
+	UnitSpacing = 16, -- distancia entre el centro de cada coche (locomotora + vagones)
+	Wagons = 3,
+	-- Orden por ángulo creciente: el tren las recorre en este orden.
+	Stations = {
+		{ Id = "Torre", Name = "Estacion Torre", U = 57 },
+		{ Id = "Taller", Name = "Estacion Taller", U = 136.6 },
+		{ Id = "Plaza", Name = "Estacion Plaza", U = 270 },
+		{ Id = "Lago", Name = "Estacion Lago", U = 316.6 },
+	},
+	PlatformOffset = 7.8, -- distancia del centro de la vía al centro del andén (hacia fuera)
+	-- Asientos (por vagón): posiciones locales { x, z } sobre el coche. 4 por vagón = 12 plazas.
+	SeatLocal = { { -1.6, -2.6 }, { 1.6, -2.6 }, { -1.6, 2.6 }, { 1.6, 2.6 } },
+	SeatHeight = 3.2, -- altura de la HumanoidRootPart sobre la plataforma del vagón sentado
+	-- Subir y bajar
+	BoardCutoff = 2, -- no se puede subir si quedan menos segundos de parada
+	LeaveGrace = 1.5, -- margen de red al bajar justo al arrancar
+	BoardDistance = 22, -- el jugador debe estar a esta distancia del andén para subir
+	-- Premio (todo se comprueba en el servidor)
+	MinStops = 2, -- paradas que debe haber recorrido para que cuente como viaje completo
+	NearDistance = 14, -- el pasajero debe estar a menos de esto de su asiento (muestreo de 1 s)
+	MinNearRatio = 0.85, -- fracción de muestras cercanas necesaria
+	MaxRideSeconds = 300, -- se baja solo en la siguiente estación
+	Reward = { Coins = 40, Candies = 5 },
+	RewardCooldown = 120, -- segundos entre dos premios
+	MaxTripsPerDay = 8,
+	-- "Client": el cliente mueve al pasajero con el CFrame del asiento cada frame (los demás lo ven viajar).
+	-- "Seat": plan B. El servidor mueve Seats reales a 20 Hz y el pasajero se sienta de verdad.
+	PassengerMode = "Client",
+	-- Postura del pasajero en modo "Client": "Sit" (sentado) o "PlatformStand" (si en Studio se ve raro).
+	LockPose = "Sit",
+	SeatMoveHz = 20, -- solo modo "Seat"
+}
+
 -- Cuántos segundos jugados se suman cada vez (bucle de tiempo jugado).
 MapFeatures.PlayedTickSeconds = 30
 

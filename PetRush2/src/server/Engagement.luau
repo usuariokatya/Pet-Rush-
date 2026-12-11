@@ -23,6 +23,14 @@ local Engagement = {}
 
 local rng = Random.new()
 
+-- Acciones extra registradas por otros módulos del servidor (p. ej. el tren): nombre -> function(player, data, arg).
+-- Siguen pasando por Guard y por la comprobación de datos cargados de Engage.
+local extraActions: { [string]: (Player, any, any) -> any } = {}
+
+function Engagement.RegisterAction(name: string, handler: (Player, any, any) -> any)
+	extraActions[name] = handler
+end
+
 local function today(): number
 	return Rewards.DayNumber(os.time())
 end
@@ -195,6 +203,17 @@ function Engagement.Start()
 		elseif action == "ToggleCosmetic" then
 			local ok, message = toggleCosmetic(player, data, arg)
 			return { ok = ok, message = message }
+		end
+		local extra = extraActions[action]
+		if extra then
+			local ok, result = pcall(extra, player, data, arg)
+			if ok and type(result) == "table" then
+				return result
+			end
+			if not ok then
+				warn("[PetRush] Engage " .. action .. ": " .. tostring(result))
+			end
+			return { ok = false, message = "No se pudo completar la acción." }
 		end
 		return { ok = false, message = "Acción no válida." }
 	end

@@ -73,7 +73,13 @@ local function newData()
 		Music = table.clone(MusicTracks.Defaults), -- preferencias de música { Muted, Volume, Track }
 		-- Mundo (campo aditivo, SchemaVersion no cambia): tiempo jugado, cooldowns de objetos,
 		-- huevos escondidos encontrados y mejor etapa del parkour.
-		World = { Played = 0, Interact = {}, Eggs = {}, Parkour = { Best = 0 } },
+		World = {
+			Played = 0,
+			Interact = {},
+			Eggs = {},
+			Parkour = { Best = 0 },
+			Train = { Day = 0, Trips = 0, LastReward = 0 },
+		},
 	}
 end
 
@@ -211,6 +217,11 @@ local function reconcile(saved)
 					data.World.Eggs[def.Id] = math.floor(toNumber(stamp, 0, 0, 4e9))
 				end
 			end
+		end
+		if type(world.Train) == "table" then
+			data.World.Train.Day = math.floor(toNumber(world.Train.Day, 0, 0, 1e6))
+			data.World.Train.Trips = math.floor(toNumber(world.Train.Trips, 0, 0, 1000))
+			data.World.Train.LastReward = math.floor(toNumber(world.Train.LastReward, 0, 0, 4e9))
 		end
 		if type(world.Parkour) == "table" then
 			data.World.Parkour.Best = math.floor(toNumber(world.Parkour.Best, 0, 0, MapFeatures.Parkour.MaxStages))

@@ -475,9 +475,23 @@ sharedFolder.Name = "PetRush"
 sharedFolder.Parent = replicated
 local nodeConfig = moduleNode("Config", "shared/Config.luau", sharedFolder)
 local nodeTheme = moduleNode("Theme", "shared/Theme.luau", sharedFolder)
+moduleNode("MapFeatures", "shared/MapFeatures.luau", sharedFolder)
+moduleNode("TrainPath", "shared/TrainPath.luau", sharedFolder)
 
 local mb = moduleNode("MapBuilder", "server/MapBuilder/init.luau", nil)
-for _, n in ipairs({ "Util", "Props", "Plaza", "Camino", "Casitas", "Lago", "Taller", "Arboles", "Nieve", "Atmosphere" }) do
+for _, n in ipairs({
+	"Util",
+	"Props",
+	"Plaza",
+	"Camino",
+	"Casitas",
+	"Lago",
+	"Taller",
+	"Arboles",
+	"Nieve",
+	"Tren",
+	"Atmosphere",
+}) do
 	moduleNode(n, "server/MapBuilder/" .. n .. ".luau", mb)
 end
 
@@ -506,11 +520,53 @@ local elapsed = os.clock() - started
 local Config = require(nodeConfig)
 
 -- Resultados básicos
+-- Tren: vía y estaciones
+do
+	local tren = map:FindFirstChild("Tren")
+	local estaciones = tren and tren:FindFirstChild("Estaciones")
+	local via = tren and tren:FindFirstChild("Via")
+	check("el mapa tiene Tren/Via y Tren/Estaciones", via ~= nil and estaciones ~= nil)
+	local withPlatform, withSigns = 0, 0
+	for _, st in ipairs(estaciones and estaciones:GetChildren() or {}) do
+		if st:FindFirstChild("Anden") then
+			withPlatform += 1
+		end
+		local signs = 0
+		for _, c in ipairs(st:GetChildren()) do
+			if c.Name:sub(1, 8) == "Letrero_" then
+				signs += 1
+			end
+		end
+		if signs == 2 then
+			withSigns += 1
+		end
+	end
+	check("4 estaciones, todas con andén", withPlatform == 4, withPlatform)
+	check("cada estación tiene 2 carteles", withSigns == 4, withSigns)
+	local rails = 0
+	for _, c in ipairs(via and via:GetChildren() or {}) do
+		if c.Name == "Riel" then
+			rails += 1
+		end
+	end
+	check("la vía tiene raíles", rails > 150, rails)
+end
 check("Build() devuelve una carpeta", map ~= nil and map.ClassName == "Folder")
 check("sin avisos al construir (warn)", #warnings == 0, warnings[1])
 check("existe SpawnLocation", map:FindFirstChild("SpawnLocation") ~= nil)
 check("existe carpeta Collectibles", map:FindFirstChild("Collectibles") ~= nil)
-for _, name in ipairs({ "Plaza", "Camino", "Casitas", "Lago", "Taller", "Arboles", "Nieve", "Limites", "Carteles" }) do
+for _, name in ipairs({
+	"Plaza",
+	"Camino",
+	"Casitas",
+	"Lago",
+	"Taller",
+	"Arboles",
+	"Nieve",
+	"Tren",
+	"Limites",
+	"Carteles",
+}) do
 	check("existe carpeta " .. name, map:FindFirstChild(name) ~= nil)
 end
 check("Atmosphere aplicada (ClockTime)", lighting.ClockTime == 18.2)

@@ -77,6 +77,34 @@ Anti-trampas (todo en el servidor; el cliente no manda ningún dato):
 Límites honestos: no es infalible (un exploit que mueva al personaje poco a poco por el aire sin teletransporte se vería como
 subir normalmente). Para un juego infantil sin premios de valor es un nivel razonable; el premio máximo es pequeño y gratuito.
 
+## 5b. Tren navideño "Expreso Estrella" (rama `mejoras-tren-parkour`)
+
+> Estado: **lógica probada en automático (train 66, train_server 21, map 28) y build con Rojo. Pendiente de probar en Studio.**
+
+- **Vía:** óvalo de 275 x 125 studs centrado en (0,0), con traviesas y raíles sin colisión (se puede cruzar andando). Código: `MapBuilder/Tren.luau`.
+- **Estaciones (en este orden de marcha):** Torre (noreste, al pie de la futura torre de parkour) -> Taller -> Plaza (sur) -> Lago. Cada una tiene andén, tejadillo, farolillos y carteles por los dos lados con "Próximo tren en N s".
+- **Horario:** una vuelta dura unos 106 s (24 studs/s de crucero, 3 s de aceleración y de frenado, 10 s de parada). Todo sale de `workspace:GetServerTimeNow()` con `shared/TrainPath.luau`: servidor y clientes calculan lo mismo y el servidor no manda posiciones.
+- **Tren:** locomotora roja y dorada con faro, chimenea con humo y 3 vagones abiertos (verde, azul y rosa) con luces y 4 asientos cada uno (12 plazas). Lo construye y mueve cada cliente (`client/Train.luau`) con `PivotTo`, sin físicas. Al arrancar suelta un chorro de humo; el hueco de sonido es `Config.Sounds.TrainWhistle` (vacío hasta que subas tu silbato).
+- **Subir:** ProximityPrompt "Subir al tren" en el andén (`server/Train.luau`). El servidor exige: tren parado en esa estación con al menos 2 s de parada, estar a 22 studs del andén, plaza libre y un mínimo de 0,8 s entre intentos.
+- **Pasajero (modo `Client`, el de por defecto):** el servidor pone el atributo `TrainSeat` al jugador y su cliente coloca el personaje cada frame en el CFrame del asiento (sentado), así los demás jugadores lo ven viajar. No se ancla al personaje. Salto desactivado mientras viaja.
+- **Bajar:** botón "Bajar del tren" (abajo al centro; mientras el tren va en marcha muestra la próxima estación y los segundos). El servidor solo deja bajar con el tren parado (o hasta 1,5 s después de arrancar, por la red) y coloca al jugador en el andén.
+- **Premio:** viaje completo = pasar por 2 o más paradas y haber estado a menos de 14 studs de tu asiento en al menos el 85 % de las muestras (1 por segundo). Da 40 monedas y 5 caramelos, con 120 s de espera entre premios y 8 premios al día como máximo (guardado en `World.Train`, así que no se salta saliendo y entrando). Máximo diario: 320 monedas y 40 caramelos. A los 5 minutos, el jugador se baja solo en la siguiente parada.
+- **Plan B (`PassengerMode = "Seat"` en `MapFeatures.Train`):** el servidor crea 12 `Seat` reales y los mueve a 20 Hz; el pasajero se sienta de verdad. Se ve menos fluido (20 Hz frente a cada frame) pero no depende de mover el personaje desde el cliente. Si en Studio el modo `Client` falla, cambia esa línea y reconstruye.
+- **Postura:** si el modo `Client` se ve raro (el personaje no queda sentado), prueba `LockPose = "PlatformStand"`.
+
+### Cómo probar el tren en Studio con 2 jugadores
+1. *Test* -> *Clients and Servers* -> 2 jugadores -> *Start*. Cada ventana de cliente es un jugador.
+2. En ambos aparece el tren. Comprueba que lo ven **en el mismo sitio a la vez** (ve a una estación y compara el cartel: debe dar los mismos segundos +-1).
+3. Jugador A: ve a un andén, espera a "Tren en la estación" y pulsa el prompt. Debe quedar sentado en un vagón y viajar.
+4. **En la ventana del jugador B**: mira a A. Debe verlo sentado dentro del vagón moviéndose con él, sin saltos ni temblores. (Si B lo ve parado en la estación o lag raro, es el fallo a apuntar; pasa a `PassengerMode = "Seat"`.)
+5. B también sube. Comprueba que se asignan asientos distintos y que no se atraviesan.
+6. Con el tren en marcha, pulsa "Bajar": debe rechazarlo. En la estación debe bajar y quedar en el andén.
+7. Viaje completo (2 paradas o más): sale el aviso con +40 monedas y +5 caramelos. Repítelo enseguida: el aviso dice cuántos segundos faltan para el siguiente premio.
+8. Sal del juego sentado: el asiento se libera. Reaparece (muere) mientras viaja: no queda atrapado.
+9. Mira el rendimiento (FPS) en el emulador de móvil con el tren a la vista.
+
+**Lo que no se ha podido comprobar:** que el personaje se vea sentado y fluido para los demás, que el humo y las luces queden bien, el tamaño de los vagones respecto al avatar, y que ni vía ni andenes molesten a nadie. En automático solo se probó la matemática (posición, horario, continuidad, límites) y el flujo del servidor contra una API simulada.
+
 ## 6. Guardado (`PlayerData.World`, campo aditivo; `SchemaVersion` sigue en 2)
 
 `World = { Played, Interact = {id = tiempo}, Eggs = {id = tiempo}, Parkour = {Best} }`. Se limpia al cargar: solo ids que existen en

@@ -166,6 +166,7 @@ Config.Sounds = {
 	Candy = "",
 	LevelUp = "",
 	Hatch = "",
+	TrainWhistle = "", -- silbato del tren: pega aqui tu propio sonido (rbxassetid://...) cuando lo subas
 }
 
 -- Anti-abuso ---------------------------------------------------------------

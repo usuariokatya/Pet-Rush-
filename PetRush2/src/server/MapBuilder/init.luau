@@ -1,6 +1,6 @@
 -- MapBuilder/init.luau
 -- Construye todo el mapa navideño. Cada zona vive en su propio módulo de esta carpeta:
---   Plaza · Camino · Casitas · Lago · Taller · Arboles · Nieve · Atmosphere
+--   Plaza · Camino · Casitas · Lago · Taller · Arboles · Nieve · Tren · Atmosphere
 -- (Util y Props son piezas compartidas; las medidas están en docs/MAPA.md).
 --
 -- Si un módulo de zona falla, se avisa con warn() y el resto del mapa se construye igual.
@@ -19,7 +19,7 @@ local M = Util.Mat
 local MapBuilder = {}
 
 -- Orden: primero lo grande, al final la nieve y el ambiente.
-local ZONE_MODULES = { "Plaza", "Camino", "Casitas", "Lago", "Taller", "Arboles", "Nieve" }
+local ZONE_MODULES = { "Plaza", "Camino", "Casitas", "Lago", "Taller", "Arboles", "Nieve", "Tren" }
 
 local BARRIER_HEIGHT = 80
 

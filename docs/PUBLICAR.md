@@ -27,6 +27,14 @@ Pulsa **Play** y marca cada punto. Anota cualquier error rojo de *Output*.
 - [ ] Salir y volver a entrar conserva monedas y mascotas (guardado).
 - [ ] El menú se ve entero en móvil (usa *Test → Device* para simular un móvil).
 - [ ] Música/silencio y ajustes (calidad de nieve) funcionan.
+- [ ] **Tren** (probar con 2 jugadores, *Test → Clients and Servers*; pasos detallados en `docs/MAPA_FUNCIONES.md`, sección 5b):
+  - [ ] Se ve el tren en el mismo sitio en las dos ventanas y los carteles de las estaciones dan los mismos segundos.
+  - [ ] Subir con el prompt solo funciona con el tren parado; el pasajero queda sentado y **el otro jugador lo ve viajar** con el tren.
+  - [ ] Sin tirones ni temblores; el personaje no atraviesa el vagón ni sale despedido.
+  - [ ] "Bajar del tren" se rechaza en marcha y funciona en estación; el jugador queda en el andén.
+  - [ ] Viaje de 2 paradas o más: +40 monedas y +5 caramelos; repetirlo enseguida avisa de la espera; al octavo premio del día avisa del tope.
+  - [ ] Morir o salir del juego en el tren libera el asiento; con 12 pasajeros el 13.º recibe "el tren va lleno".
+  - [ ] Si falla el movimiento del pasajero: `PassengerMode = "Seat"` en `MapFeatures.Train`, reconstruir y repetir.
 - [ ] Probar con 2 jugadores (*Test → Clients and Servers*).
 - [ ] El rendimiento es fluido (FPS estables) en un móvil de gama baja.
 

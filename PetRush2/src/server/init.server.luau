@@ -19,6 +19,7 @@ local ModelLoader = require(script.ModelLoader)
 local Interactables = require(script.Interactables)
 local Leaderboards = require(script.Leaderboards)
 local Parkour = require(script.Parkour)
+local Train = require(script.Train)
 
 local map = MapBuilder.Build()
 
@@ -45,5 +46,6 @@ start("ModelLoader", ModelLoader.Start)
 start("Interactables", Interactables.Start)
 start("Leaderboards", Leaderboards.Start)
 start("Parkour", Parkour.Start)
+start("Train", Train.Start)
 
 print("[PetRush] Servidor listo (version hito3-contenido).")

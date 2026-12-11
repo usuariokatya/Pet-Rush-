@@ -365,6 +365,10 @@ wd.World.Played = 90
 wd.World.Interact.CofrePlaza = 1700000000
 wd.World.Eggs.HuevoSecreto = 1700000001
 wd.World.Parkour.Best = 30
+wd.World.Train.Day = 20800
+wd.World.Train.Trips = 3
+wd.World.Train.LastReward = 1700000500
+check("perfil nuevo tiene World.Train a cero", PlayerData.Get(alice2).World.Train ~= nil)
 PlayerData.MarkDirty(alice2)
 check("Save con World ok", PlayerData.Save(alice2, true) == true)
 local saved = backing["Player_1"].World
@@ -375,6 +379,10 @@ check(
 		and saved.Interact.CofrePlaza == 1700000000
 		and saved.Eggs.HuevoSecreto == 1700000001
 		and saved.Parkour.Best == 30
+)
+check(
+	"el DataStore guarda el tren",
+	saved.Train.Day == 20800 and saved.Train.Trips == 3 and saved.Train.LastReward == 1700000500
 )
 local wsnap = PlayerData.Snapshot(alice2).World
 check("la instantanea resume el mundo", wsnap.Played == 90 and wsnap.EggsFound == 1 and wsnap.ParkourBest == 30)
@@ -395,6 +403,7 @@ backing["Player_2"] = {
 		Interact = { CofrePlaza = "ayer", IdFalso = 5, BuzonTaller = 1700000000 },
 		Eggs = { HuevoFalso = 1, HuevoBosque = 99999999999999 },
 		Parkour = { Best = 999999 },
+		Train = { Day = "x", Trips = 99999, LastReward = -4 },
 	},
 }
 local bob = makePlayer(2, "Bob")
@@ -546,6 +555,7 @@ check(
 	bw.Eggs.HuevoFalso == nil and bw.Eggs.HuevoBosque ~= nil and bw.Eggs.HuevoBosque <= 4e9
 )
 check("World: parkour acotado al maximo", bw.Parkour.Best == 400)
+check("World: tren corrupto acotado", bw.Train.Day == 0 and bw.Train.Trips == 1000 and bw.Train.LastReward == 0)
 
 print("== Preferencias de música ==")
 check("por defecto la música está activa", snap.Music ~= nil and snap.Music.Muted == false)

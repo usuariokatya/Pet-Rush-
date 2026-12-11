@@ -22,6 +22,7 @@ publicarse a tiempo y se rehízo desde cero con temática navideña (versión ac
 - Del 1 al 25 de diciembre hay un **evento navideño** con un 25 % extra de recompensas y cuenta atrás.
 - **Mapa vivo:** cofres, buzón y pozo con premios, 5 huevos escondidos (puntos x3 un rato), **rankings** (puntos, tiempo
   jugado y parkour) y un **parkour que crece** con ventajas temporales. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md).
+- **Tren navideño:** el Expreso Estrella recorre el mapa con 4 estaciones; sube, viaja y gana un premio por viaje completo (con espera y tope diario).
 - **Música:** 7 canciones originales de varios estilos con menú para elegir categoría, canción y volumen.
 
 ## Zonas
@@ -69,10 +70,12 @@ Comandos desde la raíz del repositorio (instrucciones completas en [`docs/BUILD
 rojo build PetRush2/default.project.json -o build/PetRush-Navidad.rbxl
 stylua --check --syntax Luau PetRush2/src PetRush2/tests
 cd PetRush2/tests/harness
-cargo run --release -- ../../src ../logic_test.luau     # 96 comprobaciones
+cargo run --release -- ../../src ../logic_test.luau     # 99 comprobaciones
 cargo run --release -- ../../src ../content_test.luau   # 231 comprobaciones
-cargo run --release -- ../../src ../map_test.luau       # 23 comprobaciones
+cargo run --release -- ../../src ../map_test.luau       # 28 comprobaciones
 cargo run --release -- ../../src ../features_test.luau  # 127 comprobaciones
+cargo run --release -- ../../src ../train_test.luau     # 66 comprobaciones
+cargo run --release -- ../../src ../train_server_test.luau  # 21 comprobaciones
 ```
 
 Después, en Roblox Studio: *File → Open from File…* y elige el `.rbxl`.
@@ -102,7 +105,7 @@ build/          Salida de Rojo (ignorada por git)
 rachas, misiones, logros, ruleta, evento), construcción del mapa con una API de Roblox simulada, lógica de funciones del mapa
 y formato con StyLua. El `.rbxl` se genera sin errores con Rojo.
 
-**Pendiente de probar en Studio:** galería 3D de mascotas, adornos por rareza, objetos del mapa, huevos escondidos, rankings,
+**Pendiente de probar en Studio:** el tren (fluidez, pasajeros que otros jugadores ven viajar, premio), galería 3D de mascotas, adornos por rareza, objetos del mapa, huevos escondidos, rankings,
 parkour, compras con Robux reales, guardado en el DataStore real y rendimiento en móvil.
 
 ## Hoja de ruta

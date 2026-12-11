@@ -1,5 +1,20 @@
 # Changelog
 
+## [Sin publicar] - rama `mejoras-tren-parkour` (2026-12-11, tren)
+
+Estado: **código escrito y probado fuera de Roblox (logic 99, content 231, map 28, features 127, train 66, train_server 21) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: primero el tren, después la torre de parkour y los interactivos.
+
+### Añadido
+- **Tren "Expreso Estrella"**: vía ovalada con 4 estaciones (Torre, Taller, Plaza, Lago), locomotora y 3 vagones con luces y humo, movido en cada cliente con la hora compartida (`TrainPath`), cartel de "próximo tren" en cada estación, subir con ProximityPrompt, bajar con botón, premio por viaje completo con espera y tope diario validado en el servidor, y plan B con `Seat`s reales (`PassengerMode = "Seat"`). Ver `docs/MAPA_FUNCIONES.md` (sección 5b).
+- `PlayerData.World.Train` (campo aditivo; datos antiguos cargan con valores por defecto).
+- `Engagement.RegisterAction` para que otros módulos del servidor registren acciones de `Engage` sin duplicar la comprobación de `Guard`.
+- Pruebas nuevas: `train_test.luau` (66), `train_server_test.luau` (21) y comprobaciones del tren en `map_test` (28) y `logic_test` (99).
+
+### Pendiente (lo tienes que hacer tú)
+- Probar el tren en Studio con 2 jugadores (checklist en `docs/MAPA_FUNCIONES.md` y `docs/PUBLICAR.md`).
+- Subir tu propio silbato si lo quieres y pegarlo en `Config.Sounds.TrainWhistle`.
+
+
 ## [2.1.0] - rama `mascotas-3d` (2026-12-11, segunda ronda)
 
 Estado: **código escrito y probado fuera de Roblox (logic 96, content 231, map 23, features 127) + StyLua + build con Rojo; NO probado en Studio Play.**
