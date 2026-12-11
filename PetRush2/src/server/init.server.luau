@@ -15,6 +15,7 @@ local Collectibles = require(script.Collectibles)
 local Shop = require(script.Shop)
 local Monetization = require(script.Monetization)
 local Engagement = require(script.Engagement)
+local ModelLoader = require(script.ModelLoader)
 
 local map = MapBuilder.Build()
 
@@ -37,5 +38,6 @@ end)
 start("Shop", Shop.Start)
 start("Monetization", Monetization.Start)
 start("Engagement", Engagement.Start)
+start("ModelLoader", ModelLoader.Start)
 
 print("[PetRush] Servidor listo (version hito3-contenido).")

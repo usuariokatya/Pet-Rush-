@@ -5,7 +5,6 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local InsertService = game:GetService("InsertService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
@@ -27,66 +26,66 @@ local function configure(part: BasePart)
 	part.CastShadow = false
 end
 
--- Plantillas de MeshPart ya creadas (una por mascota). false = falló y se usa la bola.
-local meshTemplates: { [string]: BasePart | boolean } = {}
-
-local function meshTemplate(petId: string): BasePart?
-	local cached = meshTemplates[petId]
-	if cached ~= nil then
-		return if typeof(cached) == "Instance" then cached else nil
-	end
+-- Modelo 3D de la mascota: lo carga el servidor (ModelLoader) en ReplicatedStorage.PetRushModels.
+-- Si no está (AssetId 0, aún cargando o falló), devuelve nil y se dibuja la bola de siempre.
+local function modelTemplate(petId: string): Model?
 	local entry = PetModels.ByPet[petId]
-	if not entry or entry.MeshId == "" then
-		meshTemplates[petId] = false
+	if not entry or entry.AssetId == 0 then
 		return nil
 	end
-	local ok, result = pcall(function()
-		return InsertService:CreateMeshPartAsync(
-			entry.MeshId,
-			Enum.CollisionFidelity.Box,
-			Enum.RenderFidelity.Automatic
-		)
-	end)
-	if not ok or not result then
-		warn(
-			string.format("[PetRush] No se pudo cargar el modelo de %s (%s): %s", petId, entry.MeshId, tostring(result))
-		)
-		meshTemplates[petId] = false
-		return nil
+	local models = ReplicatedStorage:FindFirstChild("PetRushModels")
+	local template = models and models:FindFirstChild(petId)
+	if template and template:IsA("Model") then
+		return template
 	end
-	meshTemplates[petId] = result
-	return result
+	return nil
 end
 
 local function buildMeshPet(petId: string, def: any, scale: number): Model?
-	local template = meshTemplate(petId)
+	local template = modelTemplate(petId)
 	if not template then
 		return nil
 	end
 	local entry = PetModels.ByPet[petId]
-	local body = template:Clone()
-	body.Name = "Body"
-	body.Color = def.Color
-	if entry.TextureId ~= "" then
-		body.TextureID = entry.TextureId
+	local ok, result = pcall(function()
+		local model = template:Clone()
+		model.Name = petId
+		-- La pieza más grande es el cuerpo principal.
+		local body: BasePart? = nil
+		for _, item in ipairs(model:GetDescendants()) do
+			if item:IsA("BasePart") then
+				configure(item)
+				-- Las FBX no llevan textura: se tiñen con el color de la mascota.
+				if item:IsA("MeshPart") and item.TextureID == "" then
+					item.Color = def.Color
+				end
+				if not body or item.Size.Magnitude > body.Size.Magnitude then
+					body = item
+				end
+			end
+		end
+		if not body then
+			error("el modelo no tiene piezas")
+		end
+		model.PrimaryPart = body
+		-- Tamaño: unos 2.5 studs de alto, multiplicado por la rareza.
+		local _, size = model:GetBoundingBox()
+		model:ScaleTo(model:GetScale() * (2.5 / math.max(size.Y, 0.01)) * scale * entry.Scale)
+		model:SetAttribute("Yaw", entry.Yaw or 0)
+		if def.Rarity == "Legendary" then
+			local light = Instance.new("PointLight")
+			light.Color = PetData.Rarities[def.Rarity].Color
+			light.Range = 10
+			light.Brightness = 1.5
+			light.Parent = body
+		end
+		return model
+	end)
+	if not ok then
+		warn(string.format("[PetRush] No se pudo usar el modelo de %s: %s", petId, tostring(result)))
+		return nil
 	end
-	-- Ajusta el tamaño para que el modelo mida unos 2.5 studs de alto, multiplicado por la rareza.
-	local height = math.max(body.Size.Y, 0.01)
-	body.Size = body.Size * (2.5 / height) * scale * entry.Scale
-	configure(body)
-	local model = Instance.new("Model")
-	model.Name = petId
-	body.Parent = model
-	model.PrimaryPart = body
-	model:SetAttribute("Yaw", entry.Yaw or 0)
-	if def.Rarity == "Legendary" then
-		local light = Instance.new("PointLight")
-		light.Color = PetData.Rarities[def.Rarity].Color
-		light.Range = 10
-		light.Brightness = 1.5
-		light.Parent = body
-	end
-	return model
+	return result
 end
 
 local function buildPet(petId: string): Model
@@ -180,6 +179,25 @@ function PetFollow.Start()
 		watch(player)
 	end
 	Players.PlayerRemoving:Connect(clear)
+
+	-- Cuando el servidor termina de cargar un modelo, se redibujan las mascotas para usarlo.
+	task.spawn(function()
+		local models = ReplicatedStorage:WaitForChild("PetRushModels", 60)
+		if not models then
+			return
+		end
+		local function rebuildAll()
+			local list = {}
+			for player in pairs(tracked) do
+				table.insert(list, player)
+			end
+			for _, player in ipairs(list) do
+				rebuild(player)
+			end
+		end
+		models.ChildAdded:Connect(rebuildAll)
+		rebuildAll()
+	end)
 
 	RunService.RenderStepped:Connect(function(dt)
 		local alpha = 1 - math.exp(-dt * 9)
