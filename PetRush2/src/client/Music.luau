@@ -1,10 +1,13 @@
 -- Music.luau
 -- Música de fondo en bucle aleatorio, con silencio y fundidos suaves. Pensada para público infantil.
--- La lista de pistas está VACÍA a propósito: solo se añaden IDs que Katya haya elegido y verificado
--- (ver docs/MUSICA.md). Mientras esté vacía, el juego no suena y los menús muestran "pendiente".
+-- Pista original del juego (herramientas/generar_musica.py). Más pistas: añádelas a Music.Tracks (docs/MUSICA.md).
+-- Mientras no haya ningún ID válido, el juego no suena y los menús muestran "pendiente".
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
+
+local AssetIds = require(ReplicatedStorage:WaitForChild("PetRush"):WaitForChild("AssetIds"))
 
 local Music = {}
 
@@ -13,7 +16,12 @@ local Music = {}
 --   Volume = multiplicador relativo (0..1) para igualar pistas que suenan más fuertes que otras.
 -- Ejemplo (NO es un ID real, no lo uses):
 --   { Name = "Villancico suave", Id = 0, Volume = 0.8 },
-Music.Tracks = {} :: { { Name: string, Id: number, Volume: number? } }
+-- ID de la música de fondo: lo rellena solo herramientas/subir_assets.py en AssetIds.luau (Audio.navidad_alegre).
+-- Si vale 0 (aún no subida o no aprobada) no suena nada y el menú dice "pendiente".
+Music.SOUND_ID = AssetIds.Audio.navidad_alegre or 0
+Music.Tracks = {
+	{ Name = "Navidad alegre", Id = Music.SOUND_ID, Volume = 1 },
+} :: { { Name: string, Id: number, Volume: number? } }
 
 Music.FadeSeconds = 1.5
 Music.DefaultVolume = 0.25 -- volumen general elegido por el jugador (0..1)
