@@ -166,6 +166,13 @@ subir normalmente). Para un juego infantil sin premios de valor es un nivel razo
 - Legibilidad y tamaño de carteles y botones en móvil; FPS con la torre en pantalla; `StreamingEnabled` (el cliente espera a que llegue el nivel).
 - Que el DataStore real guarde y cargue `World.Tower` y el ranking.
 
+## 5d. Menú escondible (rama `mejoras-tren-parkour`)
+- Código: `shared/HudGroups.luau` (lista de piezas y grupos, saneado), `client/HUD.luau` (`Register`, `Show`, `SetHidden`, `IsHidden`, botón `HudToggle`), `server/Engagement.luau` (acción `SetUi`), `client/SettingsPanel.luau` (interruptor).
+- Grupos: **Essential** (contador de monedas, compacto al esconder), **Hideable** (caramelos, multiplicador, evento, nivel/XP, combo, botones de menú, música, etiquetas de boost), **Contextual** (Bajar del tren, barra de la torre: los decide su módulo) y **Always** (avisos, cartel de nivel, aviso de progreso temporal).
+- Añadir una pieza nueva al HUD: apuntarla en `HudGroups.Manifest`, llamar a `HUD.Register("Nombre", elemento)` y, si cambia su propia visibilidad, usar `HUD.Show("Nombre", bool)` en vez de `.Visible`. `python3 tools/revisar_hud.py` lo comprueba.
+- Guardado: `PlayerData.Ui = { HudHidden }`. El servidor solo acepta un booleano.
+- Probado en automático: lista, grupos, saneado, `SetUi` y recarga. **Pendiente de Studio**: aspecto en móvil y solapes.
+
 ## 6. Guardado (`PlayerData.World`, campo aditivo; `SchemaVersion` sigue en 2)
 
 `World = { Played, Interact = {id = tiempo}, Eggs = {id = tiempo}, Parkour = {Best}, Train = {...}, Tower = {...} }`. Se limpia al cargar: solo ids que existen en

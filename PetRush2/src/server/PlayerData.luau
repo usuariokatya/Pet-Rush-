@@ -21,6 +21,7 @@ local MusicTracks = require(Shared:WaitForChild("MusicTracks"))
 local MusicPlaylist = require(Shared:WaitForChild("MusicPlaylist"))
 local MapFeatures = require(Shared:WaitForChild("MapFeatures"))
 local TowerRules = require(Shared:WaitForChild("TowerRules"))
+local HudGroups = require(Shared:WaitForChild("HudGroups"))
 
 local PlayerData = {}
 
@@ -72,6 +73,7 @@ local function newData()
 		PetXP = {}, -- XP de cada mascota { [petId] = xp }
 		Discovered = { [PetData.StarterPet] = true }, -- colección: mascotas que alguna vez tuviste
 		Music = table.clone(MusicTracks.Defaults), -- preferencias de música { Muted, Volume, Track }
+		Ui = HudGroups.DefaultUi(), -- preferencias de interfaz { HudHidden } (campo aditivo)
 		-- Mundo (campo aditivo, SchemaVersion no cambia): tiempo jugado, cooldowns de objetos,
 		-- huevos escondidos encontrados y mejor etapa del parkour.
 		World = {
@@ -233,6 +235,7 @@ local function reconcile(saved)
 
 	-- Colección: lo guardado + todo lo que se posee ahora.
 	data.Music = MusicPlaylist.SanitizePrefs(saved.Music, MusicTracks.Defaults)
+	data.Ui = HudGroups.SanitizeUi(saved.Ui)
 
 	if type(saved.Discovered) == "table" then
 		for petId in pairs(saved.Discovered) do
@@ -333,6 +336,7 @@ function PlayerData.Snapshot(player: Player)
 		PetXP = table.clone(data.PetXP),
 		Discovered = table.clone(data.Discovered),
 		Music = table.clone(data.Music),
+		Ui = table.clone(data.Ui),
 		World = {
 			Played = data.World.Played,
 			EggsFound = (function()

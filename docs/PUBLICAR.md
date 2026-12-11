@@ -35,6 +35,11 @@ Pulsa **Play** y marca cada punto. Anota cualquier error rojo de *Output*.
   - [ ] Viaje de 2 paradas o más: +40 monedas y +5 caramelos; repetirlo enseguida avisa de la espera; al octavo premio del día avisa del tope.
   - [ ] Morir o salir del juego en el tren libera el asiento; con 12 pasajeros el 13.º recibe "el tren va lleno".
   - [ ] Si falla el movimiento del pasajero: `PassengerMode = "Seat"` en `MapFeatures.Train`, reconstruir y repetir.
+- [ ] **Menú escondible** (sección 5d de `docs/MAPA_FUNCIONES.md`):
+  - [ ] El botón de la derecha (a media altura) pone "Ocultar"; al pulsarlo desaparecen caramelos, multiplicador, evento, nivel, botones de menú y música, y las monedas quedan en un contador pequeño. Pulsar "Menú" lo devuelve todo.
+  - [ ] En móvil (Device Emulator) el botón no tapa el salto ni el joystick y el texto cabe.
+  - [ ] Con el menú escondido: montar en el tren (sale "Bajar del tren"), entrar en la Torre (sale la barra de la carrera), abrir un huevo y girar la ruleta siguen funcionando, y los avisos se ven.
+  - [ ] Salir y volver a entrar recuerda la elección; el interruptor "Menú en pantalla" de Ajustes hace lo mismo.
 - [ ] **Torre** (sección 5c de `docs/MAPA_FUNCIONES.md`; el parkour en espiral ya no existe):
   - [ ] En la entrada (150, -128) hay un haz de luz dorado, el aviso "Subir a la Torre" y el botón **Torre** del menú abre el panel con los 15 niveles; solo el 1 está libre y los demás salen "Bloqueado".
   - [ ] Nivel 1: se llega a la salida, se ve el cartel, se puede recorrer con saltos normales; el punto de control a la mitad avisa; al caer aterrizas en la red y vuelves al punto de control.

@@ -1,6 +1,6 @@
 # Pruebas de lógica
 
-`logic_test.luau` ejecuta la lógica del servidor (economía, niveles, guardado, datos corruptos, DataStore caído, tienda, mascotas y probabilidades de huevos) **fuera de Roblox**, con stubs mínimos de la API. Son 104 comprobaciones. `content_test.luau` (231) cubre probabilidades, compras, misiones, logros, ruleta y evento; `map_test.luau` (35) construye el mapa entero contra una API de Roblox simulada; `features_test.luau` (127) las funciones del mapa; `train_test` (66) y `train_server_test` (21) el tren; `tower_test` (123) y `tower_server_test` (47) la Torre (reglas puras y servidor con API simulada).
+`logic_test.luau` ejecuta la lógica del servidor (economía, niveles, guardado, datos corruptos, DataStore caído, tienda, mascotas y probabilidades de huevos) **fuera de Roblox**, con stubs mínimos de la API. Son 117 comprobaciones. `content_test.luau` (231) cubre probabilidades, compras, misiones, logros, ruleta y evento; `map_test.luau` (35) construye el mapa entero contra una API de Roblox simulada; `features_test.luau` (127) las funciones del mapa; `train_test` (66) y `train_server_test` (21) el tren; `tower_test` (123) y `tower_server_test` (47) la Torre (reglas puras y servidor con API simulada); `hud_test` (127) el menú escondible (lista de piezas, grupos, saneado de `Ui`).
 
 No sustituye la prueba en Studio (interfaz, mapa, mascotas siguiéndote): para eso usa la lista de [`docs/PUBLICAR.md`](../../docs/PUBLICAR.md).
 

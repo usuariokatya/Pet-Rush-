@@ -1,5 +1,5 @@
 -- SettingsPanel.luau
--- Ajustes: música (sí/no y volumen), calidad de la nieve, cosméticos y ayuda corta.
+-- Ajustes: música (sí/no y volumen), menú en pantalla, calidad de la nieve, cosméticos y ayuda corta.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -110,6 +110,18 @@ local function render()
 	end)
 	button(volume, "-", -72, 56, UI.Colors.PanelLight, function()
 		Music.SetVolume(Music.GetVolume() - 0.1)
+		render()
+	end)
+
+	-- Menú en pantalla (esconder/mostrar botones y contadores; se recuerda entre sesiones)
+	order += 1
+	local menu = row(
+		order,
+		"Menú en pantalla",
+		"Esconde los botones y contadores. Un botón pequeño a la derecha lo vuelve a mostrar."
+	)
+	button(menu, if HUD.IsHidden() then "Mostrar" else "Esconder", -8, 100, UI.Colors.PanelLight, function()
+		HUD.SetHidden(not HUD.IsHidden(), true)
 		render()
 	end)
 

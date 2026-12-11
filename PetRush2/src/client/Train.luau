@@ -374,6 +374,7 @@ local function buildLeaveButton()
 	})
 	button.Activated:Connect(requestLeave)
 	leaveButton = button
+	HUD.Register("TrainLeave", button)
 end
 
 local function updateLeaveButton(state)

@@ -236,6 +236,7 @@ local function buildRunBar()
 		ZIndex = 8,
 		Parent = HUD.Gui,
 	}, { UI.Corner(12) })
+	HUD.Register("TowerRunBar", runBar)
 	runLabel = UI.Label({
 		Text = "",
 		TextSize = 16,

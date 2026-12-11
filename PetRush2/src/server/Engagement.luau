@@ -18,6 +18,7 @@ local Economy = require(script.Parent.Economy)
 local Guard = require(script.Parent.Guard)
 local MusicTracks = require(Shared:WaitForChild("MusicTracks"))
 local MusicPlaylist = require(Shared:WaitForChild("MusicPlaylist"))
+local HudGroups = require(Shared:WaitForChild("HudGroups"))
 
 local Engagement = {}
 
@@ -175,6 +176,17 @@ local function setMusic(player: Player, data, prefs): (boolean, string)
 	return true, "Música guardada."
 end
 
+-- Guarda si el jugador quiere el menú escondido. Solo se acepta un booleano de verdad.
+local function setUi(player: Player, data, hidden): (boolean, string)
+	local valid, value = HudGroups.ParseSetUi(hidden)
+	if not valid then
+		return false, "Ajuste no válido."
+	end
+	data.Ui = HudGroups.SanitizeUi({ HudHidden = value })
+	PlayerData.MarkDirty(player)
+	return true, "Ajuste guardado."
+end
+
 function Engagement.Start()
 	Remotes.Function("Engage").OnServerInvoke = function(player, action, arg)
 		if not Guard.Allow(player) then
@@ -199,6 +211,9 @@ function Engagement.Start()
 			return { ok = ok, message = message, index = index }
 		elseif action == "SetMusic" then
 			local ok, message = setMusic(player, data, arg)
+			return { ok = ok, message = message }
+		elseif action == "SetUi" then
+			local ok, message = setUi(player, data, arg)
 			return { ok = ok, message = message }
 		elseif action == "ToggleCosmetic" then
 			local ok, message = toggleCosmetic(player, data, arg)

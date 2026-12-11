@@ -5,7 +5,10 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
-local Rewards = require(ReplicatedStorage:WaitForChild("PetRush"):WaitForChild("Rewards"))
+local Shared = ReplicatedStorage:WaitForChild("PetRush")
+local Rewards = require(Shared:WaitForChild("Rewards"))
+local Remotes = require(Shared:WaitForChild("Remotes"))
+local HudGroups = require(Shared:WaitForChild("HudGroups"))
 
 local State = require(script.Parent.State)
 local UI = require(script.Parent.UI)
@@ -31,6 +34,15 @@ local narrowScreen = false
 
 local comboToken = 0
 local bannerToken = 0
+
+-- Menú escondible: cada pieza se registra por nombre (lista cerrada en shared/HudGroups).
+-- Solo las "Hideable" se esconden a la fuerza; las contextuales y los avisos nunca.
+local entries: { [string]: { element: GuiObject, group: string, wanted: boolean, forced: boolean } } = {}
+local hidden = false
+local userTouched = false
+local initialApplied = false
+local coinsFrame: Frame?
+local toggleButton: TextButton?
 
 local function chip(parent: Instance, order: number, color: Color3): TextLabel
 	local frame = UI.Create("Frame", {
@@ -65,6 +77,10 @@ local function build(gui: ScreenGui)
 	coinsLabel = chip(stats, 1, UI.Colors.Coin)
 	candiesLabel = chip(stats, 2, UI.Colors.Candy)
 	multiplierLabel = chip(stats, 3, UI.Colors.Good)
+	coinsFrame = coinsLabel.Parent :: Frame
+	HUD.Register("Coins", coinsFrame :: Frame)
+	HUD.Register("Candies", candiesLabel.Parent :: Frame)
+	HUD.Register("Multiplier", multiplierLabel.Parent :: Frame)
 
 	tempBanner = UI.Label({
 		Name = "TempBanner",
@@ -93,6 +109,8 @@ local function build(gui: ScreenGui)
 		Parent = stats,
 	})
 	UI.Corner(10).Parent = eventLabel
+	HUD.Register("TempBanner", tempBanner)
+	HUD.Register("Event", eventLabel)
 
 	-- Nivel y XP (arriba al centro).
 	local levelFrame = UI.Create("Frame", {
@@ -125,6 +143,8 @@ local function build(gui: ScreenGui)
 		Parent = track,
 	}, { UI.Corner(5) })
 
+	HUD.Register("Level", levelFrame)
+
 	-- Combo.
 	comboLabel = UI.Label({
 		Name = "Combo",
@@ -137,6 +157,7 @@ local function build(gui: ScreenGui)
 		Visible = false,
 		Parent = gui,
 	})
+	HUD.Register("Combo", comboLabel)
 
 	-- Botones de menú (abajo a la izquierda). Si no caben, pasan a otra fila (móvil).
 	local camera = workspace.CurrentCamera
@@ -159,6 +180,8 @@ local function build(gui: ScreenGui)
 		}),
 	})
 
+	HUD.Register("MenuButtons", menuHolder)
+
 	-- Botón de música/silencio (abajo a la derecha). No reproduce nada si no hay IDs configurados.
 	local musicButton = UI.Button({
 		Name = "MusicToggle",
@@ -178,6 +201,7 @@ local function build(gui: ScreenGui)
 			musicButton.Text = if Music.IsEnabled() then "🔊 Música: ON" else "🔇 Música: OFF"
 		end
 	end
+	HUD.Register("MusicButton", musicButton)
 	refreshMusicButton()
 	Music.OnChange(refreshMusicButton)
 	musicButton.Activated:Connect(function()
@@ -207,6 +231,8 @@ local function build(gui: ScreenGui)
 		}),
 	})
 
+	HUD.Register("Toasts", toastHolder)
+
 	-- Cartel grande (subida de nivel).
 	bannerLabel = UI.Label({
 		Name = "Banner",
@@ -221,6 +247,27 @@ local function build(gui: ScreenGui)
 		ZIndex = 40,
 		Parent = gui,
 	})
+	HUD.Register("Banner", bannerLabel)
+
+	-- Botón para esconder/mostrar el menú: es lo único que nunca desaparece. Borde derecho, a media altura
+	-- (lejos del botón de salto de abajo a la derecha y de la barra superior de Roblox).
+	local hudToggle = UI.Button({
+		Name = "HudToggle",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -6, 0.5, 0),
+		Size = UDim2.fromOffset(60, 44),
+		Text = HudGroups.ButtonText(false),
+		TextSize = 13,
+		TextWrapped = true,
+		BackgroundColor3 = UI.Colors.PanelLight,
+		BackgroundTransparency = 0.1,
+		ZIndex = 25,
+		Parent = gui,
+	})
+	toggleButton = hudToggle
+	hudToggle.Activated:Connect(function()
+		HUD.SetHidden(not hidden, true)
+	end)
 end
 
 local function refresh(data)
@@ -230,6 +277,12 @@ local function refresh(data)
 	levelLabel.Text =
 		string.format("Nivel %d  ·  %s / %s XP", data.Level, UI.Format(data.XP), UI.Format(data.XPNeeded))
 	tempBanner.Visible = data.Persistent == false
+
+	-- La primera vez que llega el estado se aplica lo guardado (salvo que el jugador ya haya tocado el botón).
+	if not initialApplied and not userTouched and type(data.Ui) == "table" then
+		initialApplied = true
+		HUD.SetHidden(data.Ui.HudHidden == true, false)
+	end
 
 	local ratio = math.clamp(data.XP / math.max(1, data.XPNeeded), 0, 1)
 	TweenService:Create(xpFill, TweenInfo.new(0.25, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(ratio, 1) }):Play()
@@ -299,16 +352,94 @@ function HUD.SetCombo(count: number, multiplier: number, window: number)
 	comboToken += 1
 	local token = comboToken
 	if count < 2 then
-		comboLabel.Visible = false
+		HUD.Show("Combo", false)
 		return
 	end
 	comboLabel.Text = string.format("COMBO x%d  (+%d%%)", count, math.floor((multiplier - 1) * 100 + 0.5))
-	comboLabel.Visible = true
+	HUD.Show("Combo", true)
 	task.delay(window, function()
 		if token == comboToken then
-			comboLabel.Visible = false
+			HUD.Show("Combo", false)
 		end
 	end)
+end
+
+-- Registro del menú escondible ---------------------------------------------------------------------------
+
+local function applyEntry(entry)
+	if HudGroups.ForcedHidden(entry.group, hidden) then
+		entry.element.Visible = false
+		entry.forced = true
+	elseif entry.forced then
+		entry.element.Visible = entry.wanted
+		entry.forced = false
+	end
+end
+
+-- Registra una pieza del HUD con el nombre de la lista (shared/HudGroups). Un nombre desconocido se trata
+-- como "Always": nunca se esconde.
+function HUD.Register(name: string, element: GuiObject)
+	local group = HudGroups.GroupOf(name)
+	if not group then
+		warn("[PetRush] HUD.Register: pieza desconocida " .. tostring(name))
+		group = HudGroups.Group.Always
+	end
+	local entry = { element = element, group = group :: string, wanted = element.Visible, forced = false }
+	entries[name] = entry
+	applyEntry(entry)
+end
+
+-- Para piezas que cambian su propia visibilidad (combo, etiquetas de boost): dice si el dueño las quiere
+-- ver, y el menú escondido manda sobre eso solo si la pieza es "Hideable".
+function HUD.Show(name: string, wanted: boolean)
+	local entry = entries[name]
+	if not entry then
+		return
+	end
+	entry.wanted = wanted
+	if HudGroups.ForcedHidden(entry.group, hidden) then
+		entry.element.Visible = false
+		entry.forced = true
+	else
+		entry.element.Visible = wanted
+		entry.forced = false
+	end
+end
+
+function HUD.IsHidden(): boolean
+	return hidden
+end
+
+-- Esconde o muestra el menú. persist = true guarda la elección en el perfil (acción SetUi del servidor).
+function HUD.SetHidden(value: boolean, persist: boolean?)
+	hidden = value == true
+	for _, entry in pairs(entries) do
+		applyEntry(entry)
+	end
+
+	local size = HudGroups.CoinSize(hidden)
+	if coinsFrame then
+		coinsFrame.Size = UDim2.fromOffset(size.Width, size.Height)
+		coinsLabel.TextSize = size.TextSize
+	end
+	if toggleButton then
+		toggleButton.Text = HudGroups.ButtonText(hidden)
+	end
+	if hidden then
+		for _, panel in ipairs(panels) do
+			panel.Close()
+		end
+	end
+
+	if persist then
+		userTouched = true
+		task.spawn(function()
+			-- Si el servidor no responde, la elección sigue valiendo en esta sesión.
+			pcall(function()
+				return Remotes.Function("Engage"):InvokeServer("SetUi", hidden)
+			end)
+		end)
+	end
 end
 
 function HUD.AddMenuButton(text: string, onClick: () -> ())

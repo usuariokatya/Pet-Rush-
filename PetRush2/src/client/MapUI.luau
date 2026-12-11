@@ -177,6 +177,7 @@ local function buildLabels(gui: ScreenGui)
 		Parent = gui,
 	})
 	UI.Corner(12).Parent = boost
+	HUD.Register("BoostLabel", boost)
 
 	local parkour = UI.Label({
 		Name = "ParkourLabel",
@@ -192,6 +193,7 @@ local function buildLabels(gui: ScreenGui)
 		Parent = gui,
 	})
 	UI.Corner(12).Parent = parkour
+	HUD.Register("ParkourLabel", parkour)
 
 	task.spawn(function()
 		while gui.Parent do
@@ -200,18 +202,18 @@ local function buildLabels(gui: ScreenGui)
 			local left = if type(untilAt) == "number" then untilAt - workspace:GetServerTimeNow() else 0
 			if type(mult) == "number" and left > 0 then
 				boost.Text = string.format("Puntos x%d · %ds", mult, math.ceil(left))
-				boost.Visible = true
+				HUD.Show("BoostLabel", true)
 			else
-				boost.Visible = false
+				HUD.Show("BoostLabel", false)
 			end
 
 			local stage = player:GetAttribute("ParkourStage")
 			local best = player:GetAttribute("ParkourBest")
 			if type(stage) == "number" and stage > 0 then
 				parkour.Text = string.format("Parkour: piso %d (mejor %d)", stage, type(best) == "number" and best or 0)
-				parkour.Visible = true
+				HUD.Show("ParkourLabel", true)
 			else
-				parkour.Visible = false
+				HUD.Show("ParkourLabel", false)
 			end
 			task.wait(0.3)
 		end

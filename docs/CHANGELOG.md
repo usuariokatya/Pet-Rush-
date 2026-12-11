@@ -2,7 +2,14 @@
 
 ## [Sin publicar] - rama `mejoras-tren-parkour` (2026-12-11, tren)
 
-Estado: **código escrito y probado fuera de Roblox (logic 104, content 231, map 35, features 127, train 66, train_server 21, tower 123, tower_server 47) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: tren (commit 1), torre de 15 niveles (commit 2) y, después, los interactivos.
+Estado: **código escrito y probado fuera de Roblox (logic 117, content 231, map 35, features 127, train 66, train_server 21, tower 123, tower_server 47, hud 127) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: tren (commit 1), torre de 15 niveles (commit 2) y, después, los interactivos.
+
+### Añadido (Menú escondible, commit 3)
+- **Botón "Ocultar" / "Menú"** (60 x 44, borde derecho a media altura): esconde o muestra los contadores y botones del HUD. Con el menú escondido queda un contador de monedas compacto. Lo contextual (Bajar del tren, barra de la torre) y los avisos nunca se esconden. Al esconder se cierran los paneles abiertos.
+- **Se recuerda entre sesiones** (`PlayerData.Ui = { HudHidden }`, campo aditivo; `SchemaVersion` sigue en 2) con la acción `Engage "SetUi"` (solo acepta un booleano de verdad). Interruptor "Menú en pantalla" en Ajustes.
+- `shared/HudGroups.luau` (lista cerrada de piezas y grupos, saneado) + `HUD.Register / Show / SetHidden / IsHidden`. `tools/revisar_hud.py` comprueba que cada pieza de la lista se registre en el cliente.
+- Pruebas nuevas: `hud_test.luau` (127) y 13 comprobaciones de `SetUi` y recarga en `logic_test` (117).
+- **Pendiente de Studio**: aspecto y tamaño del botón en móvil (que no tape el salto ni el joystick), que ninguna pieza quede fuera de la lista, comportamiento con el menú escondido durante tren, torre, eclosión y ruleta.
 
 ### Añadido (Torre de 15 niveles, commit 2)
 - **Torre**: entrada a nivel del suelo junto a la estación Torre y 15 salas flotantes de 16 plataformas cada una (salida, checkpoint, meta, red de seguridad), con una mecánica distinta por nivel (fijas, redondas, trampolines, hielo, cintas, se hunden, parpadean, péndulos, giros, viento, vaivén, mezclas). Panel "Torre" con los niveles bloqueados/desbloqueados y mejores tiempos, barra de carrera con "Ultimo punto", "Inicio del nivel" y "Salir". Ver `docs/MAPA_FUNCIONES.md` (sección 5c).

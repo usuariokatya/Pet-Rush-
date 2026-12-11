@@ -25,6 +25,7 @@ resumido de memoria: **compruébalo en la documentación oficial antes de public
 | 14 | Boosts de puntos | Medio | Cumple (decisión tuya) | Los boosts temporales son gratis para todos. Se **acumulan** con el pase de Monedas dobles; si quieres que no, quita una línea (ver `MAPA_FUNCIONES.md`, sección 3). No hay boost de pago nuevo. |
 | 15 | Rankings | Bajo | Cumple | Solo nombres de usuario públicos y números (el nombre ya está moderado por Roblox); no se guarda otro dato. Escrituras limitadas y con reintentos para respetar los límites de DataStore. |
 | 16 | Torre (parkour) y trampas | Bajo | Cumple (no infalible) | Anti-trampas en servidor (acceso solo a niveles desbloqueados, checkpoint en orden, tiempo mínimo por nivel, velocidad máxima, caídas). Ventajas pequeñas, gratuitas y limitadas (las temporales: espera de 10 min por nivel y 6 al día). Los obstáculos solo empujan: nada hace daño ni sustos. Sustituye al parkour en espiral. |
+| 17 | Menú escondible | Bajo | Cumple | Solo cambia la visibilidad de la interfaz propia; no oculta avisos ni botones para salir (tren, torre). El servidor solo guarda un booleano. No recoge datos personales. |
 | 12 | Nombre y miniaturas | Bajo | Pendiente | No uses nombres/imágenes de marcas, películas ni personajes famosos. "Pet Rush!" es genérico; comprueba que el nombre no esté ya en uso por algo con marca registrada. |
 
 ## Cuestionario de madurez (lo haces tú)

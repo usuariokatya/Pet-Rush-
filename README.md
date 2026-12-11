@@ -23,6 +23,7 @@ publicarse a tiempo y se rehízo desde cero con temática navideña (versión ac
 - **Mapa vivo:** cofres, buzón y pozo con premios, 5 huevos escondidos (puntos x3 un rato), **rankings** (puntos, tiempo
   jugado y torre) y ventajas temporales. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md).
 - **Torre de 15 niveles:** sustituye al parkour en espiral. Cada nivel tiene una mecánica distinta (trampolines, hielo, cintas, plataformas que se hunden, péndulos, viento...) y da una ventaja gratuita (permanente o temporal). Ranking propio. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md) (5c).
+- **Menú escondible:** un botón pequeño a la derecha esconde los botones y contadores (queda el contador de monedas) y se recuerda entre sesiones; también hay un interruptor en Ajustes. Lo contextual (bajar del tren, salir de la torre) y los avisos nunca se esconden.
 - **Tren navideño:** el Expreso Estrella recorre el mapa con 4 estaciones; sube, viaja y gana un premio por viaje completo (con espera y tope diario).
 - **Música:** 7 canciones originales de varios estilos con menú para elegir categoría, canción y volumen.
 

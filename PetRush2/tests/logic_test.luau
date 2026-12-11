@@ -225,6 +225,7 @@ modules.PetData = PetData
 modules.Rewards = load("shared/Rewards.luau")
 modules.TowerData = load("shared/TowerData.luau")
 modules.TowerRules = load("shared/TowerRules.luau")
+modules.HudGroups = load("shared/HudGroups.luau")
 local Stats = load("shared/Stats.luau")
 modules.Stats = Stats
 modules.Monetization = load("shared/Monetization.luau")
@@ -612,6 +613,38 @@ check(
 r = engage(alice2, "SetMusic", "texto")
 snap = PlayerData.Snapshot(alice2)
 check("SetMusic con basura no rompe nada", r.ok and snap.Music.Volume == 1)
+
+print("== Menu escondible (SetUi) ==")
+check("por defecto el menu se ve", snap.Ui ~= nil and snap.Ui.HudHidden == false)
+r = engage(alice2, "SetUi", true)
+snap = PlayerData.Snapshot(alice2)
+check("SetUi true se guarda", r.ok and snap.Ui.HudHidden == true)
+for _, junk in ipairs({ "true", 1, 0, {}, { HudHidden = true } }) do
+	r = engage(alice2, "SetUi", junk)
+	snap = PlayerData.Snapshot(alice2)
+	check("SetUi rechaza " .. type(junk), r.ok == false and snap.Ui.HudHidden == true)
+end
+r = engage(alice2, "SetUi", nil)
+check("SetUi sin valor se rechaza", r.ok == false and PlayerData.Snapshot(alice2).Ui.HudHidden == true)
+check("Save con Ui ok", PlayerData.Save(alice2, true) == true)
+check("el DataStore guarda Ui", backing["Player_1"].Ui ~= nil and backing["Player_1"].Ui.HudHidden == true)
+playerRemoving(alice2)
+local alice3 = makePlayer(1, "Alice")
+task.spawn(playerAdded, alice3)
+pump(10)
+check("la recarga recuerda el menu escondido", PlayerData.Snapshot(alice3).Ui.HudHidden == true)
+r = engage(alice3, "SetUi", false)
+check("SetUi false lo vuelve a mostrar", r.ok and PlayerData.Snapshot(alice3).Ui.HudHidden == false)
+PlayerData.Save(alice3, true)
+backing["Player_1"].Ui = { HudHidden = "si", Extra = 5 }
+playerRemoving(alice3)
+local alice4 = makePlayer(1, "Alice")
+task.spawn(playerAdded, alice4)
+pump(10)
+check(
+	"Ui corrupto en el DataStore se sanea",
+	PlayerData.Snapshot(alice4).Ui.HudHidden == false and PlayerData.Snapshot(alice4).Ui.Extra == nil
+)
 
 print(string.format("\n%d comprobaciones correctas, %d fallos", passes, failures))
 if failures > 0 then
