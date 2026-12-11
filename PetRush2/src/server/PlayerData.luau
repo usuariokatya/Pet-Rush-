@@ -19,6 +19,7 @@ local Monetization = require(Shared:WaitForChild("Monetization"))
 local Rewards = require(Shared:WaitForChild("Rewards"))
 local MusicTracks = require(Shared:WaitForChild("MusicTracks"))
 local MusicPlaylist = require(Shared:WaitForChild("MusicPlaylist"))
+local MapFeatures = require(Shared:WaitForChild("MapFeatures"))
 
 local PlayerData = {}
 
@@ -70,6 +71,9 @@ local function newData()
 		PetXP = {}, -- XP de cada mascota { [petId] = xp }
 		Discovered = { [PetData.StarterPet] = true }, -- colección: mascotas que alguna vez tuviste
 		Music = table.clone(MusicTracks.Defaults), -- preferencias de música { Muted, Volume, Track }
+		-- Mundo (campo aditivo, SchemaVersion no cambia): tiempo jugado, cooldowns de objetos,
+		-- huevos escondidos encontrados y mejor etapa del parkour.
+		World = { Played = 0, Interact = {}, Eggs = {}, Parkour = { Best = 0 } },
 	}
 end
 
@@ -188,6 +192,31 @@ local function reconcile(saved)
 		end
 	end
 
+	-- Mundo: solo ids que existan en MapFeatures y números dentro de rango.
+	if type(saved.World) == "table" then
+		local world = saved.World
+		data.World.Played = math.floor(toNumber(world.Played, 0, 0, 1e9))
+		if type(world.Interact) == "table" then
+			for _, def in ipairs(MapFeatures.Interactables) do
+				local stamp = world.Interact[def.Id]
+				if type(stamp) == "number" then
+					data.World.Interact[def.Id] = math.floor(toNumber(stamp, 0, 0, 4e9))
+				end
+			end
+		end
+		if type(world.Eggs) == "table" then
+			for _, def in ipairs(MapFeatures.Eggs) do
+				local stamp = world.Eggs[def.Id]
+				if type(stamp) == "number" then
+					data.World.Eggs[def.Id] = math.floor(toNumber(stamp, 0, 0, 4e9))
+				end
+			end
+		end
+		if type(world.Parkour) == "table" then
+			data.World.Parkour.Best = math.floor(toNumber(world.Parkour.Best, 0, 0, MapFeatures.Parkour.MaxStages))
+		end
+	end
+
 	-- Colección: lo guardado + todo lo que se posee ahora.
 	data.Music = MusicPlaylist.SanitizePrefs(saved.Music, MusicTracks.Defaults)
 
@@ -290,6 +319,17 @@ function PlayerData.Snapshot(player: Player)
 		PetXP = table.clone(data.PetXP),
 		Discovered = table.clone(data.Discovered),
 		Music = table.clone(data.Music),
+		World = {
+			Played = data.World.Played,
+			EggsFound = (function()
+				local n = 0
+				for _ in pairs(data.World.Eggs) do
+					n += 1
+				end
+				return n
+			end)(),
+			ParkourBest = data.World.Parkour.Best,
+		},
 		Cosmetics = table.clone(data.Cosmetics),
 		PaidRandomRestricted = player:GetAttribute("PaidRandomRestricted") == true,
 		Luck = Monetization.LuckFor(data, player:GetAttribute("PaidRandomRestricted") == true),

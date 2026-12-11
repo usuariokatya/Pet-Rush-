@@ -16,6 +16,9 @@ local Shop = require(script.Shop)
 local Monetization = require(script.Monetization)
 local Engagement = require(script.Engagement)
 local ModelLoader = require(script.ModelLoader)
+local Interactables = require(script.Interactables)
+local Leaderboards = require(script.Leaderboards)
+local Parkour = require(script.Parkour)
 
 local map = MapBuilder.Build()
 
@@ -39,5 +42,8 @@ start("Shop", Shop.Start)
 start("Monetization", Monetization.Start)
 start("Engagement", Engagement.Start)
 start("ModelLoader", ModelLoader.Start)
+start("Interactables", Interactables.Start)
+start("Leaderboards", Leaderboards.Start)
+start("Parkour", Parkour.Start)
 
 print("[PetRush] Servidor listo (version hito3-contenido).")

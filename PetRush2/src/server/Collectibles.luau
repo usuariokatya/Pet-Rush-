@@ -16,6 +16,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local PlayerData = require(script.Parent.PlayerData)
 local Economy = require(script.Parent.Economy)
 local Engagement = require(script.Parent.Engagement)
+local Boosts = require(script.Parent.Boosts)
 
 local Collectibles = {}
 
@@ -291,6 +292,7 @@ local function collect(player: Player, item: Item)
 	if item.Kind == "Coin" then
 		total *= Stats.CoinMultiplier(data)
 	end
+	total *= Boosts.Multiplier(player) -- boost gratis temporal (huevos escondidos / parkour)
 	local amount = math.max(1, math.floor(total + 0.5))
 
 	Economy.Add(player, if item.Kind == "Coin" then "Coins" else "Candies", amount)

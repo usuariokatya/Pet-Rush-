@@ -228,6 +228,7 @@ modules.Stats = Stats
 modules.Monetization = load("shared/Monetization.luau")
 modules.MusicTracks = load("shared/MusicTracks.luau")
 modules.MusicPlaylist = load("shared/MusicPlaylist.luau")
+modules.MapFeatures = load("shared/MapFeatures.luau")
 modules.Remotes = Remotes
 Config.RemoteCooldown = 0 -- los tests disparan peticiones seguidas
 
@@ -356,6 +357,28 @@ pump(10)
 check("la recarga conserva monedas", PlayerData.Get(alice2).Coins == 1234)
 check("la recarga conserva nivel", PlayerData.Get(alice2).Level == 4)
 
+-- Mundo (interactivos, huevos, parkour, tiempo jugado).
+print("== Mundo ==")
+local wd = PlayerData.Get(alice2)
+check("perfil tiene World", wd.World ~= nil and wd.World.Played == 0 and wd.World.Parkour.Best == 0)
+wd.World.Played = 90
+wd.World.Interact.CofrePlaza = 1700000000
+wd.World.Eggs.HuevoSecreto = 1700000001
+wd.World.Parkour.Best = 30
+PlayerData.MarkDirty(alice2)
+check("Save con World ok", PlayerData.Save(alice2, true) == true)
+local saved = backing["Player_1"].World
+check(
+	"el DataStore guarda el mundo",
+	saved ~= nil
+		and saved.Played == 90
+		and saved.Interact.CofrePlaza == 1700000000
+		and saved.Eggs.HuevoSecreto == 1700000001
+		and saved.Parkour.Best == 30
+)
+local wsnap = PlayerData.Snapshot(alice2).World
+check("la instantanea resume el mundo", wsnap.Played == 90 and wsnap.EggsFound == 1 and wsnap.ParkourBest == 30)
+
 -- Datos corruptos.
 print("== Datos corruptos ==")
 backing["Player_2"] = {
@@ -367,6 +390,12 @@ backing["Player_2"] = {
 	ExtraSlots = 99,
 	Upgrades = { Speed = 999, Magnet = "x" },
 	Zones = { Lago = true, Fake = true },
+	World = {
+		Played = -50,
+		Interact = { CofrePlaza = "ayer", IdFalso = 5, BuzonTaller = 1700000000 },
+		Eggs = { HuevoFalso = 1, HuevoBosque = 99999999999999 },
+		Parkour = { Best = 999999 },
+	},
 }
 local bob = makePlayer(2, "Bob")
 task.spawn(playerAdded, bob)
@@ -505,6 +534,19 @@ check("la instantánea trae 3 misiones", #snap.Missions == 3)
 check("la instantánea trae el estado del regalo diario", snap.Daily ~= nil and snap.Daily.CanClaim == false)
 
 -- Música: preferencias guardadas ---------------------------------------------------------------
+print("== Mundo corrupto ==")
+local bw = PlayerData.Get(bob).World
+check("World: tiempo negativo pasa a 0", bw.Played == 0)
+check(
+	"World: ids falsos y textos se descartan",
+	bw.Interact.IdFalso == nil and bw.Interact.CofrePlaza == nil and bw.Interact.BuzonTaller == 1700000000
+)
+check(
+	"World: huevos falsos fuera y marca enorme acotada",
+	bw.Eggs.HuevoFalso == nil and bw.Eggs.HuevoBosque ~= nil and bw.Eggs.HuevoBosque <= 4e9
+)
+check("World: parkour acotado al maximo", bw.Parkour.Best == 400)
+
 print("== Preferencias de música ==")
 check("por defecto la música está activa", snap.Music ~= nil and snap.Music.Muted == false)
 r = engage(alice2, "SetMusic", { Muted = true, Volume = 0.5, Track = "trineo_veloz" })
