@@ -46,13 +46,17 @@ local function findTemplate(petId: string): Model?
 end
 
 -- Pone el modelo dentro del ViewportFrame y coloca la cámara. Devuelve true si salió bien.
-local function fillViewport(viewport: ViewportFrame, template: Model, def): boolean
+local function fillViewport(viewport: ViewportFrame, template: Model, def, silhouette: boolean?): boolean
 	local ok, err = pcall(function()
 		local model = template:Clone()
 		for _, item in ipairs(model:GetDescendants()) do
 			if item:IsA("BasePart") then
 				item.Anchored = true
-				if item:IsA("MeshPart") and item.TextureID == "" then
+				if silhouette then
+					-- Bloqueada: silueta oscura, sin detalles.
+					item.Color = Color3.fromRGB(14, 18, 40)
+					item.Material = Enum.Material.SmoothPlastic
+				elseif item:IsA("MeshPart") and item.TextureID == "" then
 					item.Color = def.Color -- las FBX no llevan textura
 				end
 			elseif item:IsA("Script") or item:IsA("LocalScript") then
@@ -73,7 +77,8 @@ local function fillViewport(viewport: ViewportFrame, template: Model, def): bool
 	return ok
 end
 
--- Crea el visor dentro de `parent`. `props` admite Position, AnchorPoint, Size y ZIndex.
+-- Crea el visor dentro de `parent`. `props` admite Position, AnchorPoint, Size, ZIndex y Silhouette
+-- (true = mascota bloqueada: silueta oscura con "?", sin revelar su color).
 -- Devuelve el Frame contenedor.
 function PetView.Create(parent: Instance, petId: string, props): Frame
 	local def = PetData.Pets[petId]
@@ -98,10 +103,23 @@ function PetView.Create(parent: Instance, petId: string, props): Frame
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(0.9, 0.9),
 		SizeConstraint = Enum.SizeConstraint.RelativeYY,
-		BackgroundColor3 = def.Color,
+		BackgroundColor3 = if props.Silhouette then UI.Colors.Panel else def.Color,
 		ZIndex = (props.ZIndex or 1),
 		Parent = holder,
-	}, { UI.Corner(100), UI.Stroke(rarity and rarity.Color or def.Color, 4) })
+	}, {
+		UI.Corner(100),
+		UI.Stroke(if props.Silhouette then UI.Colors.Disabled else (rarity and rarity.Color or def.Color), 4),
+	})
+	if props.Silhouette then
+		UI.Label({
+			Text = "?",
+			TextSize = 22,
+			TextColor3 = UI.Colors.Disabled,
+			Size = UDim2.fromScale(1, 1),
+			ZIndex = (props.ZIndex or 1) + 1,
+			Parent = circle,
+		})
+	end
 
 	local entry = PetModels.ByPet[petId]
 	if not entry or not PetModels.HasMesh(petId) then
@@ -115,10 +133,11 @@ function PetView.Create(parent: Instance, petId: string, props): Frame
 		viewport.BackgroundTransparency = 1
 		viewport.Size = UDim2.fromScale(1, 1)
 		viewport.ZIndex = (props.ZIndex or 1) + 1
-		viewport.Ambient = Color3.fromRGB(190, 190, 200)
-		viewport.LightColor = Color3.fromRGB(255, 255, 255)
+		viewport.Ambient = if props.Silhouette then Color3.new(0, 0, 0) else Color3.fromRGB(170, 170, 185)
+		viewport.LightColor = Color3.fromRGB(255, 250, 240)
+		viewport.LightDirection = Vector3.new(-0.5, -1, -0.8)
 		viewport.Parent = holder
-		if fillViewport(viewport, template, def) then
+		if fillViewport(viewport, template, def, props.Silhouette) then
 			circle.Visible = false
 		else
 			viewport:Destroy()
@@ -134,7 +153,7 @@ function PetView.Create(parent: Instance, petId: string, props): Frame
 
 	-- Todavía no está: "Cargando..." y esperar a que el servidor lo suba a PetRushModels.
 	local loading = UI.Label({
-		Text = "Cargando...",
+		Text = if props.Silhouette then "" else "Cargando...",
 		TextSize = 14,
 		Size = UDim2.fromScale(1, 0.25),
 		Position = UDim2.fromScale(0, 0.375),

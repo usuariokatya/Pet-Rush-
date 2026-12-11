@@ -11,6 +11,7 @@ local Rewards = require(Shared:WaitForChild("Rewards"))
 local State = require(script.Parent.State)
 local HUD = require(script.Parent.HUD)
 local UI = require(script.Parent.UI)
+local PetView = require(script.Parent.PetView)
 
 local PetsPanel = {}
 
@@ -39,18 +40,72 @@ local function countEquipped(equipped, petId: string): number
 	return n
 end
 
-local function smallButton(parent: Instance, text: string, x: number, color: Color3, onClick: () -> ())
+local function smallButton(parent: Instance, text: string, x: number, onClick: () -> ()): TextButton
 	local button = UI.Button({
 		Text = text,
 		TextSize = 14,
 		Size = UDim2.fromOffset(82, 34),
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, x, 0.5, 0),
-		BackgroundColor3 = color,
+		BackgroundColor3 = UI.Colors.Disabled,
 		ZIndex = 13,
 		Parent = parent,
 	})
 	button.Activated:Connect(onClick)
+	return button
+end
+
+-- Las tarjetas se crean UNA vez por mascota y despues solo se actualizan sus textos: asi los visores 3D
+-- (ViewportFrame) no se recrean cada vez que cambian las monedas mientras el menu esta abierto.
+local cards: { [string]: any } = {}
+
+local function createCard(petId: string)
+	local pet = PetData.Pets[petId]
+	local rarity = PetData.Rarities[pet.Rarity]
+	local frame = UI.Create("Frame", {
+		Size = UDim2.new(1, -8, 0, 72),
+		BackgroundColor3 = UI.Colors.PanelLight,
+		ZIndex = 12,
+		Parent = scroll,
+	}, { UI.Corner(12), UI.Stroke(rarity.Color, 2, 0.3) })
+
+	-- Foto: modelo 3D (o circulo de color si no hay modelo).
+	PetView.Create(frame, petId, {
+		Position = UDim2.fromOffset(8, 6),
+		Size = UDim2.fromOffset(60, 60),
+		ZIndex = 13,
+	})
+
+	local card = { Frame = frame }
+	card.Name = UI.Label({
+		Text = pet.Name,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(78, 10),
+		Size = UDim2.new(1, -348, 0, 24),
+		ZIndex = 13,
+		Parent = frame,
+	})
+	card.Info = UI.Label({
+		Text = "",
+		Font = Enum.Font.GothamMedium,
+		TextSize = 13,
+		TextColor3 = rarity.Color,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Position = UDim2.fromOffset(78, 38),
+		Size = UDim2.new(1, -348, 0, 20),
+		ZIndex = 13,
+		Parent = frame,
+	})
+	card.Sell = smallButton(frame, "Vender", -8, function()
+		act("Sell", petId)
+	end)
+	card.Unequip = smallButton(frame, "Quitar", -96, function()
+		act("Unequip", petId)
+	end)
+	card.Equip = smallButton(frame, "Equipar", -184, function()
+		act("Equip", petId)
+	end)
+	return card
 end
 
 local function render()
@@ -62,18 +117,13 @@ local function render()
 	summary.Text =
 		string.format("Equipadas %d/%d   ·   Multiplicador x%.2f", #data.Equipped, data.MaxSlots, data.Multiplier)
 
-	local previousPosition = scroll.CanvasPosition
-	for _, child in ipairs(scroll:GetChildren()) do
-		if child:IsA("GuiObject") then
-			child:Destroy()
-		end
-	end
-
 	-- Ordenar: rareza (mayor primero) y luego nombre.
 	local owned = {}
+	local ownedSet = {}
 	for petId in pairs(data.Pets) do
 		if PetData.Pets[petId] then
 			table.insert(owned, petId)
+			ownedSet[petId] = true
 		end
 	end
 	table.sort(owned, function(a, b)
@@ -85,6 +135,14 @@ local function render()
 		return PetData.Pets[a].Name < PetData.Pets[b].Name
 	end)
 
+	-- Quita las tarjetas de mascotas que ya no tienes.
+	for petId, card in pairs(cards) do
+		if not ownedSet[petId] then
+			card.Frame:Destroy()
+			cards[petId] = nil
+		end
+	end
+
 	for order, petId in ipairs(owned) do
 		local pet = PetData.Pets[petId]
 		local rarity = PetData.Rarities[pet.Rarity]
@@ -93,67 +151,27 @@ local function render()
 		local level, levelXP, levelNeed = Rewards.PetLevel(data.PetXP and data.PetXP[petId])
 		local bonusPercent = math.floor(rarity.Bonus * Rewards.PetBonusFactor(level) * 100 + 0.5)
 
-		local frame = UI.Create("Frame", {
-			Size = UDim2.new(1, -8, 0, 64),
-			BackgroundColor3 = UI.Colors.PanelLight,
-			LayoutOrder = order,
-			ZIndex = 12,
-			Parent = scroll,
-		}, { UI.Corner(12), UI.Stroke(rarity.Color, 2, 0.3) })
-
-		UI.Create("Frame", {
-			Size = UDim2.fromOffset(40, 40),
-			Position = UDim2.fromOffset(10, 12),
-			BackgroundColor3 = pet.Color,
-			ZIndex = 13,
-			Parent = frame,
-		}, { UI.Corner(20), UI.Stroke(rarity.Color, 3) })
-
-		UI.Label({
-			Text = pet.Name,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			Position = UDim2.fromOffset(60, 8),
-			Size = UDim2.new(1, -330, 0, 24),
-			ZIndex = 13,
-			Parent = frame,
-		})
-		UI.Label({
-			Text = string.format(
-				"%s · Nv %d%s · +%d%% · x%d%s",
-				rarity.Name,
-				level,
-				if levelNeed > 0 then string.format(" (%d/%d)", levelXP, levelNeed) else " (MAX)",
-				bonusPercent,
-				count,
-				if pet.Exclusive then " · exclusiva" else ""
-			),
-			Font = Enum.Font.GothamMedium,
-			TextSize = 13,
-			TextColor3 = rarity.Color,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			Position = UDim2.fromOffset(60, 34),
-			Size = UDim2.new(1, -330, 0, 20),
-			ZIndex = 13,
-			Parent = frame,
-		})
-
+		local card = cards[petId]
+		if not card then
+			card = createCard(petId)
+			cards[petId] = card
+		end
+		card.Frame.LayoutOrder = order
+		card.Info.Text = string.format(
+			"%s · Nv %d%s · +%d%% · x%d%s",
+			rarity.Name,
+			level,
+			if levelNeed > 0 then string.format(" (%d/%d)", levelXP, levelNeed) else " (MAX)",
+			bonusPercent,
+			count,
+			if pet.Exclusive then " · exclusiva" else ""
+		)
 		local canEquip = count > equippedCount and #data.Equipped < data.MaxSlots
 		local canSell = count > equippedCount
-
-		smallButton(frame, "Vender", -8, canSell and UI.Colors.Warn or UI.Colors.Disabled, function()
-			act("Sell", petId)
-		end)
-		smallButton(frame, "Quitar", -96, equippedCount > 0 and UI.Colors.PanelLight or UI.Colors.Disabled, function()
-			act("Unequip", petId)
-		end)
-		smallButton(frame, "Equipar", -184, canEquip and UI.Colors.Good or UI.Colors.Disabled, function()
-			act("Equip", petId)
-		end)
+		card.Sell.BackgroundColor3 = if canSell then UI.Colors.Warn else UI.Colors.Disabled
+		card.Unequip.BackgroundColor3 = if equippedCount > 0 then UI.Colors.PanelLight else UI.Colors.Disabled
+		card.Equip.BackgroundColor3 = if canEquip then UI.Colors.Good else UI.Colors.Disabled
 	end
-
-	task.defer(function()
-		scroll.CanvasPosition = previousPosition
-	end)
 end
 
 function PetsPanel.Start()
