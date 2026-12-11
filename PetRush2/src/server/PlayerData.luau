@@ -16,6 +16,7 @@ local PetData = require(Shared:WaitForChild("PetData"))
 local Stats = require(Shared:WaitForChild("Stats"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Monetization = require(Shared:WaitForChild("Monetization"))
+local Rewards = require(Shared:WaitForChild("Rewards"))
 
 local PlayerData = {}
 
@@ -59,6 +60,13 @@ local function newData()
 		Passes = {}, -- Game Passes poseídos { DoubleCoins = true, ... }
 		Receipts = {}, -- ids de compras de productos ya procesadas (para no duplicar)
 		Cosmetics = {}, -- { Trail = true/false, Aura = true/false }
+		Daily = { Streak = 0, LastDay = 0 }, -- recompensa diaria
+		Missions = { Day = 0, List = {} }, -- misiones del día { {Id, Progress, Claimed} }
+		Totals = {}, -- contadores para logros { Coin, Candy, Egg, Combo, Wheel }
+		Achievements = {}, -- { [id] = true }
+		Wheel = { LastDay = 0 }, -- ruleta diaria gratuita
+		PetXP = {}, -- XP de cada mascota { [petId] = xp }
+		Discovered = { [PetData.StarterPet] = true }, -- colección: mascotas que alguna vez tuviste
 	}
 end
 
@@ -125,6 +133,48 @@ local function reconcile(saved)
 		end
 	end
 
+	-- Engagement: todo se sanea (ids que existan, números dentro de rango).
+	if type(saved.Daily) == "table" then
+		data.Daily.Streak = math.floor(toNumber(saved.Daily.Streak, 0, 0, 100000))
+		data.Daily.LastDay = math.floor(toNumber(saved.Daily.LastDay, 0, 0, 1e6))
+	end
+	if type(saved.Wheel) == "table" then
+		data.Wheel.LastDay = math.floor(toNumber(saved.Wheel.LastDay, 0, 0, 1e6))
+	end
+	if type(saved.Totals) == "table" then
+		for _, key in ipairs({ "Coin", "Candy", "Egg", "Combo", "Wheel" }) do
+			data.Totals[key] = math.floor(toNumber(saved.Totals[key], 0, 0, 1e12))
+		end
+	end
+	if type(saved.Achievements) == "table" then
+		for _, def in ipairs(Rewards.Achievements) do
+			if saved.Achievements[def.Id] == true then
+				data.Achievements[def.Id] = true
+			end
+		end
+	end
+	if type(saved.Missions) == "table" and type(saved.Missions.List) == "table" then
+		data.Missions.Day = math.floor(toNumber(saved.Missions.Day, 0, 0, 1e6))
+		for _, mission in ipairs(saved.Missions.List) do
+			if type(mission) == "table" and type(mission.Id) == "string" and Rewards.MissionDef(mission.Id) then
+				if #data.Missions.List < 3 then
+					table.insert(data.Missions.List, {
+						Id = mission.Id,
+						Progress = math.floor(toNumber(mission.Progress, 0, 0, 1e6)),
+						Claimed = mission.Claimed == true,
+					})
+				end
+			end
+		end
+	end
+	if type(saved.PetXP) == "table" then
+		for petId, xp in pairs(saved.PetXP) do
+			if PetData.Pets[petId] then
+				data.PetXP[petId] = math.floor(toNumber(xp, 0, 0, 1e9))
+			end
+		end
+	end
+
 	-- Mascotas: solo ids que existan y cantidades válidas.
 	if type(saved.Pets) == "table" then
 		data.Pets = {}
@@ -133,6 +183,18 @@ local function reconcile(saved)
 				data.Pets[petId] = math.floor(count)
 			end
 		end
+	end
+
+	-- Colección: lo guardado + todo lo que se posee ahora.
+	if type(saved.Discovered) == "table" then
+		for petId in pairs(saved.Discovered) do
+			if PetData.Pets[petId] and saved.Discovered[petId] == true then
+				data.Discovered[petId] = true
+			end
+		end
+	end
+	for petId in pairs(data.Pets) do
+		data.Discovered[petId] = true
 	end
 
 	-- Equipadas: no más de los slots, y no más copias de las que se poseen.
@@ -193,6 +255,8 @@ function PlayerData.Snapshot(player: Player)
 		return nil
 	end
 	local data = profile.Data
+	local today = Rewards.DayNumber(os.time())
+	Rewards.EnsureMissions(data, today) -- misiones del día (se regeneran al cambiar de día)
 	local pets = {}
 	for petId, count in pairs(data.Pets) do
 		pets[petId] = count
@@ -211,6 +275,15 @@ function PlayerData.Snapshot(player: Player)
 		Upgrades = table.clone(data.Upgrades),
 		Zones = table.clone(data.Zones),
 		Passes = table.clone(data.Passes),
+		Today = today,
+		Daily = Rewards.DailyStatus(data, today),
+		DailyStreak = data.Daily.Streak,
+		Missions = table.clone(data.Missions.List),
+		CanSpin = Rewards.CanSpin(data, today),
+		Achievements = table.clone(data.Achievements),
+		Totals = table.clone(data.Totals),
+		PetXP = table.clone(data.PetXP),
+		Discovered = table.clone(data.Discovered),
 		Cosmetics = table.clone(data.Cosmetics),
 		PaidRandomRestricted = player:GetAttribute("PaidRandomRestricted") == true,
 		Luck = Monetization.LuckFor(data, player:GetAttribute("PaidRandomRestricted") == true),

@@ -222,6 +222,7 @@ local Config = load("shared/Config.luau")
 modules.Config = Config
 local PetData = load("shared/PetData.luau")
 modules.PetData = PetData
+modules.Rewards = load("shared/Rewards.luau")
 local Stats = load("shared/Stats.luau")
 modules.Stats = Stats
 modules.Monetization = load("shared/Monetization.luau")
@@ -278,6 +279,8 @@ local Economy = load("server/Economy.luau", serverModules)
 serverModules.Economy = Economy
 local Guard = load("server/Guard.luau", serverModules)
 serverModules.Guard = Guard
+local Engagement = load("server/Engagement.luau", serverModules)
+serverModules.Engagement = Engagement
 local Characters = load("server/Characters.luau", serverModules)
 serverModules.Characters = Characters
 local Pets = load("server/Pets.luau", serverModules)
@@ -467,6 +470,37 @@ check("no se equipa una mascota que ya no se tiene", not r.ok)
 r = petAction(alice2, "Hack", "Gominola")
 check("acción desconocida rechazada", not r.ok)
 check("el atributo de mascotas equipadas se publica", alice2.attributes.EquippedPets == "Gominola,Gominola")
+
+-- Engagement (recompensa diaria, ruleta, misiones) ------------------------------------------------
+print("== Engagement ==")
+Engagement.Start()
+local engage = remoteFunctions.Engage.OnServerInvoke
+check("abrir un huevo anotó el huevo en los totales", (d.Totals.Egg or 0) >= 1, d.Totals.Egg)
+local coinsBeforeDaily = d.Coins
+r = engage(alice2, "ClaimDaily")
+check("regalo diario concede monedas", r.ok and d.Coins == coinsBeforeDaily + 100, r.message)
+r = engage(alice2, "ClaimDaily")
+check("no se reclama dos veces el mismo día", not r.ok)
+local beforeSpin = d.Coins + d.Candies
+r = engage(alice2, "SpinWheel")
+check("la ruleta gratis da algo", r.ok and d.Coins + d.Candies > beforeSpin and type(r.index) == "number", r.message)
+r = engage(alice2, "SpinWheel")
+check("la ruleta solo una vez al día", not r.ok)
+r = engage(alice2, "ClaimMission", 1)
+check("misión sin completar no se reclama", not r.ok)
+r = engage(alice2, "ClaimMission", "x")
+check("índice de misión no numérico rechazado", not r.ok)
+r = engage(alice2, "ToggleCosmetic", "Trail")
+check("cosmético sin pase rechazado", not r.ok)
+r = engage(alice2, "Hack")
+check("acción de engagement desconocida rechazada", not r.ok)
+r = engage(alice2, 5)
+check("acción no-string rechazada", not r.ok)
+d.Totals.Coin = 600
+engage(alice2, "ClaimDaily")
+local snap = PlayerData.Snapshot(alice2)
+check("la instantánea trae 3 misiones", #snap.Missions == 3)
+check("la instantánea trae el estado del regalo diario", snap.Daily ~= nil and snap.Daily.CanClaim == false)
 
 print(string.format("\n%d comprobaciones correctas, %d fallos", passes, failures))
 if failures > 0 then

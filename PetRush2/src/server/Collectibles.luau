@@ -11,9 +11,11 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("PetRush")
 local Config = require(Shared:WaitForChild("Config"))
 local Stats = require(Shared:WaitForChild("Stats"))
+local Rewards = require(Shared:WaitForChild("Rewards"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local PlayerData = require(script.Parent.PlayerData)
 local Economy = require(script.Parent.Economy)
+local Engagement = require(script.Parent.Engagement)
 
 local Collectibles = {}
 
@@ -121,6 +123,7 @@ local function collect(player: Player, item: Item)
 	local base = if item.Kind == "Coin" then Config.Collect.CoinValue else Config.Collect.CandyValue
 	local xpBase = if item.Kind == "Coin" then Config.Collect.CoinXP else Config.Collect.CandyXP
 	local total = base * zone.Multiplier * Stats.PetMultiplier(data) * comboMultiplier
+	total *= Rewards.EventMultiplier(os.time()) -- +25% durante el evento navideño
 	if item.Kind == "Coin" then
 		total *= Stats.CoinMultiplier(data)
 	end
@@ -128,6 +131,7 @@ local function collect(player: Player, item: Item)
 
 	Economy.Add(player, if item.Kind == "Coin" then "Coins" else "Candies", amount)
 	Economy.AddXP(player, math.max(1, math.floor(xpBase * zone.Multiplier + 0.5)))
+	Engagement.OnCollect(player, item.Kind, combo.Count)
 
 	Remotes.Event("Feedback"):FireClient(player, {
 		Kind = item.Kind,

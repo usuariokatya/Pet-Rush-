@@ -12,6 +12,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 local PlayerData = require(script.Parent.PlayerData)
 local Economy = require(script.Parent.Economy)
 local Guard = require(script.Parent.Guard)
+local Engagement = require(script.Parent.Engagement)
 
 local Pets = {}
 
@@ -47,6 +48,7 @@ function Pets.Hatch(player: Player, eggId: string): (boolean, string)
 	local isNew = data.Pets[petId] == nil
 	data.Pets[petId] = (data.Pets[petId] or 0) + 1
 	PlayerData.MarkDirty(player)
+	Engagement.OnEgg(player, petId)
 
 	Remotes.Event("HatchResult"):FireClient(player, {
 		PetId = petId,

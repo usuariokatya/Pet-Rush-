@@ -21,6 +21,7 @@ local FUNCTIONS = {
 	"GetState", -- cliente -> servidor: pide la instantánea
 	"Purchase", -- cliente -> servidor: (kind, id) -> {ok, message}
 	"PetAction", -- cliente -> servidor: (action, petId) -> {ok, message}
+	"Engage", -- cliente -> servidor: (action, arg) -> {ok, message, ...} recompensa diaria, misiones, ruleta, ajustes
 }
 
 local folder: Folder? = nil
