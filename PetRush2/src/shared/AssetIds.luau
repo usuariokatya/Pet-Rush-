@@ -38,6 +38,12 @@ return {
 		unicornio_dulce = 70848705430199,
 	},
 	Audio = {
+		aurora_neon = 135542410915831,
+		fiesta_de_duendes = 109346600843176,
+		gran_noche = 77924021687894,
 		navidad_alegre = 94811272906177,
+		noche_de_nieve = 129631107135548,
+		trineo_veloz = 121013311802810,
+		villancico_suave = 80586206866796,
 	},
 }
