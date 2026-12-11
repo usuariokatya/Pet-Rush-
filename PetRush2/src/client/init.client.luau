@@ -20,6 +20,7 @@ local MapUI = require(script.MapUI)
 local Train = require(script.Train)
 local Tower = require(script.Tower)
 local Juegos = require(script.Juegos)
+local IslaLuces = require(script.IslaLuces)
 
 -- Cada módulo arranca por separado: si uno falla, el error sale en Output con su nombre
 -- y los demás siguen funcionando (antes un fallo paraba todo lo que venía después).
@@ -51,4 +52,5 @@ start("MapUI", MapUI)
 start("Train", Train)
 start("Tower", Tower)
 start("Juegos", Juegos)
+start("IslaLuces", IslaLuces)
 print("[PetRush] Cliente listo (version hito3-contenido)")

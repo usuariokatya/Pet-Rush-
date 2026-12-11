@@ -12,8 +12,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("PetRush")
 local TowerData = require(Shared:WaitForChild("TowerData"))
+local IslaData = require(Shared:WaitForChild("IslaData"))
 local Theme = require(Shared:WaitForChild("Theme"))
 local Util = require(script.Parent.Util)
+local Props = require(script.Parent.Props)
 
 local C = Theme.Colors
 local M = Util.Mat
@@ -84,6 +86,47 @@ local function buildIsland(parent: Instance)
 				0.25
 			)
 		end
+	end
+end
+
+-- Decoracion: farolas calidas, lamparas que cambian de color (las anima client/IslaLuces.luau) y regalos grandes.
+-- Posiciones y reglas en shared/IslaData.luau (relativas al centro de la isla).
+local function buildDecor(parent: Instance)
+	local isl = TowerData.Island
+	local folder = Util.Folder(parent, "Decoracion")
+
+	local lamps = Util.Folder(folder, "Farolas")
+	for _, p in ipairs(IslaData.WarmLamps) do
+		Props.LampPost(lamps, Vector3.new(isl.X + p[1], 0, isl.Z + p[2]), IslaData.WarmLampHeight)
+	end
+
+	-- Lamparas: la pieza "Globo" lleva la luz; el cliente le cambia el color con la hora compartida.
+	local colors = Util.Folder(folder, "Lamparas")
+	for i, p in ipairs(IslaData.ColorLamps) do
+		local lamp = Util.Folder(colors, "Lampara_" .. i)
+		local x, z = isl.X + p[1], isl.Z + p[2]
+		local h = IslaData.ColorLampHeight
+		Util.Cylinder(lamp, "Base", 1.1, 0.8, CFrame.new(x, 0.4, z), C.Charcoal, M.Metal, true)
+		Util.Cylinder(lamp, "Poste", 0.22, h, CFrame.new(x, 0.8 + h / 2, z), C.Charcoal, M.Metal, false)
+		local r, g, b = IslaData.LampRGB(i, 0)
+		local globe = Util.Ball(lamp, "Globo", 2.4, CFrame.new(x, h + 1.8, z), Color3.new(r, g, b), M.Neon, false)
+		Util.Light(globe, Color3.new(r, g, b), 28, 1.4)
+		Util.Cylinder(lamp, "Tapa", 0.9, 0.3, CFrame.new(x, h + 3.2, z), C.Charcoal, M.Metal, false)
+		Util.Cylinder(lamp, "Nieve", 0.75, 0.25, CFrame.new(x, h + 3.45, z), C.Snow, M.Snow, false)
+	end
+
+	-- Regalos grandes y de colores (solo decoracion)
+	local gifts = Util.Folder(folder, "Regalos")
+	for _, g in ipairs(IslaData.Gifts) do
+		local size = g[3]
+		Props.Gift(
+			gifts,
+			Vector3.new(isl.X + g[1], 0, isl.Z + g[2]),
+			g[4],
+			Vector3.new(size, size, size),
+			C[g[5]],
+			C[g[6]]
+		)
 	end
 end
 
@@ -263,6 +306,10 @@ function Torre.Build(map: Instance)
 	local folder = Util.Folder(map, "Torre")
 	local arrival = Vector3.new(TowerData.Arrival.X, 4, TowerData.Arrival.Z)
 	pcall(buildIsland, folder)
+	local okDecor, errDecor = pcall(buildDecor, folder)
+	if not okDecor then
+		warn("[PetRush] Torre: decoracion de la isla: " .. tostring(errDecor))
+	end
 	buildEntrance(folder)
 	-- Portal de ida (mapa principal, junto a la Estacion Torre; el cartel mira a la estacion) y de vuelta (isla)
 	local pin, pout = TowerData.PortalIn, TowerData.PortalOut

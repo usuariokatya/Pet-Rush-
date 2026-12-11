@@ -20,6 +20,7 @@ local MapClear = require(Shared:WaitForChild("MapClear"))
 local MapFeatures = require(Shared:WaitForChild("MapFeatures"))
 local TrainPath = require(Shared:WaitForChild("TrainPath"))
 local TowerData = require(Shared:WaitForChild("TowerData"))
+local IslaData = require(Shared:WaitForChild("IslaData"))
 local Fun = require(Shared:WaitForChild("Fun"))
 local Util = require(script.Parent.Util)
 local Props = require(script.Parent.Props)
@@ -67,6 +68,16 @@ local function collectPoints(): { any }
 	addPoint(points, TowerData.PortalIn.X, TowerData.PortalIn.Z)
 	addPoint(points, TowerData.PortalOut.X, TowerData.PortalOut.Z)
 	addPoint(points, TowerData.Arrival.X, TowerData.Arrival.Z)
+	-- decoracion de la isla (farolas, lamparas y regalos): los arboles no se ponen encima
+	local isl = TowerData.Island
+	for _, group in ipairs({ IslaData.WarmLamps, IslaData.ColorLamps }) do
+		for _, p in ipairs(group) do
+			addPoint(points, isl.X + p[1], isl.Z + p[2])
+		end
+	end
+	for _, g in ipairs(IslaData.Gifts) do
+		addPoint(points, isl.X + g[1], isl.Z + g[2])
+	end
 	local P = TrainPath.Build(MapFeatures.Train)
 	for _, station in ipairs(MapFeatures.Train.Stations) do
 		local info = TrainPath.StationInfo(P, station.Id)
@@ -264,8 +275,8 @@ function Arboles.Build(root: Instance)
 		return (x - isl.X) ^ 2 + (z - isl.Z) ^ 2 <= (isl.WallRadius - 6) ^ 2
 	end, false)
 	local islandRng = Random.new(7)
-	ring(islandPlace, islandRng, Vector3.new(isl.X, 0, isl.Z), 66, 22, nil, false)
-	ring(islandPlace, islandRng, Vector3.new(isl.X, 0, isl.Z), 54, 12, nil, false)
+	ring(islandPlace, islandRng, Vector3.new(isl.X, 0, isl.Z), 70, 22, nil, false)
+	ring(islandPlace, islandRng, Vector3.new(isl.X, 0, isl.Z), 62, 12, nil, false)
 end
 
 return Arboles

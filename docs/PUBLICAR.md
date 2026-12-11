@@ -52,6 +52,7 @@ Pulsa **Play** y marca cada punto. Anota cualquier error rojo de *Output*.
   - [ ] Cofre, buzón, pozo y huevos: ya no flotan 0,5 studs.
 - [ ] **Torre** (sección 5c de `docs/MAPA_FUNCIONES.md`; el parkour en espiral ya no existe):
   - [ ] **Isla**: en (150, -130), junto a la Estación Torre, hay un portal azul con el aviso "Viajar a la isla". Al usarlo apareces en la isla (1500, 42), con muro alrededor, pinos y la Torre al fondo.
+  - [ ] Decoracion: 6 farolas con luz calida a los lados del camino, 4 lamparas que cambian de color despacio (todas distintas a la vez), 12 regalos grandes de colores. Que no tapen el camino ni los carteles, que no den tirones en movil y que los regalos no parezcan abribles.
   - [ ] En la isla: el portal naranja "Volver a la Plaza" te devuelve a la Plaza; el cartel de la entrada se lee desde la llegada; no hay forma de caerse por el borde (prueba a saltar el muro).
   - [ ] Con el tren: la Estación Torre sigue funcionando (subir, viajar, bajar) y el portal no tapa el andén.
   - [ ] Cuánto tarda en cargar la isla al llegar (si usas StreamingEnabled) y que no se ve "vacío" un rato; si hay problema, avisa y se prepara una pantalla de carga.

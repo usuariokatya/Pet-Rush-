@@ -75,7 +75,7 @@ stylua --check --syntax Luau PetRush2/src PetRush2/tests
 cd PetRush2/tests/harness
 cargo run --release -- ../../src ../logic_test.luau     # 120 comprobaciones
 cargo run --release -- ../../src ../content_test.luau   # 231 comprobaciones
-cargo run --release -- ../../src ../map_test.luau       # 142 comprobaciones
+cargo run --release -- ../../src ../map_test.luau       # 150 comprobaciones
 cargo run --release -- ../../src ../features_test.luau  # 127 comprobaciones
 cargo run --release -- ../../src ../train_test.luau     # 66 comprobaciones
 cargo run --release -- ../../src ../train_server_test.luau  # 21 comprobaciones
@@ -84,6 +84,7 @@ cargo run --release -- ../../src ../tower_server_test.luau  # 68 comprobaciones
 cargo run --release -- ../../src ../hud_test.luau  # 133 comprobaciones
 cargo run --release -- ../../src ../fun_test.luau  # 282 comprobaciones
 cargo run --release -- ../../src ../fun_server_test.luau  # 68 comprobaciones
+cargo run --release -- ../../src ../isla_test.luau  # 195 comprobaciones
 ```
 
 Después, en Roblox Studio: *File → Open from File…* y elige el `.rbxl`.

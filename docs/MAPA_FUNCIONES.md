@@ -116,6 +116,7 @@ subir normalmente). Para un juego infantil sin premios de valor es un nivel razo
 - **En la isla:** la entrada de la Torre (pad dorado con haz de luz, aviso "Subir a la Torre") está en (1500, 6); el cartel mira hacia la llegada.
 - **Vuelta:** portal naranja "VOLVER A LA PLAZA" en (1474, 36); te deja en la Plaza, junto al arco de entrada.
 - El servidor comprueba la distancia al portal (18 studs), que estés vivo y que no estés en una carrera; subir a un nivel solo funciona desde la entrada de la isla. Si alguien cayera al vacío de la isla sin estar en una carrera, el servidor lo devuelve a la llegada. El progreso (`World.Tower`) no cambia.
+- **Decoracion** (`shared/IslaData.luau`, construida en `MapBuilder/Torre.luau`): 6 farolas calidas junto al camino de la llegada, 4 lamparas que cambian de color (`client/IslaLuces.luau`, hora compartida) y 12 regalos grandes solo decorativos. Presupuesto: 10 luces reales. Para anadir algo, apuntarlo en `IslaData` y pasar `isla_test` y `map_test` (no debe tapar caminos, carteles ni avisos).
 - Coordenadas reservadas para lo que viene (`MapFeatures.Reserved`): arena de batalla Y 1200 / Z -2400 e isla tycoon Y 1800 / Z 2400; la isla de la Torre está a más de 2.800 studs de las dos y su cima (y ≈ 620) queda mucho más abajo.
 
 **Cómo se juega**

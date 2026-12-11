@@ -482,6 +482,7 @@ local nodeTrainPath = moduleNode("TrainPath", "shared/TrainPath.luau", sharedFol
 local nodeTowerData = moduleNode("TowerData", "shared/TowerData.luau", sharedFolder)
 local nodeFun = moduleNode("Fun", "shared/Fun.luau", sharedFolder)
 local nodeMapClear = moduleNode("MapClear", "shared/MapClear.luau", sharedFolder)
+local nodeIslaData = moduleNode("IslaData", "shared/IslaData.luau", sharedFolder)
 
 local mb = moduleNode("MapBuilder", "server/MapBuilder/init.luau", nil)
 local nodeArboles
@@ -1160,6 +1161,120 @@ do
 	end
 	check("ninguna pieza solida de Juegos se solapa con otra zona", #clashes == 0, clashes[1])
 end
+
+-- Decoracion de la isla: farolas, lamparas que cambian de color y regalos grandes, sin tapar carteles ni avisos
+do
+	local IslaData = require(nodeIslaData)
+	local MapClear = require(nodeMapClear)
+	local Arboles = require(nodeArboles)
+	local TowerData = require(nodeTowerData)
+	local isl = TowerData.Island
+	local deco = map.Torre:FindFirstChild("Decoracion")
+	check("existe la decoracion de la isla", deco ~= nil)
+	local farolas = deco and deco:FindFirstChild("Farolas")
+	local lamparas = deco and deco:FindFirstChild("Lamparas")
+	local regalos = deco and deco:FindFirstChild("Regalos")
+	check("existen Farolas, Lamparas y Regalos", farolas ~= nil and lamparas ~= nil and regalos ~= nil)
+
+	-- luces: solo las del presupuesto (6 farolas + 4 lamparas)
+	local lights = 0
+	local function countLights(inst)
+		for _, c in ipairs(inst.Children) do
+			if c.ClassName == "PointLight" then
+				lights += 1
+			end
+			countLights(c)
+		end
+	end
+	countLights(deco)
+	check("la decoracion usa 10 luces reales como mucho", lights <= IslaData.LightBudget and lights == 10, lights)
+
+	-- lamparas: cada una con su Globo neon y su luz (el cliente les cambia el color)
+	local good = 0
+	for i = 1, #IslaData.ColorLamps do
+		local lamp = lamparas and lamparas:FindFirstChild("Lampara_" .. i)
+		local globe = lamp and lamp:FindFirstChild("Globo")
+		local light = nil
+		for _, c in ipairs(globe and globe:GetChildren() or {}) do
+			if c.ClassName == "PointLight" then
+				light = c
+			end
+		end
+		if globe and light and globe.Material == Enum.Material.Neon then
+			good += 1
+		end
+	end
+	check("las 4 lamparas tienen su Globo neon con luz", good == #IslaData.ColorLamps, good)
+
+	-- regalos grandes
+	local boxes, big = 0, true
+	for _, c in ipairs(regalos and regalos:GetChildren() or {}) do
+		if c.Name == "Regalo" then
+			boxes += 1
+			if c.Size.X < 4 then
+				big = false
+			end
+		end
+	end
+	check("estan todos los regalos (" .. #IslaData.Gifts .. ") y son grandes", boxes == #IslaData.Gifts and big, boxes)
+
+	-- ninguna pieza de la decoracion tapa un cartel ni un aviso (mismas reglas que los arboles)
+	local signs, points = Arboles.Targets(map)
+	local blockedBy = nil
+	local items = {}
+	for _, p in ipairs(IslaData.WarmLamps) do
+		table.insert(items, { X = isl.X + p[1], Z = isl.Z + p[2], R = IslaData.LampClear })
+	end
+	for _, p in ipairs(IslaData.ColorLamps) do
+		table.insert(items, { X = isl.X + p[1], Z = isl.Z + p[2], R = IslaData.LampClear })
+	end
+	for _, g in ipairs(IslaData.Gifts) do
+		table.insert(items, { X = isl.X + g[1], Z = isl.Z + g[2], R = IslaData.GiftRadius(g[3]) })
+	end
+	for _, it in ipairs(items) do
+		local blocked, by = MapClear.Blocked(it, signs, points)
+		if blocked then
+			-- los puntos de la propia decoracion (que Arboles anade para apartar arboles) no cuentan
+			local self = false
+			if by and by.NX == nil then
+				for _, other in ipairs(items) do
+					if (by.X - other.X) ^ 2 + (by.Z - other.Z) ^ 2 < 0.01 then
+						self = true
+					end
+				end
+			end
+			if not self then
+				blockedBy = ("%.1f,%.1f tapa %.1f,%.1f"):format(it.X, it.Z, by.X, by.Z)
+			end
+		end
+	end
+	check("la decoracion no tapa carteles ni avisos de proximidad", blockedBy == nil, blockedBy)
+
+	-- ni pisa los cristales de hielo
+	local clash = nil
+	for _, c in ipairs(map.Torre.Isla:GetChildren()) do
+		if c.Name:sub(1, 8) == "Cristal_" then
+			local p = c.CFrame.Position
+			for _, it in ipairs(items) do
+				if math.sqrt((p.X - it.X) ^ 2 + (p.Z - it.Z) ^ 2) < it.R + 3 then
+					clash = c.Name
+				end
+			end
+		end
+	end
+	check("la decoracion no pisa los cristales de hielo", clash == nil, clash)
+
+	-- sin sorpresas con los pinos de la isla
+	local rep = Arboles.Report
+	local islandRemoved = 0
+	for _, r in ipairs(rep.Removed) do
+		if (r.X - isl.X) ^ 2 + (r.Z - isl.Z) ^ 2 < 90 ^ 2 then
+			islandRemoved += 1
+		end
+	end
+	check("no se han quitado pinos de la isla por la decoracion (<= 3)", islandRemoved <= 3, islandRemoved)
+end
+
 print(("%d comprobaciones correctas, %d fallos"):format(passes, failures))
 if failures > 0 then
 	error("map_test falló")

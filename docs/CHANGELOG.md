@@ -2,7 +2,15 @@
 
 ## [Sin publicar] - rama `mejoras-tren-parkour` (2026-12-12, interactivos, arboles e isla)
 
-Estado: **código escrito y probado fuera de Roblox (logic 120, content 231, map 142, features 127, train 66, train_server 21, tower 147, tower_server 68, hud 133, fun 282, fun_server 68) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: tren (commit 1), torre de 15 niveles (commit 2) menú escondible (commit 3) y los 13 interactivos (commit 4).
+Estado: **código escrito y probado fuera de Roblox (logic 120, content 231, map 150, features 127, train 66, train_server 21, tower 147, tower_server 68, hud 133, fun 282, fun_server 68, isla 195) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: tren (commit 1), torre de 15 niveles (commit 2) menú escondible (commit 3) y los 13 interactivos (commit 4).
+
+### Anadido (decoracion de la isla de la Torre, commit 6)
+- **6 farolas calidas** (poste de baston con farol) a los lados del camino de la llegada a la entrada, y **4 lamparas que cambian de color** despacio (ciclo de 24 s, colores suaves, desfasadas entre si). El color sale de la hora compartida (`client/IslaLuces.luau`, solo trabaja cerca de la isla), asi que todos ven lo mismo y no viaja nada por la red.
+- **12 regalos grandes y de colores** (cajas de 4 a 7 studs con lazo) en 5 grupos por la isla. Son **solo decoracion**: no se abren ni dan nada (los regalos que se abren llegan despues, con el parkour nuevo).
+- **Presupuesto de luces**: 10 luces reales nuevas (el mapa pasa de 48 a 58 de las 60 permitidas); el resto brilla con neon. `map_test` lo comprueba.
+- `shared/IslaData.luau` (posiciones relativas, colores y reglas), `isla_test.luau` (195 comprobaciones: no pisan el camino de la llegada a la entrada ni al portal, no tapan el cartel de la entrada ni el del portal ni los puntos de aviso, no se pisan entre si, colores sin saltos) y 8 comprobaciones nuevas en `map_test` (150).
+- Los pinos de la isla pasan a anillos de radio 70 y 62 y se apartan de la decoracion (`Arboles`).
+- **Pendiente de Studio**: como se ve el brillo y el cambio de color, si los regalos se ven demasiado grandes o pequenos, que las luces no den tirones en movil, y que el camino siga despejado.
 
 ### Corregido y cambiado (despejado de carteles e isla de la Torre, commit 5)
 - **Árboles que tapaban carteles y avisos**: `Arboles` se construye ahora el último, recoge los carteles ya construidos (cualquier pieza con una `SurfaceGui`: estaciones, calendario de adviento, interactivos, entrada de la Torre...) y los puntos de aviso (cofre, buzón, pozo, huevos, interactivos, entradas, andenes) y **mueve** al hueco libre más cercano cualquier árbol cuyo follaje entre en los 14 studs de delante de un cartel o a menos de 2,5 studs de un aviso. Las reglas son puras (`shared/MapClear.luau`) y las comprueba `map_test` sobre el mapa construido (ningún árbol tapa nada; ningún sólido alto delante del calendario). 19 árboles movidos de 160 (menos de 17 studs cada uno), ninguno quitado.
