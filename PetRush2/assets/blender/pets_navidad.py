@@ -125,6 +125,9 @@ def torus(name, loc, major, minor, mat, rot=(0, 0, 0)):
     return _finish(obj, mat)
 
 
+MAX_CARAS = 1000  # mismo presupuesto que la version 1 (maximo previo: 971 caras)
+
+
 # ----------------------------------------------------------------------------- paletas
 RARITY = {
     # color principal del cuerpo por rareza y especie
@@ -175,6 +178,26 @@ def add_rarity_accessory(species, rarity):
         torus("aro_corona", (x, 0, top_z + 0.08), 0.55, 0.1, gold)
 
 
+def add_rarity_base(species, rarity):
+    """Peana plana por rareza (silueta distinta de un vistazo): comun = nada, rara = disco verde,
+    epica = disco dorado con 4 chispas, legendaria = anillo blanco brillante con 6 chispas."""
+    x = {"reno": 0.0, "muneco": 0.0, "gato_elfo": 0.0, "bola": 0.0}[species]
+    if rarity == "comun":
+        return
+    if rarity == "rara":
+        cyl("peana", (x, 0, 0.02), 1.9, 0.06, material("peana_rara", hexrgb("#2E9E6B")), verts=10)
+    elif rarity == "epica":
+        cyl("peana", (x, 0, 0.02), 1.9, 0.06, material("peana_epica", hexrgb("#FFC848"), emission=0.8), verts=10)
+        for i in range(4):
+            a = i / 4 * math.tau + 0.4
+            cone("chispa", (x + math.cos(a) * 2.2, math.sin(a) * 2.2, 0.35), 0.1, 0.5, material("chispa", hexrgb("#FFF2B8"), emission=2.0), verts=4)
+    elif rarity == "legendaria":
+        torus("peana", (x, 0, 0.06), 1.9, 0.09, material("peana_leg", hexrgb("#FFFFFF"), emission=2.2))
+        for i in range(6):
+            a = i / 6 * math.tau
+            cone("chispa", (x + math.cos(a) * 2.2, math.sin(a) * 2.2, 0.4), 0.1, 0.55, material("chispa_l", hexrgb("#FFF2B8"), emission=2.5), verts=4)
+
+
 # ----------------------------------------------------------------------------- especies
 def build_reno(rarity):
     """Cuadrúpedo alargado: cuerpo-caja, cuello, cabeza con hocico, astas ramificadas, 4 patas."""
@@ -185,11 +208,14 @@ def build_reno(rarity):
     cube("cuerpo", (0, 0, 1.6), (1.5, 0.8, 0.7), fur)
     cube("pecho_blanco", (0.7, 0, 1.45), (0.7, 0.7, 0.6), white)
     cube("cuello", (1.55, 0, 2.3), (0.4, 0.4, 0.8), fur, rot=(0, math.radians(-20), 0))
-    cube("cabeza", (1.95, 0, 3.05), (0.6, 0.5, 0.5), fur)
+    sphere("cabeza", (1.95, 0, 3.05), (0.62, 0.55, 0.52), fur, 8, 6)
+    sphere("mejilla_reno", (2.35, 0.0, 2.75), (0.3, 0.42, 0.18), white, 6, 4)
+    sphere("cascabel_reno", (1.75, 0, 2.5), (0.13, 0.13, 0.13), material("cascabel_r", hexrgb("#FFC848"), emission=1.0), 6, 4)
     cube("hocico", (2.55, 0, 2.95), (0.45, 0.35, 0.3), white)
     sphere("nariz", (3.05, 0, 3.0), (0.26, 0.26, 0.26), nose)
     for sy in (-1, 1):
-        sphere("ojo", (2.3, sy * 0.35, 3.25), (0.1, 0.1, 0.1), dark)
+        sphere("ojo", (2.3, sy * 0.35, 3.25), (0.12, 0.12, 0.14), dark, 6, 4)
+        sphere("brillo_ojo", (2.38, sy * 0.35 + 0.02, 3.3), (0.04, 0.04, 0.04), white, 4, 3)
         cone("oreja", (1.75, sy * 0.55, 3.45), 0.18, 0.5, fur, rot=(sy * math.radians(60), 0, 0))
         # asta: tronco inclinado + dos ramas
         cyl("asta", (1.75, sy * 0.4, 3.9), 0.07, 1.0, dark, rot=(sy * math.radians(-20), 0, 0))
@@ -199,7 +225,8 @@ def build_reno(rarity):
         for sy in (-0.55, 0.55):
             cube("pata", (x, sy, 0.6), (0.18, 0.18, 0.6), fur)
             cube("pezuna", (x, sy, 0.08), (0.22, 0.22, 0.1), dark)
-    cone("cola", (-1.65, 0, 1.9), 0.18, 0.4, white, rot=(0, math.radians(-110), 0))
+    sphere("cola", (-1.65, 0, 1.95), (0.22, 0.2, 0.26), white, 6, 4)
+    cyl("manta", (0, 0, 2.3), 0.9, 0.12, material("manta", hexrgb(ACCENT["comun"] if rarity == "comun" else "#2E6FE0")), rot=(math.radians(90), 0, 0), verts=8)
     return 4.4
 
 
@@ -210,9 +237,14 @@ def build_muneco(rarity):
     carrot = material("zanahoria", hexrgb("#FF8C28"))
     scarf = material("bufanda", hexrgb(ACCENT["comun"] if rarity == "comun" else ACCENT[rarity]))
     wood = material("rama", hexrgb("#5C3A26"))
-    sphere("base", (0, 0, 0.95), (1.05, 1.05, 0.95), snow, 12, 8)
-    sphere("medio", (0, 0, 2.25), (0.8, 0.8, 0.75), snow, 12, 8)
-    sphere("cabeza", (0, 0, 3.35), (0.6, 0.6, 0.55), snow, 12, 8)
+    sphere("base", (0, 0, 0.95), (1.05, 1.05, 0.95), snow, 9, 6)
+    sphere("medio", (0, 0, 2.25), (0.8, 0.8, 0.75), snow, 9, 6)
+    sphere("cabeza", (0, 0, 3.35), (0.6, 0.6, 0.55), snow, 9, 6)
+    for sy in (-1, 1):
+        sphere("mejilla_muneco", (0.5, sy * 0.38, 3.2), (0.08, 0.1, 0.08), material("mej", hexrgb("#FF96B8")), 4, 3)
+    for i in range(3):
+        a = (i - 1) * 0.5
+        sphere("sonrisa_muneco", (0.56, math.sin(a) * 0.3, 3.1 - abs(a) * 0.12), (0.045, 0.045, 0.045), coal, 4, 3)
     cone("nariz", (0.68, 0, 3.3), 0.1, 0.65, carrot, rot=(0, math.radians(90), 0), verts=6)
     for sy in (-0.2, 0.2):
         sphere("ojo", (0.5, sy, 3.5), (0.07, 0.07, 0.07), coal)
@@ -220,9 +252,11 @@ def build_muneco(rarity):
         sphere("boton", (0.78 - i * 0.0, 0, z), (0.09, 0.09, 0.09), coal)
     torus("bufanda", (0, 0, 2.85), 0.58, 0.14, scarf)
     cube("cola_bufanda", (0.4, -0.45, 2.55), (0.12, 0.08, 0.35), scarf, rot=(0, 0, math.radians(20)))
-    cyl("ala_sombrero", (0, 0, 3.85), 0.75, 0.08, coal, verts=12)
-    cyl("copa", (0, 0, 4.25), 0.45, 0.8, coal, verts=12)
+    cyl("ala_sombrero", (0, 0, 3.85), 0.75, 0.08, coal, verts=10)
+    cyl("copa", (0, 0, 4.25), 0.45, 0.8, coal, verts=10)
     torus("cinta", (0, 0, 3.98), 0.46, 0.06, material("cinta", hexrgb("#C8222E")))
+    for sy in (-1, 1):
+        cone("mano_dedo", (0, sy * 1.75, 2.9), 0.04, 0.3, wood, rot=(sy * math.radians(20), 0, 0), verts=4)
     for sy in (-1, 1):
         cyl("brazo", (0, sy * 1.15, 2.45), 0.05, 1.3, wood, rot=(sy * math.radians(65), 0, 0), verts=5)
     return 4.7
@@ -236,15 +270,16 @@ def build_gato_elfo(rarity):
     gold = material("cascabel", hexrgb("#FFC848"), emission=1.0)
     dark = material("oscuro", hexrgb("#282A38"))
     pink = material("rosa", hexrgb("#FF96B8"))
-    sphere("cuerpo", (0, 0, 1.3), (0.9, 0.75, 1.25), fur, 10, 7)
+    sphere("cuerpo", (0, 0, 1.3), (0.9, 0.75, 1.25), fur, 9, 6)
     sphere("barriga", (0.55, 0, 1.15), (0.4, 0.5, 0.8), white, 8, 6)
-    sphere("cabeza", (0.2, 0, 3.0), (0.95, 1.0, 0.75), fur, 10, 7)
+    sphere("cabeza", (0.2, 0, 3.0), (0.95, 1.0, 0.75), fur, 9, 6)
     for sy in (-1, 1):
         # orejas de elfo: largas, horizontales y hacia arriba
         cone("oreja_elfo", (0.15, sy * 1.35, 3.2), 0.3, 1.2, fur, rot=(sy * math.radians(-80), 0, 0))
         cone("oreja_interior", (0.2, sy * 1.3, 3.2), 0.15, 0.9, pink, rot=(sy * math.radians(-80), 0, 0))
         sphere("ojo", (0.95, sy * 0.4, 3.15), (0.14, 0.12, 0.2), dark)
-        sphere("brillo", (1.06, sy * 0.4 + 0.02, 3.25), (0.04, 0.04, 0.05), white)
+        sphere("brillo", (1.06, sy * 0.4 + 0.02, 3.25), (0.04, 0.04, 0.05), white, 4, 3)
+        sphere("mejilla_gato", (1.0, sy * 0.7, 2.9), (0.1, 0.12, 0.08), pink, 5, 3)
         cyl("bigote", (1.05, sy * 0.55, 2.85), 0.015, 0.8, white, rot=(math.radians(90), 0, sy * math.radians(15)), verts=4)
         cube("pata_delantera", (0.65, sy * 0.4, 0.35), (0.22, 0.2, 0.35), fur)
         cube("pata_trasera", (-0.4, sy * 0.7, 0.2), (0.3, 0.22, 0.2), fur)
@@ -278,6 +313,9 @@ def build_bola(rarity):
         sphere("ojo", (1.5, sy * 0.5, 2.1), (0.14, 0.12, 0.2), dark)
         sphere("mejilla", (1.45, sy * 0.95, 1.7), (0.18, 0.1, 0.12), pink)
     cube("sonrisa", (1.58, 0, 1.6), (0.04, 0.22, 0.05), dark)
+    sphere("reflejo", (0.9, -0.9, 2.9), (0.3, 0.14, 0.2), white, 5, 3)
+    for sy in (-1, 1):
+        sphere("brillo_ojo_bola", (1.6, sy * 0.5 + 0.02, 2.2), (0.04, 0.04, 0.05), white, 4, 3)
     return 4.4
 
 
@@ -409,7 +447,7 @@ def main():
     jobs = []
     for sp in SPECIES:
         for ra in RARITY:
-            jobs.append((f"{sp}_{ra}", f"{sp}:{ra}", lambda sp=sp, ra=ra: (SPECIES[sp](ra), add_rarity_accessory(sp, ra))[0]))
+            jobs.append((f"{sp}_{ra}", f"{sp}:{ra}", lambda sp=sp, ra=ra: (SPECIES[sp](ra), add_rarity_accessory(sp, ra), add_rarity_base(sp, ra))[0]))
     for ex in EXTRAS:
         jobs.append((ex, ex, lambda ex=ex: EXTRAS[ex]()))
     if opts["only"]:
@@ -422,6 +460,8 @@ def main():
         height = build()
         obj = join_all(name)
         print(f"{name}: {len(obj.data.polygons)} caras, alto ~{height}")
+        if len(obj.data.polygons) > MAX_CARAS:
+            raise SystemExit(f"{name} supera el limite de {MAX_CARAS} caras")
         if out_dir:
             bpy.ops.object.select_all(action="DESELECT")
             obj.select_set(True)
