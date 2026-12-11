@@ -202,6 +202,11 @@ function SettingsPanel.Start()
 			render()
 		end
 	end)
+	Music.OnChange(function()
+		if panel.Frame.Visible then
+			render()
+		end
+	end)
 end
 
 return SettingsPanel

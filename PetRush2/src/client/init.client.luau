@@ -15,6 +15,7 @@ local DailyPanel = require(script.DailyPanel)
 local CollectionPanel = require(script.CollectionPanel)
 local SettingsPanel = require(script.SettingsPanel)
 local Quality = require(script.Quality)
+local MusicPanel = require(script.MusicPanel)
 
 -- Cada módulo arranca por separado: si uno falla, el error sale en Output con su nombre
 -- y los demás siguen funcionando (antes un fallo paraba todo lo que venía después).
@@ -30,6 +31,7 @@ end
 start("State", State)
 start("HUD", HUD)
 start("Music", Music)
+start("MusicPanel", MusicPanel)
 start("ShopPanel", ShopPanel)
 start("PetsPanel", PetsPanel)
 start("DailyPanel", DailyPanel)

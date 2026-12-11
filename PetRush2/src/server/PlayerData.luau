@@ -17,6 +17,8 @@ local Stats = require(Shared:WaitForChild("Stats"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
 local Monetization = require(Shared:WaitForChild("Monetization"))
 local Rewards = require(Shared:WaitForChild("Rewards"))
+local MusicTracks = require(Shared:WaitForChild("MusicTracks"))
+local MusicPlaylist = require(Shared:WaitForChild("MusicPlaylist"))
 
 local PlayerData = {}
 
@@ -67,6 +69,7 @@ local function newData()
 		Wheel = { LastDay = 0 }, -- ruleta diaria gratuita
 		PetXP = {}, -- XP de cada mascota { [petId] = xp }
 		Discovered = { [PetData.StarterPet] = true }, -- colección: mascotas que alguna vez tuviste
+		Music = table.clone(MusicTracks.Defaults), -- preferencias de música { Muted, Volume, Track }
 	}
 end
 
@@ -186,6 +189,8 @@ local function reconcile(saved)
 	end
 
 	-- Colección: lo guardado + todo lo que se posee ahora.
+	data.Music = MusicPlaylist.SanitizePrefs(saved.Music, MusicTracks.Defaults)
+
 	if type(saved.Discovered) == "table" then
 		for petId in pairs(saved.Discovered) do
 			if PetData.Pets[petId] and saved.Discovered[petId] == true then
@@ -284,6 +289,7 @@ function PlayerData.Snapshot(player: Player)
 		Totals = table.clone(data.Totals),
 		PetXP = table.clone(data.PetXP),
 		Discovered = table.clone(data.Discovered),
+		Music = table.clone(data.Music),
 		Cosmetics = table.clone(data.Cosmetics),
 		PaidRandomRestricted = player:GetAttribute("PaidRandomRestricted") == true,
 		Luck = Monetization.LuckFor(data, player:GetAttribute("PaidRandomRestricted") == true),

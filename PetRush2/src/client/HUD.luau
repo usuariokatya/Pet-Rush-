@@ -179,6 +179,7 @@ local function build(gui: ScreenGui)
 		end
 	end
 	refreshMusicButton()
+	Music.OnChange(refreshMusicButton)
 	musicButton.Activated:Connect(function()
 		Music.Toggle()
 		refreshMusicButton()

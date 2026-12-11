@@ -359,6 +359,82 @@ for petId, entry in pairs(PetModels.ByPet) do
 	check("AssetId es numero en " .. petId, type(entry.AssetId) == "number")
 end
 
+print("== Lista de reproducción de música ==")
+local MusicTracks = load("shared/MusicTracks.luau")
+local Playlist = load("shared/MusicPlaylist.luau")
+local seed = 12345
+local fakeRng = {
+	NextInteger = function(_, a, b)
+		seed = (seed * 1103515245 + 12345) % 2147483648
+		return a + seed % (b - a + 1)
+	end,
+}
+do
+	local audio = { navidad_alegre = 111, noche_de_nieve = 222, trineo_veloz = 333 }
+	local list = Playlist.Resolve(MusicTracks.Tracks, audio)
+	check("Resolve solo deja canciones con ID (3 de 3 subidas)", #list == 3)
+	check("Resolve ignora huecos con Id = 0", #Playlist.Resolve({ { Key = "x", Name = "X", Id = 0 } }, audio) == 0)
+	check("Resolve acepta Id manual", #Playlist.Resolve({ { Key = "x", Name = "X", Id = 55 } }, {}) == 1)
+	check(
+		"Resolve ignora claves repetidas",
+		#Playlist.Resolve({ { Key = "x", Id = 5 }, { Key = "x", Id = 6 } }, {}) == 1
+	)
+	check("Resolve ignora IDs raros", #Playlist.Resolve({ { Key = "x", Id = -4 }, { Key = "y", Id = 1.5 } }, {}) == 0)
+	local keys = {}
+	for _, track in ipairs(MusicTracks.Tracks) do
+		check(
+			"Clave de canción válida: " .. track.Key,
+			Playlist.SanitizePrefs({ Track = track.Key }, MusicTracks.Defaults).Track == track.Key
+		)
+		check("Clave de canción única: " .. track.Key, not keys[track.Key])
+		keys[track.Key] = true
+	end
+	local extras = 0
+	for _, track in ipairs(MusicTracks.Tracks) do
+		if track.Id == 0 then
+			extras += 1
+		end
+	end
+	check("Hay 4-6 huecos libres para canciones", extras >= 4 and extras <= 6)
+
+	-- Orden aleatorio: nunca repite seguidas y suenan todas antes de repetir.
+	local queue, current, noRepeat, allBeforeRepeat = {}, nil, true, true
+	for round = 1, 200 do
+		local seen = {}
+		for _ = 1, 5 do
+			local index
+			index, queue = Playlist.NextIndex(5, current, queue, fakeRng)
+			if index == current then
+				noRepeat = false
+			end
+			if seen[index] then
+				allBeforeRepeat = false
+			end
+			seen[index] = true
+			current = index
+		end
+	end
+	check("NextIndex nunca repite la misma canción seguida", noRepeat)
+	check("NextIndex suena todas antes de repetir", allBeforeRepeat)
+	check("NextIndex con 1 canción da 1", (Playlist.NextIndex(1, 1, {}, fakeRng)) == 1)
+	check("NextIndex sin canciones da nil", (Playlist.NextIndex(0, nil, {}, fakeRng)) == nil)
+	local idx = Playlist.NextIndex(3, 2, { 2, 3 }, fakeRng)
+	check("NextIndex evita la actual aunque venga en la cola", idx ~= 2)
+
+	local d = MusicTracks.Defaults
+	check("SanitizePrefs sin datos = valores por defecto", Playlist.SanitizePrefs(nil, d).Volume == d.Volume)
+	check("SanitizePrefs limita volumen > 1", Playlist.SanitizePrefs({ Volume = 99 }, d).Volume == 1)
+	check("SanitizePrefs limita volumen < 0", Playlist.SanitizePrefs({ Volume = -3 }, d).Volume == 0)
+	check("SanitizePrefs rechaza NaN", Playlist.SanitizePrefs({ Volume = 0 / 0 }, d).Volume == d.Volume)
+	check("SanitizePrefs rechaza Muted no booleano", Playlist.SanitizePrefs({ Muted = "si" }, d).Muted == d.Muted)
+	check("SanitizePrefs acepta Muted true", Playlist.SanitizePrefs({ Muted = true }, d).Muted == true)
+	check("SanitizePrefs rechaza Track con símbolos", Playlist.SanitizePrefs({ Track = "a/b;" }, d).Track == d.Track)
+	check(
+		"SanitizePrefs rechaza Track larguísimo",
+		Playlist.SanitizePrefs({ Track = string.rep("a", 200) }, d).Track == d.Track
+	)
+end
+
 print(("%d comprobaciones correctas, %d fallos"):format(passes, failures))
 if failures > 0 then
 	error("content_test falló")

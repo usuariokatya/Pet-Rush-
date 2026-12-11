@@ -16,6 +16,8 @@ local Rewards = require(Shared:WaitForChild("Rewards"))
 local PlayerData = require(script.Parent.PlayerData)
 local Economy = require(script.Parent.Economy)
 local Guard = require(script.Parent.Guard)
+local MusicTracks = require(Shared:WaitForChild("MusicTracks"))
+local MusicPlaylist = require(Shared:WaitForChild("MusicPlaylist"))
 
 local Engagement = {}
 
@@ -157,6 +159,14 @@ local function toggleCosmetic(player: Player, data, which): (boolean, string)
 	return true, if data.Cosmetics[which] then "Cosmético activado." else "Cosmético desactivado."
 end
 
+-- Guarda las preferencias de música del jugador (silencio, volumen y última canción).
+-- Todo lo que manda el cliente se limpia: solo se guardan valores válidos.
+local function setMusic(player: Player, data, prefs): (boolean, string)
+	data.Music = MusicPlaylist.SanitizePrefs(prefs, data.Music or MusicTracks.Defaults)
+	PlayerData.MarkDirty(player)
+	return true, "Música guardada."
+end
+
 function Engagement.Start()
 	Remotes.Function("Engage").OnServerInvoke = function(player, action, arg)
 		if not Guard.Allow(player) then
@@ -179,6 +189,9 @@ function Engagement.Start()
 		elseif action == "SpinWheel" then
 			local ok, message, index = spinWheel(player, data)
 			return { ok = ok, message = message, index = index }
+		elseif action == "SetMusic" then
+			local ok, message = setMusic(player, data, arg)
+			return { ok = ok, message = message }
 		elseif action == "ToggleCosmetic" then
 			local ok, message = toggleCosmetic(player, data, arg)
 			return { ok = ok, message = message }

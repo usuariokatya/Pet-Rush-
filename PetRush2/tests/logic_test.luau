@@ -226,6 +226,8 @@ modules.Rewards = load("shared/Rewards.luau")
 local Stats = load("shared/Stats.luau")
 modules.Stats = Stats
 modules.Monetization = load("shared/Monetization.luau")
+modules.MusicTracks = load("shared/MusicTracks.luau")
+modules.MusicPlaylist = load("shared/MusicPlaylist.luau")
 modules.Remotes = Remotes
 Config.RemoteCooldown = 0 -- los tests disparan peticiones seguidas
 
@@ -501,6 +503,26 @@ engage(alice2, "ClaimDaily")
 local snap = PlayerData.Snapshot(alice2)
 check("la instantánea trae 3 misiones", #snap.Missions == 3)
 check("la instantánea trae el estado del regalo diario", snap.Daily ~= nil and snap.Daily.CanClaim == false)
+
+-- Música: preferencias guardadas ---------------------------------------------------------------
+print("== Preferencias de música ==")
+check("por defecto la música está activa", snap.Music ~= nil and snap.Music.Muted == false)
+r = engage(alice2, "SetMusic", { Muted = true, Volume = 0.5, Track = "trineo_veloz" })
+check("SetMusic responde ok", r.ok)
+snap = PlayerData.Snapshot(alice2)
+check(
+	"la instantánea trae la música guardada",
+	snap.Music.Muted == true and snap.Music.Volume == 0.5 and snap.Music.Track == "trineo_veloz"
+)
+r = engage(alice2, "SetMusic", { Muted = "x", Volume = 500, Track = "../../mal" })
+snap = PlayerData.Snapshot(alice2)
+check(
+	"SetMusic limpia datos malos",
+	snap.Music.Muted == true and snap.Music.Volume == 1 and snap.Music.Track == "trineo_veloz"
+)
+r = engage(alice2, "SetMusic", "texto")
+snap = PlayerData.Snapshot(alice2)
+check("SetMusic con basura no rompe nada", r.ok and snap.Music.Volume == 1)
 
 print(string.format("\n%d comprobaciones correctas, %d fallos", passes, failures))
 if failures > 0 then
