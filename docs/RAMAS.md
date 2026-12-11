@@ -36,7 +36,7 @@ cd "$HOME/Roblox Juegos PetRush/Pet-Rush-clon"
 
 # 0) Comprobaciones previas
 git status -sb                      # debes estar en mascotas-3d. Puede salir " M PetRush2/src/shared/AssetIds.luau": es normal, NO lo subas
-git log --oneline -5                # el primero debe ser "Docs: ramas, ..." o el último commit de esta ronda
+git log --oneline -5                # el primero debe ser "Docs ronda 2: mapa, ramas, ..."
 git ls-files | grep -E 'privado/|assets-ids|\.env|\.key' || echo "OK: nada privado en git"
 git fetch origin                    # solo descarga; no cambia tus archivos
 ```
