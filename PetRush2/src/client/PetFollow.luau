@@ -5,10 +5,12 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local InsertService = game:GetService("InsertService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local PetData = require(ReplicatedStorage:WaitForChild("PetRush"):WaitForChild("PetData"))
+local PetModels = require(ReplicatedStorage:WaitForChild("PetRush"):WaitForChild("PetModels"))
 
 local PetFollow = {}
 
@@ -25,10 +27,77 @@ local function configure(part: BasePart)
 	part.CastShadow = false
 end
 
+-- Plantillas de MeshPart ya creadas (una por mascota). false = falló y se usa la bola.
+local meshTemplates: { [string]: BasePart | boolean } = {}
+
+local function meshTemplate(petId: string): BasePart?
+	local cached = meshTemplates[petId]
+	if cached ~= nil then
+		return if typeof(cached) == "Instance" then cached else nil
+	end
+	local entry = PetModels.ByPet[petId]
+	if not entry or entry.MeshId == "" then
+		meshTemplates[petId] = false
+		return nil
+	end
+	local ok, result = pcall(function()
+		return InsertService:CreateMeshPartAsync(
+			entry.MeshId,
+			Enum.CollisionFidelity.Box,
+			Enum.RenderFidelity.Automatic
+		)
+	end)
+	if not ok or not result then
+		warn(
+			string.format("[PetRush] No se pudo cargar el modelo de %s (%s): %s", petId, entry.MeshId, tostring(result))
+		)
+		meshTemplates[petId] = false
+		return nil
+	end
+	meshTemplates[petId] = result
+	return result
+end
+
+local function buildMeshPet(petId: string, def: any, scale: number): Model?
+	local template = meshTemplate(petId)
+	if not template then
+		return nil
+	end
+	local entry = PetModels.ByPet[petId]
+	local body = template:Clone()
+	body.Name = "Body"
+	body.Color = def.Color
+	if entry.TextureId ~= "" then
+		body.TextureID = entry.TextureId
+	end
+	-- Ajusta el tamaño para que el modelo mida unos 2.5 studs de alto, multiplicado por la rareza.
+	local height = math.max(body.Size.Y, 0.01)
+	body.Size = body.Size * (2.5 / height) * scale * entry.Scale
+	configure(body)
+	local model = Instance.new("Model")
+	model.Name = petId
+	body.Parent = model
+	model.PrimaryPart = body
+	model:SetAttribute("Yaw", entry.Yaw or 0)
+	if def.Rarity == "Legendary" then
+		local light = Instance.new("PointLight")
+		light.Color = PetData.Rarities[def.Rarity].Color
+		light.Range = 10
+		light.Brightness = 1.5
+		light.Parent = body
+	end
+	return model
+end
+
 local function buildPet(petId: string): Model
 	local def = PetData.Pets[petId]
 	local rarity = PetData.Rarities[def.Rarity]
 	local scale = rarity.Scale
+
+	local meshModel = buildMeshPet(petId, def, scale)
+	if meshModel then
+		return meshModel
+	end
 
 	local model = Instance.new("Model")
 	model.Name = petId
@@ -134,7 +203,10 @@ function PetFollow.Start()
 					if entry.Model.Parent ~= folder then
 						entry.Model.Parent = folder
 					end
-					entry.Model:PivotTo(CFrame.lookAt(position, position + hrp.CFrame.LookVector))
+					entry.Model:PivotTo(
+						CFrame.lookAt(position, position + hrp.CFrame.LookVector)
+							* CFrame.Angles(0, math.rad(entry.Model:GetAttribute("Yaw") or 0), 0)
+					)
 				else
 					-- Sin personaje: ocultar y recolocar al reaparecer.
 					entry.Position = nil
