@@ -38,3 +38,8 @@ PetRush2/assets/blender/incoming/
 # Python
 __pycache__/
 *.pyc
+
+# Datos locales de subida de assets y variables de entorno (nunca al repositorio)
+assets-ids.json
+.env
+*.env
