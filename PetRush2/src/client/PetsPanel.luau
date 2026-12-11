@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("PetRush")
 local PetData = require(Shared:WaitForChild("PetData"))
 local Remotes = require(Shared:WaitForChild("Remotes"))
+local Rewards = require(Shared:WaitForChild("Rewards"))
 
 local State = require(script.Parent.State)
 local HUD = require(script.Parent.HUD)
@@ -89,6 +90,8 @@ local function render()
 		local rarity = PetData.Rarities[pet.Rarity]
 		local count = data.Pets[petId]
 		local equippedCount = countEquipped(data.Equipped, petId)
+		local level, levelXP, levelNeed = Rewards.PetLevel(data.PetXP and data.PetXP[petId])
+		local bonusPercent = math.floor(rarity.Bonus * Rewards.PetBonusFactor(level) * 100 + 0.5)
 
 		local frame = UI.Create("Frame", {
 			Size = UDim2.new(1, -8, 0, 64),
@@ -115,7 +118,15 @@ local function render()
 			Parent = frame,
 		})
 		UI.Label({
-			Text = string.format("%s · +%d%% · x%d", rarity.Name, math.floor(rarity.Bonus * 100 + 0.5), count),
+			Text = string.format(
+				"%s · Nv %d%s · +%d%% · x%d%s",
+				rarity.Name,
+				level,
+				if levelNeed > 0 then string.format(" (%d/%d)", levelXP, levelNeed) else " (MAX)",
+				bonusPercent,
+				count,
+				if pet.Exclusive then " · ⭐" else ""
+			),
 			Font = Enum.Font.GothamMedium,
 			TextSize = 13,
 			TextColor3 = rarity.Color,

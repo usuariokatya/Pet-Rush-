@@ -3,20 +3,34 @@
 
 local UI = {}
 
+-- Paleta navideña (coherente con shared/Theme.luau y con el mapa).
 UI.Colors = {
-	Panel = Color3.fromRGB(34, 28, 62),
-	PanelLight = Color3.fromRGB(54, 46, 92),
-	Accent = Color3.fromRGB(255, 110, 165),
+	Panel = Color3.fromRGB(22, 30, 70), -- azul noche
+	PanelLight = Color3.fromRGB(40, 54, 108),
+	Accent = Color3.fromRGB(200, 34, 46), -- rojo Navidad
 	Text = Color3.fromRGB(255, 255, 255),
-	Muted = Color3.fromRGB(190, 184, 220),
-	Coin = Color3.fromRGB(255, 208, 70),
-	Candy = Color3.fromRGB(255, 120, 170),
-	Good = Color3.fromRGB(90, 210, 120),
-	Bad = Color3.fromRGB(240, 90, 100),
-	Warn = Color3.fromRGB(255, 170, 60),
-	Disabled = Color3.fromRGB(95, 90, 125),
-	Xp = Color3.fromRGB(110, 200, 255),
+	Muted = Color3.fromRGB(190, 205, 235),
+	Coin = Color3.fromRGB(255, 200, 72), -- dorado
+	Candy = Color3.fromRGB(255, 150, 184), -- rosa
+	Good = Color3.fromRGB(38, 140, 96), -- pino
+	Bad = Color3.fromRGB(214, 62, 74),
+	Warn = Color3.fromRGB(255, 140, 40), -- zanahoria
+	Disabled = Color3.fromRGB(78, 88, 125),
+	Xp = Color3.fromRGB(120, 200, 255), -- hielo
+	Snow = Color3.fromRGB(244, 248, 255),
+	Gold = Color3.fromRGB(255, 200, 72),
 }
+
+-- Botones y paneles: tamaño mínimo cómodo para dedos (móvil) y para niños.
+UI.MinTouch = 44
+
+-- Franja de degradado suave para dar volumen a un panel.
+function UI.Gradient(top: Color3, bottom: Color3): UIGradient
+	return UI.Create("UIGradient", {
+		Color = ColorSequence.new(top, bottom),
+		Rotation = 90,
+	})
+end
 
 -- Crea una instancia, aplica propiedades y le cuelga hijos. "Parent" se asigna al final.
 function UI.Create(className: string, props: { [string]: any }?, children: { Instance }?): any
