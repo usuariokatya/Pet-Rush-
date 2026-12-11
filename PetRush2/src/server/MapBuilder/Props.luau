@@ -18,7 +18,16 @@ local Props = {}
 -- Pino nevado de 3 pisos. `s` = escala (1 = 11 studs de alto aprox.).
 function Props.Pine(parent: Instance, position: Vector3, s: number, light: boolean?)
 	local green = if light then C.PineLight else C.Pine
-	Util.Cylinder(parent, "Tronco", 0.7 * s, 2.8 * s, CFrame.new(position + Vector3.new(0, 1.4 * s, 0)), C.Wood, M.Wood, true)
+	Util.Cylinder(
+		parent,
+		"Tronco",
+		0.7 * s,
+		2.8 * s,
+		CFrame.new(position + Vector3.new(0, 1.4 * s, 0)),
+		C.Wood,
+		M.Wood,
+		true
+	)
 
 	local radii = { 4.6 * s, 3.5 * s, 2.4 * s }
 	for i, radius in ipairs(radii) do
@@ -70,14 +79,42 @@ end
 
 -- Farola con poste de bastón y farol cálido. Devuelve el punto donde cuelgan las guirnaldas.
 function Props.LampPost(parent: Instance, position: Vector3, height: number): Vector3
-	Util.Cylinder(parent, "BaseFarola", 0.7, 0.8, CFrame.new(position + Vector3.new(0, 0.4, 0)), C.Charcoal, M.Metal, true)
+	Util.Cylinder(
+		parent,
+		"BaseFarola",
+		0.7,
+		0.8,
+		CFrame.new(position + Vector3.new(0, 0.4, 0)),
+		C.Charcoal,
+		M.Metal,
+		true
+	)
 	Props.StripedPole(parent, position + Vector3.new(0, 0.8, 0), height - 0.8, 0.24, 1.4, false)
 
 	local top = position.Y + height
-	Util.Cylinder(parent, "SoporteFarol", 0.55, 0.4, CFrame.new(position.X, top + 0.2, position.Z), C.Charcoal, M.Metal, false)
-	local globe = Util.Ball(parent, "Farol", 1.7, CFrame.new(position.X, top + 1.2, position.Z), C.WarmLight, M.Neon, false)
+	Util.Cylinder(
+		parent,
+		"SoporteFarol",
+		0.55,
+		0.4,
+		CFrame.new(position.X, top + 0.2, position.Z),
+		C.Charcoal,
+		M.Metal,
+		false
+	)
+	local globe =
+		Util.Ball(parent, "Farol", 1.7, CFrame.new(position.X, top + 1.2, position.Z), C.WarmLight, M.Neon, false)
 	Util.Light(globe, C.WarmLight, 24, 1.3)
-	Util.Cylinder(parent, "TechoFarol", 1.0, 0.35, CFrame.new(position.X, top + 2.2, position.Z), C.Charcoal, M.Metal, false)
+	Util.Cylinder(
+		parent,
+		"TechoFarol",
+		1.0,
+		0.35,
+		CFrame.new(position.X, top + 2.2, position.Z),
+		C.Charcoal,
+		M.Metal,
+		false
+	)
 	Util.Cylinder(parent, "NieveFarol", 0.85, 0.3, CFrame.new(position.X, top + 2.5, position.Z), C.Snow, M.Snow, false)
 
 	return Vector3.new(position.X, top + 0.9, position.Z)
@@ -87,11 +124,43 @@ end
 function Props.Gift(parent: Instance, position: Vector3, yaw: number, size: Vector3, color: Color3, ribbon: Color3)
 	local base = CFrame.new(position + Vector3.new(0, size.Y / 2, 0)) * CFrame.Angles(0, yaw, 0)
 	Util.Part(parent, "Regalo", size, base, color, M.Fabric, true)
-	Util.Part(parent, "CintaA", Vector3.new(size.X * 0.18, size.Y + 0.06, size.Z + 0.06), base, ribbon, M.Plastic, false)
-	Util.Part(parent, "CintaB", Vector3.new(size.X + 0.06, size.Y + 0.06, size.Z * 0.18), base, ribbon, M.Plastic, false)
+	Util.Part(
+		parent,
+		"CintaA",
+		Vector3.new(size.X * 0.18, size.Y + 0.06, size.Z + 0.06),
+		base,
+		ribbon,
+		M.Plastic,
+		false
+	)
+	Util.Part(
+		parent,
+		"CintaB",
+		Vector3.new(size.X + 0.06, size.Y + 0.06, size.Z * 0.18),
+		base,
+		ribbon,
+		M.Plastic,
+		false
+	)
 	local bow = size.X * 0.3
-	Util.Ball(parent, "LazoA", bow, base * CFrame.new(-size.X * 0.1, size.Y / 2 + bow * 0.3, 0), ribbon, M.Plastic, false)
-	Util.Ball(parent, "LazoB", bow, base * CFrame.new(size.X * 0.1, size.Y / 2 + bow * 0.3, 0), ribbon, M.Plastic, false)
+	Util.Ball(
+		parent,
+		"LazoA",
+		bow,
+		base * CFrame.new(-size.X * 0.1, size.Y / 2 + bow * 0.3, 0),
+		ribbon,
+		M.Plastic,
+		false
+	)
+	Util.Ball(
+		parent,
+		"LazoB",
+		bow,
+		base * CFrame.new(size.X * 0.1, size.Y / 2 + bow * 0.3, 0),
+		ribbon,
+		M.Plastic,
+		false
+	)
 end
 
 -- Muñeco de nieve con sombrero, bufanda y nariz de zanahoria. s=1 mide ~9 studs.
@@ -131,12 +200,28 @@ end
 function Props.Bench(parent: Instance, position: Vector3, yaw: number)
 	local base = CFrame.new(position) * CFrame.Angles(0, yaw, 0)
 	Util.Part(parent, "Asiento", Vector3.new(6, 0.4, 2), base * CFrame.new(0, 1.5, 0), C.WoodLight, M.Planks, true)
-	Util.Part(parent, "Respaldo", Vector3.new(6, 1.6, 0.3), base * CFrame.new(0, 2.5, 0.85), C.WoodLight, M.Planks, true)
+	Util.Part(
+		parent,
+		"Respaldo",
+		Vector3.new(6, 1.6, 0.3),
+		base * CFrame.new(0, 2.5, 0.85),
+		C.WoodLight,
+		M.Planks,
+		true
+	)
 	for _, x in ipairs({ -2.6, 2.6 }) do
 		Util.Part(parent, "Pata", Vector3.new(0.4, 1.5, 1.8), base * CFrame.new(x, 0.75, 0), C.Charcoal, M.Metal, true)
 	end
 	Util.Part(parent, "NieveAsiento", Vector3.new(5.6, 0.25, 1.6), base * CFrame.new(0, 1.8, 0), C.Snow, M.Snow, false)
-	Util.Part(parent, "NieveRespaldo", Vector3.new(5.6, 0.2, 0.4), base * CFrame.new(0, 3.4, 0.85), C.Snow, M.Snow, false)
+	Util.Part(
+		parent,
+		"NieveRespaldo",
+		Vector3.new(5.6, 0.2, 0.4),
+		base * CFrame.new(0, 3.4, 0.85),
+		C.Snow,
+		M.Snow,
+		false
+	)
 end
 
 -- Bastón de caramelo decorativo de pie.
@@ -152,7 +237,15 @@ function Props.CandyCane(parent: Instance, position: Vector3, height: number)
 end
 
 -- Guirnalda de bombillas Neon entre dos puntos, con la comba de un cable.
-function Props.StringLights(parent: Instance, a: Vector3, b: Vector3, sag: number, count: number, bulb: number, offset: number?)
+function Props.StringLights(
+	parent: Instance,
+	a: Vector3,
+	b: Vector3,
+	sag: number,
+	count: number,
+	bulb: number,
+	offset: number?
+)
 	local previous = a
 	for i = 1, count do
 		local t = i / count
@@ -193,7 +286,15 @@ function Props.Gable(parent: Instance, origin: CFrame, p): number
 	local sin = math.sin(theta)
 	local rise = (D / 2) * tan
 
-	Util.Part(parent, "Base", Vector3.new(W + 0.6, 0.9, D + 0.6), origin * CFrame.new(0, 0.45, 0), C.Stone, M.Cobble, true)
+	Util.Part(
+		parent,
+		"Base",
+		Vector3.new(W + 0.6, 0.9, D + 0.6),
+		origin * CFrame.new(0, 0.45, 0),
+		C.Stone,
+		M.Cobble,
+		true
+	)
 	Util.Part(parent, "Paredes", Vector3.new(W, H, D), origin * CFrame.new(0, H / 2, 0), p.Wall, p.WallMat, true)
 
 	-- Tejado: dos planchas inclinadas desde la cumbrera hasta el alero (con 1 stud de vuelo).
@@ -214,7 +315,15 @@ function Props.Gable(parent: Instance, origin: CFrame, p): number
 			false
 		)
 	end
-	Util.Part(parent, "Cumbrera", Vector3.new(W + 2, 0.8, 1.4), origin * CFrame.new(0, H + rise + 0.15, 0), C.Snow, M.Snow, false)
+	Util.Part(
+		parent,
+		"Cumbrera",
+		Vector3.new(W + 2, 0.8, 1.4),
+		origin * CFrame.new(0, H + rise + 0.15, 0),
+		C.Snow,
+		M.Snow,
+		false
+	)
 
 	-- Frontones escalonados (triángulo aproximado con 3 peldaños).
 	for _, side in ipairs({ -1, 1 }) do

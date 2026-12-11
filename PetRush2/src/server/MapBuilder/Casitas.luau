@@ -46,7 +46,15 @@ local function buildHouse(folder: Instance, origin: CFrame, style)
 	local front = -D / 2
 
 	-- puerta, pomo y corona
-	Util.Part(folder, "Puerta", Vector3.new(2.6, 4.6, 0.4), origin * CFrame.new(0, 2.3 + 0.9, front - 0.1), C.WoodDark, M.Wood, false)
+	Util.Part(
+		folder,
+		"Puerta",
+		Vector3.new(2.6, 4.6, 0.4),
+		origin * CFrame.new(0, 2.3 + 0.9, front - 0.1),
+		C.WoodDark,
+		M.Wood,
+		false
+	)
 	Util.Ball(folder, "Pomo", 0.35, origin * CFrame.new(0.9, 3.2, front - 0.4), C.Gold, M.Metal, false)
 	local wreath = origin * CFrame.new(0, 4.4, front - 0.4) * CFrame.Angles(math.rad(90), 0, 0)
 	Util.Cylinder(folder, "Corona", 0.8, 0.3, wreath, C.Pine, M.Plastic, false)
@@ -56,10 +64,42 @@ local function buildHouse(folder: Instance, origin: CFrame, style)
 	for _, x in ipairs({ -3.9, 3.9 }) do
 		local base = origin * CFrame.new(x, 4.6, front - 0.05)
 		Util.Part(folder, "MarcoVentana", Vector3.new(2.6, 2.6, 0.3), base, C.Snow, M.Plastic, false)
-		local pane = Util.Part(folder, "Cristal", Vector3.new(2.0, 2.0, 0.35), base * CFrame.new(0, 0, -0.05), C.WarmLight, M.Neon, false)
-		Util.Part(folder, "Travesano", Vector3.new(0.15, 2.0, 0.4), base * CFrame.new(0, 0, -0.1), C.Snow, M.Plastic, false)
-		Util.Part(folder, "Travesano", Vector3.new(2.0, 0.15, 0.4), base * CFrame.new(0, 0, -0.1), C.Snow, M.Plastic, false)
-		Util.Part(folder, "NieveAlfeizar", Vector3.new(2.8, 0.35, 0.8), base * CFrame.new(0, -1.4, -0.3), C.Snow, M.Snow, false)
+		local pane = Util.Part(
+			folder,
+			"Cristal",
+			Vector3.new(2.0, 2.0, 0.35),
+			base * CFrame.new(0, 0, -0.05),
+			C.WarmLight,
+			M.Neon,
+			false
+		)
+		Util.Part(
+			folder,
+			"Travesano",
+			Vector3.new(0.15, 2.0, 0.4),
+			base * CFrame.new(0, 0, -0.1),
+			C.Snow,
+			M.Plastic,
+			false
+		)
+		Util.Part(
+			folder,
+			"Travesano",
+			Vector3.new(2.0, 0.15, 0.4),
+			base * CFrame.new(0, 0, -0.1),
+			C.Snow,
+			M.Plastic,
+			false
+		)
+		Util.Part(
+			folder,
+			"NieveAlfeizar",
+			Vector3.new(2.8, 0.35, 0.8),
+			base * CFrame.new(0, -1.4, -0.3),
+			C.Snow,
+			M.Snow,
+			false
+		)
 		if x < 0 then
 			Util.Light(pane, C.WarmLight, 20, 1.0)
 		end
@@ -69,8 +109,17 @@ local function buildHouse(folder: Instance, origin: CFrame, style)
 	local roofY = H + ridge - H -- altura de cumbrera sobre la pared
 	local chimney = origin * CFrame.new(W / 4, H + roofY / 2 + 1.2, D / 4)
 	Util.Part(folder, "Chimenea", Vector3.new(1.6, 5, 1.6), chimney, C.Brick, M.Brick, false)
-	Util.Part(folder, "NieveChimenea", Vector3.new(2.0, 0.4, 2.0), chimney * CFrame.new(0, 2.7, 0), C.Snow, M.Snow, false)
-	local smokeSource = Util.Part(folder, "Humo", Vector3.new(0.5, 0.5, 0.5), chimney * CFrame.new(0, 3.2, 0), C.Snow, nil, false, 1)
+	Util.Part(
+		folder,
+		"NieveChimenea",
+		Vector3.new(2.0, 0.4, 2.0),
+		chimney * CFrame.new(0, 2.7, 0),
+		C.Snow,
+		M.Snow,
+		false
+	)
+	local smokeSource =
+		Util.Part(folder, "Humo", Vector3.new(0.5, 0.5, 0.5), chimney * CFrame.new(0, 3.2, 0), C.Snow, nil, false, 1)
 	Props.Smoke(smokeSource)
 end
 
@@ -81,7 +130,8 @@ function Casitas.Build(root: Instance)
 
 	for i, degrees in ipairs(ANGLES) do
 		local angle = math.rad(degrees)
-		local position = Vector3.new(center.X + math.cos(angle) * HOUSE_RADIUS, 0, center.Z + math.sin(angle) * HOUSE_RADIUS)
+		local position =
+			Vector3.new(center.X + math.cos(angle) * HOUSE_RADIUS, 0, center.Z + math.sin(angle) * HOUSE_RADIUS)
 		-- CFrame.lookAt hace que el frente (-Z) apunte al centro del lago
 		local origin = CFrame.lookAt(position, Vector3.new(center.X, 0, center.Z))
 		buildHouse(folder, origin, STYLES[(i - 1) % #STYLES + 1])

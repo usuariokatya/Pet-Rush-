@@ -143,13 +143,7 @@ function Util.Light(parent: Instance, color: Color3, range: number, brightness: 
 end
 
 -- Luz sin forma visible en una posición.
-function Util.LightAnchor(
-	parent: Instance,
-	position: Vector3,
-	color: Color3,
-	range: number,
-	brightness: number
-): Part
+function Util.LightAnchor(parent: Instance, position: Vector3, color: Color3, range: number, brightness: number): Part
 	local anchor = Util.Part(parent, "Luz", Vector3.new(0.2, 0.2, 0.2), CFrame.new(position), color, nil, false, 1)
 	Util.Light(anchor, color, range, brightness)
 	return anchor

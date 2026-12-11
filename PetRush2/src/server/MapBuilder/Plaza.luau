@@ -41,7 +41,16 @@ local function buildTree(folder: Instance)
 		local y = tierCenterY(i)
 		local green = if i % 2 == 1 then C.Pine else C.PineLight
 		Util.Cylinder(tree, "Piso", r, TIER_HEIGHT, CFrame.new(0, y, 0), green, M.Plastic, false)
-		Util.Cylinder(tree, "NievePiso", r - 0.8, 0.5, CFrame.new(0, y + TIER_HEIGHT / 2 + 0.1, 0), C.Snow, M.Snow, false)
+		Util.Cylinder(
+			tree,
+			"NievePiso",
+			r - 0.8,
+			0.5,
+			CFrame.new(0, y + TIER_HEIGHT / 2 + 0.1, 0),
+			C.Snow,
+			M.Snow,
+			false
+		)
 
 		-- bolas colgando del borde inferior
 		local count = math.max(3, math.floor(r * 0.9))
@@ -61,7 +70,15 @@ local function buildTree(folder: Instance)
 		local angle = t * 7 * math.pi * 2
 		local y = 40 - t * 33
 		local color = Theme.Bulbs[k % #Theme.Bulbs + 1]
-		Util.Ball(tree, "Bombilla", 0.7, CFrame.new(math.cos(angle) * radius, y, math.sin(angle) * radius), color, M.Neon, false)
+		Util.Ball(
+			tree,
+			"Bombilla",
+			0.7,
+			CFrame.new(math.cos(angle) * radius, y, math.sin(angle) * radius),
+			color,
+			M.Neon,
+			false
+		)
 	end
 
 	-- estrella de 8 puntas

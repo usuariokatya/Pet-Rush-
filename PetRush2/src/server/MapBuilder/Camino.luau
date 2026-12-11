@@ -29,7 +29,15 @@ function Camino.Build(root: Instance)
 		local length = END_X - START_X
 		local centerX = side * (START_X + END_X) / 2
 
-		Util.Part(folder, "Adoquin", Vector3.new(length, 0.3, 12), CFrame.new(centerX, 0.15, 0), PATH_COLOR, M.Cobble, true)
+		Util.Part(
+			folder,
+			"Adoquin",
+			Vector3.new(length, 0.3, 12),
+			CFrame.new(centerX, 0.15, 0),
+			PATH_COLOR,
+			M.Cobble,
+			true
+		)
 		for _, z in ipairs({ -7.4, 7.4 }) do
 			Util.Part(
 				folder,
@@ -62,8 +70,18 @@ function Camino.Build(root: Instance)
 		-- cartel de dirección a la salida de la Plaza (mira hacia la Plaza)
 		local signX = side * 72
 		local post = Vector3.new(signX, 0, 14)
-		Util.Cylinder(folder, "PosteCartel", 0.35, 5, CFrame.new(post + Vector3.new(0, 2.5, 0)), C.WoodDark, M.Wood, true)
-		local facing = CFrame.lookAt(post + Vector3.new(0, 4.6, 0), post + Vector3.new(0, 4.6, 0) + Vector3.new(-side, 0, 0))
+		Util.Cylinder(
+			folder,
+			"PosteCartel",
+			0.35,
+			5,
+			CFrame.new(post + Vector3.new(0, 2.5, 0)),
+			C.WoodDark,
+			M.Wood,
+			true
+		)
+		local facing =
+			CFrame.lookAt(post + Vector3.new(0, 4.6, 0), post + Vector3.new(0, 4.6, 0) + Vector3.new(-side, 0, 0))
 		local text = if side == 1 then "LAGO HELADO >>" else "<< TALLER DE SANTA"
 		Util.Sign(folder, "CartelDireccion", Vector3.new(11, 2.4, 0.5), facing, text, C.Gold, C.WoodDark, M.Planks)
 	end
