@@ -17,6 +17,8 @@
 --
 -- Las FBX que sobran (otras especies/rarezas, regalo, baston) están en Extras para usarlas más adelante.
 
+local AssetIds = require(script.Parent.AssetIds)
+
 local PetModels = {}
 
 PetModels.ByPet = {
@@ -27,7 +29,7 @@ PetModels.ByPet = {
 	BolaNavidad = { Fbx = "bola_legendaria.fbx", AssetId = 0, MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
 	RenoDorado = { Fbx = "reno_legendaria.fbx", AssetId = 0, MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
 	-- Mascotas dulces originales (pets_dulces.py)
-	Gominola = { Fbx = "gominola.fbx", AssetId = 130820435172907, MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
+	Gominola = { Fbx = "gominola.fbx", AssetId = 0, MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
 	Piruleta = { Fbx = "piruleta.fbx", AssetId = 0, MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
 	Galletita = { Fbx = "galletita.fbx", AssetId = 0, MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
 	Nubecita = { Fbx = "nubecita.fbx", AssetId = 0, MeshId = "", TextureId = "", Scale = 1, Yaw = 0 },
@@ -42,10 +44,10 @@ PetModels.ByPet = {
 
 -- FBX generadas que todavía no son ninguna mascota del juego (sin uso en el código).
 PetModels.Extras = {
+	"reno_comun.fbx",
 	"muneco_rara.fbx",
 	"muneco_epica.fbx",
 	"muneco_legendaria.fbx",
-	"reno_comun.fbx",
 	"reno_epica.fbx",
 	"gato_elfo_comun.fbx",
 	"gato_elfo_rara.fbx",
@@ -57,10 +59,27 @@ PetModels.Extras = {
 	"baston.fbx",
 }
 
--- Modelos ya subidos que todavía no corresponden a ninguna mascota (anotados, sin uso).
-PetModels.Unused = {
-	reno_comun = 111527699960428,
-}
+-- Los IDs salen de AssetIds.luau (generado por herramientas/subir_assets.py): cada mascota toma el ID
+-- del FBX que tiene en "Fbx". Sin ID (0) se usa la bola de color.
+local function stem(fbx: string): string
+	return (string.gsub(fbx, "%.fbx$", ""))
+end
+
+for _, entry in pairs(PetModels.ByPet) do
+	local id = AssetIds.ByFbx[stem(entry.Fbx)]
+	if type(id) == "number" and id > 0 then
+		entry.AssetId = id
+	end
+end
+
+-- Modelos subidos que todavía no corresponden a ninguna mascota (anotados, sin uso).
+PetModels.Unused = {}
+for _, fbx in ipairs(PetModels.Extras) do
+	local id = AssetIds.ByFbx[stem(fbx)]
+	if type(id) == "number" and id > 0 then
+		PetModels.Unused[stem(fbx)] = id
+	end
+end
 
 function PetModels.HasMesh(petId: string): boolean
 	local entry = PetModels.ByPet[petId]

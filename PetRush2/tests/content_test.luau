@@ -339,6 +339,20 @@ do -- nivel de mascotas
 	)
 end
 
+----------------------------------------------------------------------------------------
+print("== Modelos 3D de mascotas (PetModels + AssetIds) ==")
+modules.AssetIds = load("shared/AssetIds.luau")
+local PetModels = load("shared/PetModels.luau")
+for petId in pairs(PetData.Pets) do
+	check("PetModels tiene entrada para " .. petId, PetModels.ByPet[petId] ~= nil)
+end
+check("Gominola toma su ID de AssetIds", PetModels.ByPet.Gominola.AssetId == modules.AssetIds.ByFbx.gominola)
+check("HasMesh true con ID y false sin ID", PetModels.HasMesh("Gominola") and not PetModels.HasMesh("RenoRojo"))
+check("reno_comun queda anotado sin usar", PetModels.Unused.reno_comun == modules.AssetIds.ByFbx.reno_comun)
+for petId, entry in pairs(PetModels.ByPet) do
+	check("AssetId es numero en " .. petId, type(entry.AssetId) == "number")
+end
+
 print(("%d comprobaciones correctas, %d fallos"):format(passes, failures))
 if failures > 0 then
 	error("content_test falló")
