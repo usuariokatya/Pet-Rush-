@@ -26,6 +26,28 @@ local function configure(part: BasePart)
 	part.CastShadow = false
 end
 
+-- Brillo sutil para que se vean: luz suave de su color y, desde Rara, chispitas del color de su rareza.
+local function addGlow(body: BasePart, def: any)
+	local rarity = PetData.Rarities[def.Rarity]
+	local light = Instance.new("PointLight")
+	light.Color = if def.Rarity == "Common" then def.Color else rarity.Color
+	light.Range = if def.Rarity == "Legendary" then 12 else 8
+	light.Brightness = if def.Rarity == "Legendary" then 1.8 elseif def.Rarity == "Common" then 0.5 else 1
+	light.Parent = body
+	if def.Rarity ~= "Common" then
+		local sparks = Instance.new("ParticleEmitter")
+		sparks.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		sparks.Color = ColorSequence.new(rarity.Color)
+		sparks.LightEmission = 1
+		sparks.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 0) })
+		sparks.Lifetime = NumberRange.new(0.8, 1.4)
+		sparks.Speed = NumberRange.new(0.5, 1.5)
+		sparks.SpreadAngle = Vector2.new(180, 180)
+		sparks.Rate = if def.Rarity == "Legendary" then 8 else 4
+		sparks.Parent = body
+	end
+end
+
 -- Modelo 3D de la mascota: lo carga el servidor (ModelLoader) en ReplicatedStorage.PetRushModels.
 -- Si no está (AssetId 0, aún cargando o falló), devuelve nil y se dibuja la bola de siempre.
 local function modelTemplate(petId: string): Model?
@@ -68,17 +90,11 @@ local function buildMeshPet(petId: string, def: any, scale: number): Model?
 			error("el modelo no tiene piezas")
 		end
 		model.PrimaryPart = body
-		-- Tamaño: unos 2.5 studs de alto, multiplicado por la rareza.
+		-- Tamaño: unos 3.4 studs de alto, multiplicado por la rareza.
 		local _, size = model:GetBoundingBox()
-		model:ScaleTo(model:GetScale() * (2.5 / math.max(size.Y, 0.01)) * scale * entry.Scale)
+		model:ScaleTo(model:GetScale() * (3.4 / math.max(size.Y, 0.01)) * scale * entry.Scale)
 		model:SetAttribute("Yaw", entry.Yaw or 0)
-		if def.Rarity == "Legendary" then
-			local light = Instance.new("PointLight")
-			light.Color = PetData.Rarities[def.Rarity].Color
-			light.Range = 10
-			light.Brightness = 1.5
-			light.Parent = body
-		end
+		addGlow(body, def)
 		return model
 	end)
 	if not ok then
@@ -104,7 +120,7 @@ local function buildPet(petId: string): Model
 	local body = Instance.new("Part")
 	body.Name = "Body"
 	body.Shape = Enum.PartType.Ball
-	body.Size = Vector3.one * 1.7 * scale
+	body.Size = Vector3.one * 2.2 * scale
 	body.Color = def.Color
 	body.Material = Enum.Material.SmoothPlastic
 	configure(body)
@@ -123,14 +139,7 @@ local function buildPet(petId: string): Model
 		eye.Parent = model
 	end
 
-	-- Las legendarias brillan.
-	if def.Rarity == "Legendary" then
-		local light = Instance.new("PointLight")
-		light.Color = rarity.Color
-		light.Range = 10
-		light.Brightness = 1.5
-		light.Parent = body
-	end
+	addGlow(body, def)
 
 	return model
 end
@@ -223,7 +232,11 @@ function PetFollow.Start()
 					end
 					entry.Model:PivotTo(
 						CFrame.lookAt(position, position + hrp.CFrame.LookVector)
-							* CFrame.Angles(0, math.rad(entry.Model:GetAttribute("Yaw") or 0), 0)
+							* CFrame.Angles(
+								0,
+								math.rad(entry.Model:GetAttribute("Yaw") or 0),
+								math.sin(t * 2.2 + index) * 0.1
+							)
 					)
 				else
 					-- Sin personaje: ocultar y recolocar al reaparecer.
