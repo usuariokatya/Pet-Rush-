@@ -358,6 +358,7 @@ local CLASSES = {
 	Atmosphere = props("Density", "Offset", "Color", "Decay", "Glare", "Haze"),
 	Sky = props("StarCount", "SunAngularSize", "MoonAngularSize"),
 	BloomEffect = props("Intensity", "Size", "Threshold"),
+	DepthOfFieldEffect = props("FarIntensity", "FocusDistance", "InFocusRadius", "NearIntensity"),
 	ColorCorrectionEffect = props("Saturation", "Contrast", "TintColor", "Brightness"),
 }
 local LIGHTING_PROPS = {
@@ -369,6 +370,8 @@ local LIGHTING_PROPS = {
 	GlobalShadows = true,
 	EnvironmentDiffuseScale = true,
 	EnvironmentSpecularScale = true,
+	ExposureCompensation = true,
+	ShadowSoftness = true,
 }
 
 local allInstances = {}

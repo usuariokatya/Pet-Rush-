@@ -34,6 +34,8 @@ function Atmosphere.Apply()
 	Lighting.GlobalShadows = true
 	Lighting.EnvironmentDiffuseScale = 0.6
 	Lighting.EnvironmentSpecularScale = 0.4
+	Lighting.ExposureCompensation = 0.15 -- un poco más luminoso para que la nieve se vea blanca
+	Lighting.ShadowSoftness = 0.3
 
 	local air = fresh("Atmosphere") :: Atmosphere
 	air.Density = 0.32
@@ -52,6 +54,13 @@ function Atmosphere.Apply()
 	bloom.Intensity = 0.6
 	bloom.Size = 28
 	bloom.Threshold = 1.1
+
+	-- Desenfoque muy suave al fondo: da profundidad barata (no se nota de cerca).
+	local depth = fresh("DepthOfFieldEffect") :: DepthOfFieldEffect
+	depth.FarIntensity = 0.12
+	depth.FocusDistance = 90
+	depth.InFocusRadius = 70
+	depth.NearIntensity = 0
 
 	local color = fresh("ColorCorrectionEffect") :: ColorCorrectionEffect
 	color.Saturation = 0.12
