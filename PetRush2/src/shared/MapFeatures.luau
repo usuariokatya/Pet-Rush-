@@ -5,8 +5,9 @@
 
 local MapFeatures = {}
 
--- Suelo del mapa: la cara de arriba está en y = 0.5.
-MapFeatures.GroundY = 0.5
+-- Suelo del mapa: la cara de arriba está en y = 0 (el suelo mide 1 de grosor y su centro está en y = -0.5).
+-- Antes estos objetos estaban a 0.5 y flotaban medio stud; ahora se apoyan en el suelo.
+MapFeatures.GroundY = 0
 
 -- Objetos interactivos (ProximityPrompt) ---------------------------------------------------------------
 -- Cooldown en SEGUNDOS por jugador (se guarda en su perfil, así que sigue contando aunque salga y vuelva a entrar).
@@ -17,7 +18,7 @@ MapFeatures.Interactables = {
 		Name = "Cofre de regalos",
 		Prompt = "Abrir cofre",
 		Kind = "Chest",
-		Position = Vector3.new(62, 0.5, 40),
+		Position = Vector3.new(62, 0, 40),
 		Cooldown = 300,
 		Reward = { Coins = 120, Candies = 10 },
 		Message = "El cofre estaba lleno de regalos",
@@ -27,7 +28,7 @@ MapFeatures.Interactables = {
 		Name = "Buzón de Santa",
 		Prompt = "Mirar el buzón",
 		Kind = "Mailbox",
-		Position = Vector3.new(-200, 0.5, 52),
+		Position = Vector3.new(-200, 0, 52),
 		Cooldown = 420,
 		Reward = { Coins = 80, Candies = 30 },
 		Message = "Una carta de Santa con caramelos",
@@ -37,7 +38,7 @@ MapFeatures.Interactables = {
 		Name = "Pozo de los deseos",
 		Prompt = "Pedir un deseo",
 		Kind = "Well",
-		Position = Vector3.new(200, 0.5, 52),
+		Position = Vector3.new(200, 0, 52),
 		Cooldown = 600,
 		-- El pozo da un premio de esta lista (el servidor elige al azar; el cliente no decide nada).
 		Rewards = {
@@ -57,7 +58,7 @@ MapFeatures.Eggs = {
 	{
 		Id = "HuevoRinconNorte",
 		Name = "Huevo del Rincón Nevado",
-		Position = Vector3.new(-285, 0.5, -148),
+		Position = Vector3.new(-285, 0, -148),
 		First = { Coins = 200, Candies = 25, BoostSeconds = 60 },
 		Repeat = { Coins = 30, Candies = 3, BoostSeconds = 20 },
 		RepeatCooldown = 1800,
@@ -66,7 +67,7 @@ MapFeatures.Eggs = {
 	{
 		Id = "HuevoEsquinaSur",
 		Name = "Huevo de la Esquina Fría",
-		Position = Vector3.new(282, 0.5, 148),
+		Position = Vector3.new(282, 0, 148),
 		First = { Coins = 200, Candies = 25, BoostSeconds = 60 },
 		Repeat = { Coins = 30, Candies = 3, BoostSeconds = 20 },
 		RepeatCooldown = 1800,
@@ -75,7 +76,7 @@ MapFeatures.Eggs = {
 	{
 		Id = "HuevoBosque",
 		Name = "Huevo del Bosque de Pinos",
-		Position = Vector3.new(-140, 0.5, 150),
+		Position = Vector3.new(-140, 0, 150),
 		First = { Coins = 250, Candies = 30, BoostSeconds = 60 },
 		Repeat = { Coins = 35, Candies = 4, BoostSeconds = 20 },
 		RepeatCooldown = 1800,
@@ -84,7 +85,7 @@ MapFeatures.Eggs = {
 	{
 		Id = "HuevoRocas",
 		Name = "Huevo de las Rocas Heladas",
-		Position = Vector3.new(255, 0.5, -140),
+		Position = Vector3.new(255, 0, -140),
 		First = { Coins = 250, Candies = 30, BoostSeconds = 60 },
 		Repeat = { Coins = 35, Candies = 4, BoostSeconds = 20 },
 		RepeatCooldown = 1800,
@@ -93,7 +94,7 @@ MapFeatures.Eggs = {
 	{
 		Id = "HuevoSecreto",
 		Name = "Huevo Secreto de Santa",
-		Position = Vector3.new(0, 0.5, 150),
+		Position = Vector3.new(0, 0, 150),
 		First = { Coins = 400, Candies = 50, BoostSeconds = 90 },
 		RepeatCooldown = nil, -- solo la primera vez
 		Joke = "Santa dice: ¡shhh! Este es nuestro secreto.",

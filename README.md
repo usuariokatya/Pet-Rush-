@@ -23,6 +23,7 @@ publicarse a tiempo y se rehízo desde cero con temática navideña (versión ac
 - **Mapa vivo:** cofres, buzón y pozo con premios, 5 huevos escondidos (puntos x3 un rato), **rankings** (puntos, tiempo
   jugado y torre) y ventajas temporales. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md).
 - **Torre de 15 niveles:** sustituye al parkour en espiral. Cada nivel tiene una mecánica distinta (trampolines, hielo, cintas, plataformas que se hunden, péndulos, viento...) y da una ventaja gratuita (permanente o temporal). Ranking propio. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md) (5c).
+- **13 interactivos gratis:** calendario de adviento (puertas por día), trampolines, árbol de adornos, arco de luces, farolas mágicas, pesca, patinaje, dianas, tobogán, muñeco decorable, ángeles de nieve, calcetines y máquina de juguetes, con esperas y tope diario en el servidor.
 - **Menú escondible:** un botón pequeño a la derecha esconde los botones y contadores (queda el contador de monedas) y se recuerda entre sesiones; también hay un interruptor en Ajustes. Lo contextual (bajar del tren, salir de la torre) y los avisos nunca se esconden.
 - **Tren navideño:** el Expreso Estrella recorre el mapa con 4 estaciones; sube, viaja y gana un premio por viaje completo (con espera y tope diario).
 - **Música:** 7 canciones originales de varios estilos con menú para elegir categoría, canción y volumen.
@@ -80,6 +81,9 @@ cargo run --release -- ../../src ../train_test.luau     # 66 comprobaciones
 cargo run --release -- ../../src ../train_server_test.luau  # 21 comprobaciones
 cargo run --release -- ../../src ../tower_test.luau      # 123 comprobaciones
 cargo run --release -- ../../src ../tower_server_test.luau  # 47 comprobaciones
+cargo run --release -- ../../src ../hud_test.luau  # 133 comprobaciones
+cargo run --release -- ../../src ../fun_test.luau  # 282 comprobaciones
+cargo run --release -- ../../src ../fun_server_test.luau  # 68 comprobaciones
 ```
 
 Después, en Roblox Studio: *File → Open from File…* y elige el `.rbxl`.

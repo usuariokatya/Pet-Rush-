@@ -20,6 +20,7 @@ local Interactables = require(script.Interactables)
 local Leaderboards = require(script.Leaderboards)
 local Tower = require(script.Tower)
 local Train = require(script.Train)
+local Juegos = require(script.Juegos)
 
 local map = MapBuilder.Build()
 
@@ -47,5 +48,6 @@ start("Interactables", Interactables.Start)
 start("Leaderboards", Leaderboards.Start)
 start("Tower", Tower.Start) -- sustituye a la espiral antigua (server/Parkour.luau ya no se arranca)
 start("Train", Train.Start)
+start("Juegos", Juegos.Start) -- los 13 interactivos nuevos (Plaza, Camino, Lago, Taller)
 
 print("[PetRush] Servidor listo (version hito3-contenido).")

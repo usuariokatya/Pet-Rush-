@@ -1,8 +1,21 @@
 # Changelog
 
-## [Sin publicar] - rama `mejoras-tren-parkour` (2026-12-11, tren)
+## [Sin publicar] - rama `mejoras-tren-parkour` (2026-12-12, interactivos)
 
-Estado: **código escrito y probado fuera de Roblox (logic 117, content 231, map 35, features 127, train 66, train_server 21, tower 123, tower_server 47, hud 127) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: tren (commit 1), torre de 15 niveles (commit 2) y, después, los interactivos.
+Estado: **código escrito y probado fuera de Roblox (logic 120, content 231, map 69, features 127, train 66, train_server 21, tower 123, tower_server 47, hud 133, fun 282, fun_server 68) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: tren (commit 1), torre de 15 niveles (commit 2) menú escondible (commit 3) y los 13 interactivos (commit 4).
+
+### Añadido (13 interactivos, commit 4)
+- **Calendario de adviento** (24 puertas en la Plaza): cada puerta solo se abre en su día de diciembre de 2026 (50 monedas; 120 en las puertas 6, 12 y 18; 300 en la 24). **Decisión:** quien se pierda días puede abrir las puertas atrasadas hasta el 6 de enero de 2027; después se cierra. El día lo decide el servidor (UTC).
+- **Trampolines** (Plaza, 3), **árbol de adornos** (30 adornos, 15 monedas / 3 min), **arco de luces** (4 patrones, solo cosmético), **farolas mágicas** del Camino (6 en orden en 60 s: Puntos x2 durante 60 s, cada 15 min), **pesca en el hielo** (20/45/80 monedas con 60/30/10 %, 45 s de espera, 30 al día; es una probabilidad gratuita, sin pagos ni apuestas), **pista de patinaje** (4 conos en 40 s: 60 monedas / 10 min), **dianas de bolas de nieve** (10 bolas, rayo trazado por el servidor, hasta 150 monedas / 5 min), **tobogán de caramelo** (15 monedas / 2 min), **muñeco de nieve decorable** (3 sombreros, 3 bufandas, 3 narices), **ángeles de nieve** (10 monedas / 60 s, 20 al día), **3 calcetines de la chimenea** (25 monedas, 8 caramelos, 60 monedas / 30 min) y **máquina de juguetes de Santa** (20 caramelos / 15 min).
+- **Tope diario de los juegos**: 2.500 monedas y 300 caramelos por jugador y día (`shared/Fun.luau`); si el tope se alcanza, el servidor avisa y NO gasta la espera. El adviento no cuenta para este tope.
+- Todo es gratis: ningún interactivo vende nada ni depende de Robux. El servidor valida cercanía (`Interactables.Validate`), esperas (`World.Interact`) y secuencias.
+- `PlayerData.World.Fun` (campo aditivo con claves de texto; `SchemaVersion` sigue en 2) y `FunAdvent` en la instantánea. `World.Interact` conserva las esperas de los ids nuevos.
+- `MapBuilder/Juegos.luau`, `server/Juegos.luau`, `client/Juegos.luau` (trampolines, tobogán, botón "Lanzar bola", panel del muñeco) y `HudGroups` + `DartsButton` (contextual).
+- Pruebas nuevas: `fun_test.luau` (282) y `fun_server_test.luau` (68); `map_test` (69), `logic_test` (120), `hud_test` (133).
+
+### Corregido (interactivos)
+- **Altura de cofre, buzón, pozo y huevos**: estaban 0,5 studs por encima del suelo (`MapFeatures.GroundY` 0,5 → 0; el suelo tiene su cara superior en y = 0). La plaza adoquinada sigue en 0,5.
+- **Pendiente de Studio**: sensación de los trampolines, fluidez del tobogán, botón de lanzar en móvil, colores de las puertas, solapes de avisos con otras piezas y que el hielo "resbaladizo" es solo visual (no se ha implementado física).
 
 ### Añadido (Menú escondible, commit 3)
 - **Botón "Ocultar" / "Menú"** (60 x 44, borde derecho a media altura): esconde o muestra los contadores y botones del HUD. Con el menú escondido queda un contador de monedas compacto. Lo contextual (Bajar del tren, barra de la torre) y los avisos nunca se esconden. Al esconder se cierran los paneles abiertos.

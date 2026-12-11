@@ -36,6 +36,7 @@ HudGroups.Manifest = {
 	{ Name = "Banner", Group = "Always" },
 	{ Name = "TrainLeave", Group = "Contextual" },
 	{ Name = "TowerRunBar", Group = "Contextual" },
+	{ Name = "DartsButton", Group = "Contextual" },
 }
 
 -- Tamaños del contador de monedas (esencial): normal y compacto.

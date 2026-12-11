@@ -22,6 +22,7 @@ local MusicPlaylist = require(Shared:WaitForChild("MusicPlaylist"))
 local MapFeatures = require(Shared:WaitForChild("MapFeatures"))
 local TowerRules = require(Shared:WaitForChild("TowerRules"))
 local HudGroups = require(Shared:WaitForChild("HudGroups"))
+local FunData = require(Shared:WaitForChild("Fun"))
 
 local PlayerData = {}
 
@@ -83,6 +84,7 @@ local function newData()
 			Parkour = { Best = 0 },
 			Train = { Day = 0, Trips = 0, LastReward = 0 },
 			Tower = TowerRules.Default(), -- { Level, Times, Last, Day, TempToday }
+			Fun = FunData.Default(), -- interactivos nuevos: { Day, Coins, Candies, Fish, Angels, Advent }
 		},
 	}
 end
@@ -213,6 +215,12 @@ local function reconcile(saved)
 					data.World.Interact[def.Id] = math.floor(toNumber(stamp, 0, 0, 4e9))
 				end
 			end
+			for _, id in ipairs(FunData.CooldownIds) do
+				local stamp = world.Interact[id]
+				if type(stamp) == "number" then
+					data.World.Interact[id] = math.floor(toNumber(stamp, 0, 0, 4e9))
+				end
+			end
 		end
 		if type(world.Eggs) == "table" then
 			for _, def in ipairs(MapFeatures.Eggs) do
@@ -228,6 +236,7 @@ local function reconcile(saved)
 			data.World.Train.LastReward = math.floor(toNumber(world.Train.LastReward, 0, 0, 4e9))
 		end
 		data.World.Tower = TowerRules.Sanitize(world.Tower)
+		data.World.Fun = FunData.Sanitize(world.Fun)
 		if type(world.Parkour) == "table" then
 			data.World.Parkour.Best = math.floor(toNumber(world.Parkour.Best, 0, 0, MapFeatures.Parkour.MaxStages))
 		end
@@ -350,6 +359,7 @@ function PlayerData.Snapshot(player: Player)
 			TowerLevel = data.World.Tower.Level,
 			TowerTimes = table.clone(data.World.Tower.Times),
 			TowerLast = table.clone(data.World.Tower.Last),
+			FunAdvent = table.clone(data.World.Fun.Advent),
 		},
 		Cosmetics = table.clone(data.Cosmetics),
 		PaidRandomRestricted = player:GetAttribute("PaidRandomRestricted") == true,

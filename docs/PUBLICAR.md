@@ -40,6 +40,16 @@ Pulsa **Play** y marca cada punto. Anota cualquier error rojo de *Output*.
   - [ ] En móvil (Device Emulator) el botón no tapa el salto ni el joystick y el texto cabe.
   - [ ] Con el menú escondido: montar en el tren (sale "Bajar del tren"), entrar en la Torre (sale la barra de la carrera), abrir un huevo y girar la ruleta siguen funcionando, y los avisos se ven.
   - [ ] Salir y volver a entrar recuerda la elección; el interruptor "Menú en pantalla" de Ajustes hace lo mismo.
+- [ ] **Los 13 interactivos** (sección 5e de `docs/MAPA_FUNCIONES.md`):
+  - [ ] Calendario de adviento (Plaza, esquina NO): solo se abren las puertas con día <= hoy; la abierta se pone dorada; las futuras avisan.
+  - [ ] Trampolines (Plaza): el salto no te lanza fuera del mapa y se siente bien en móvil.
+  - [ ] Árbol de adornos y arco de luces (Plaza): aparecen los adornos y el arco cambia de color sin parpadeos.
+  - [ ] Farolas del Camino: 1 a 6 en orden en 60 s da Puntos x2; en desorden avisa.
+  - [ ] Pesca y patinaje (Lago): el agujero y los 4 conos son alcanzables; el hielo es solo visual.
+  - [ ] Dianas (Lago): aparece "Lanzar bola (N)" solo durante la ronda; los aciertos cuentan; en móvil el botón no tapa nada.
+  - [ ] Tobogán, muñeco, ángeles, calcetines y máquina de juguetes (Taller): bajada fluida y sin quedar atascado; el panel del muñeco se abre y cambia colores.
+  - [ ] Con 2 jugadores: nadie ve premios ajenos; el tope diario avisa y no gasta la espera.
+  - [ ] Cofre, buzón, pozo y huevos: ya no flotan 0,5 studs.
 - [ ] **Torre** (sección 5c de `docs/MAPA_FUNCIONES.md`; el parkour en espiral ya no existe):
   - [ ] En la entrada (150, -128) hay un haz de luz dorado, el aviso "Subir a la Torre" y el botón **Torre** del menú abre el panel con los 15 niveles; solo el 1 está libre y los demás salen "Bloqueado".
   - [ ] Nivel 1: se llega a la salida, se ve el cartel, se puede recorrer con saltos normales; el punto de control a la mitad avisa; al caer aterrizas en la red y vuelves al punto de control.

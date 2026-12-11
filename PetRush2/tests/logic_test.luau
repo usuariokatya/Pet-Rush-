@@ -226,6 +226,7 @@ modules.Rewards = load("shared/Rewards.luau")
 modules.TowerData = load("shared/TowerData.luau")
 modules.TowerRules = load("shared/TowerRules.luau")
 modules.HudGroups = load("shared/HudGroups.luau")
+modules.Fun = load("shared/Fun.luau")
 local Stats = load("shared/Stats.luau")
 modules.Stats = Stats
 modules.Monetization = load("shared/Monetization.luau")
@@ -427,7 +428,8 @@ backing["Player_2"] = {
 	Zones = { Lago = true, Fake = true },
 	World = {
 		Played = -50,
-		Interact = { CofrePlaza = "ayer", IdFalso = 5, BuzonTaller = 1700000000 },
+		Interact = { CofrePlaza = "ayer", IdFalso = 5, BuzonTaller = 1700000000, Pesca = 1700000001, Calcetin2 = "x" },
+		Fun = { Day = -3, Coins = 9e9, Candies = "x", Fish = 99, Advent = { ["5"] = true, ["99"] = true, [7] = true } },
 		Eggs = { HuevoFalso = 1, HuevoBosque = 99999999999999 },
 		Parkour = { Best = 999999 },
 		Train = { Day = "x", Trips = 99999, LastReward = -4 },
@@ -577,6 +579,24 @@ check("World: tiempo negativo pasa a 0", bw.Played == 0)
 check(
 	"World: ids falsos y textos se descartan",
 	bw.Interact.IdFalso == nil and bw.Interact.CofrePlaza == nil and bw.Interact.BuzonTaller == 1700000000
+)
+check(
+	"World: los interactivos nuevos conservan su espera y se descarta lo roto",
+	bw.Interact.Pesca == 1700000001 and bw.Interact.Calcetin2 == nil
+)
+check(
+	"World: Fun acotado (tope, dia, adviento solo 1..24 con clave de texto)",
+	bw.Fun.Day == 0
+		and bw.Fun.Coins == 2500
+		and bw.Fun.Candies == 0
+		and bw.Fun.Fish == 30
+		and bw.Fun.Advent["5"] == true
+		and bw.Fun.Advent["99"] == nil
+		and bw.Fun.Advent[7] == nil
+)
+check(
+	"La instantanea trae las puertas del adviento abiertas",
+	PlayerData.Snapshot(bob).World ~= nil and PlayerData.Snapshot(bob).World.FunAdvent["5"] == true
 )
 check(
 	"World: huevos falsos fuera y marca enorme acotada",

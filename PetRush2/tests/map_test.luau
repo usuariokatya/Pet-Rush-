@@ -480,6 +480,7 @@ local nodeTheme = moduleNode("Theme", "shared/Theme.luau", sharedFolder)
 moduleNode("MapFeatures", "shared/MapFeatures.luau", sharedFolder)
 moduleNode("TrainPath", "shared/TrainPath.luau", sharedFolder)
 local nodeTowerData = moduleNode("TowerData", "shared/TowerData.luau", sharedFolder)
+local nodeFun = moduleNode("Fun", "shared/Fun.luau", sharedFolder)
 
 local mb = moduleNode("MapBuilder", "server/MapBuilder/init.luau", nil)
 for _, n in ipairs({
@@ -494,6 +495,7 @@ for _, n in ipairs({
 	"Nieve",
 	"Tren",
 	"Torre",
+	"Juegos",
 	"Atmosphere",
 }) do
 	moduleNode(n, "server/MapBuilder/" .. n .. ".luau", mb)
@@ -569,6 +571,7 @@ for _, name in ipairs({
 	"Nieve",
 	"Tren",
 	"Torre",
+	"Juegos",
 	"Limites",
 	"Carteles",
 }) do
@@ -738,6 +741,132 @@ do
 		end
 	end
 	check("la entrada de la Torre no solapa con otras piezas del suelo", clash == nil, clash)
+end
+-- Juegos: los 13 interactivos nuevos tienen sus piezas, apoyadas en el suelo y dentro del mapa
+do
+	local FunData = require(nodeFun)
+	local juegos = map:FindFirstChild("Juegos")
+	check("el mapa tiene la carpeta Juegos", juegos ~= nil)
+	local function sub(...)
+		local node = juegos
+		for _, name in ipairs({ ... }) do
+			node = node and node:FindFirstChild(name)
+		end
+		return node
+	end
+	local doors = 0
+	for n = 1, 24 do
+		if sub("Adviento", "Puerta_" .. n) then
+			doors += 1
+		end
+	end
+	check("calendario con 24 puertas", doors == 24, doors)
+	local lamps, cones, socks, pads = 0, 0, 0, 0
+	for i = 1, FunData.Lamps.Count do
+		if sub("Farolas", "Farola_" .. i, "Base") and sub("Farolas", "Farola_" .. i, "Bulbo") then
+			lamps += 1
+		end
+	end
+	for i = 1, FunData.Skate.Cones do
+		if sub("Patinaje", "Cono_" .. i) then
+			cones += 1
+		end
+	end
+	for i = 1, 3 do
+		if sub("Chimenea", "Calcetin_" .. i) then
+			socks += 1
+		end
+	end
+	for i = 1, #FunData.Sites.Trampolines do
+		if sub("Trampolines", "Trampolin_" .. i) then
+			pads += 1
+		end
+	end
+	check("6 farolas magicas", lamps == FunData.Lamps.Count, lamps)
+	check("4 conos de patinaje", cones == FunData.Skate.Cones, cones)
+	check("3 calcetines", socks == 3, socks)
+	check("3 trampolines", pads == 3, pads)
+	local needed = {
+		{ "ArbolAdornos", "Cesta" },
+		{ "ArbolAdornos", "Adornos" },
+		{ "ArcoLuces", "Interruptor" },
+		{ "Pesca", "Agujero" },
+		{ "Dianas", "Puesto" },
+		{ "Dianas", "Diana_1", "Diana" },
+		{ "Dianas", "Diana_1", "Centro" },
+		{ "Dianas", "Diana_3", "Aro" },
+		{ "Tobogan", "Salida" },
+		{ "Muneco", "Cuerpo" },
+		{ "Muneco", "Sombrero" },
+		{ "Muneco", "Bufanda" },
+		{ "Muneco", "Nariz" },
+		{ "Angeles", "Parche" },
+		{ "Angeles", "Figuras" },
+		{ "Juguetes", "Boton" },
+		{ "Juguetes", "Juguetes" },
+	}
+	for _, path in ipairs(needed) do
+		check("Juegos tiene " .. table.concat(path, "/"), sub(table.unpack(path)) ~= nil)
+	end
+	local bulbs = 0
+	for i = 1, FunData.Arch.Bulbs do
+		if sub("ArcoLuces", "Bombilla_" .. i) then
+			bulbs += 1
+		end
+	end
+	check("el arco tiene sus bombillas", bulbs == FunData.Arch.Bulbs, bulbs)
+
+	-- todas las piezas dentro del suelo y ninguna por debajo de el
+	local lowest, count = 1e9, 0
+	local function walk(node)
+		for _, c in ipairs(node:GetChildren()) do
+			if c.CFrame and c.Size then
+				count += 1
+				-- el cilindro de Roblox tiene el eje en X (Util.Cylinder lo gira 90 grados)
+				local halfHeight = if c.Shape == Enum.PartType.Cylinder then c.Size.X / 2 else c.Size.Y / 2
+				lowest = math.min(lowest, c.CFrame.Position.Y - halfHeight)
+			end
+			walk(c)
+		end
+	end
+	walk(juegos)
+	check("Juegos construye piezas (menos de 400)", count > 100 and count < 400, count)
+	check("ninguna pieza de Juegos queda bajo el suelo", lowest > -0.3, lowest)
+
+	-- el pino de los adornos y los demas puntos fijos no se pisan entre si
+	local sites = FunData.Sites
+	local points = {
+		Advent = sites.Advent.Position,
+		Arbol = sites.OrnamentTree,
+		Arco = sites.Arch,
+		Tramp1 = sites.Trampolines[1],
+		Tramp2 = sites.Trampolines[2],
+		Tramp3 = sites.Trampolines[3],
+	}
+	local minDist, pair = 1e9, ""
+	local names = {}
+	for name in pairs(points) do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	for i = 1, #names do
+		for j = i + 1, #names do
+			local a, b = points[names[i]], points[names[j]]
+			local d = math.sqrt((a[1] - b[1]) ^ 2 + (a[3] - b[3]) ^ 2)
+			-- los 3 trampolines estan pegados a proposito (7 a 12 studs entre si)
+			local skip = names[i]:sub(1, 5) == "Tramp" and names[j]:sub(1, 5) == "Tramp"
+			if not skip and d < minDist then
+				minDist, pair = d, names[i] .. "-" .. names[j]
+			end
+		end
+	end
+	check("los juegos de la Plaza no se pisan (>= 30 studs)", minDist >= 30, pair .. " " .. minDist)
+
+	-- los puntos de la Plaza quedan fuera del anillo de monedas (r 30..60) y dentro del mapa
+	for name, p in pairs(points) do
+		local r = math.sqrt(p[1] ^ 2 + p[3] ^ 2)
+		check("fuera del anillo de monedas de la Plaza: " .. name, r > 62 and r < 75, r)
+	end
 end
 print(("%d comprobaciones correctas, %d fallos"):format(passes, failures))
 if failures > 0 then

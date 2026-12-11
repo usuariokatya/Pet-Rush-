@@ -57,6 +57,9 @@ local function validate(player: Player, base: BasePart, maxDistance: number): an
 	return data
 end
 
+-- Lo usa server/Juegos.luau para los interactivos nuevos (misma comprobacion de cercania y ritmo).
+Interactables.Validate = validate
+
 local function giveReward(player: Player, reward)
 	if reward.Coins and reward.Coins > 0 then
 		Economy.Add(player, "Coins", reward.Coins)

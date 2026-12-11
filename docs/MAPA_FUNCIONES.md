@@ -173,6 +173,15 @@ subir normalmente). Para un juego infantil sin premios de valor es un nivel razo
 - Guardado: `PlayerData.Ui = { HudHidden }`. El servidor solo acepta un booleano.
 - Probado en automático: lista, grupos, saneado, `SetUi` y recarga. **Pendiente de Studio**: aspecto en móvil y solapes.
 
+## 5e. Los 13 interactivos (rama `mejoras-tren-parkour`)
+- Código: `shared/Fun.luau` (reglas puras y lugares), `server/MapBuilder/Juegos.luau` (piezas bajo `PetRushMap/Juegos`), `server/Juegos.luau` (avisos, validación, premios), `client/Juegos.luau` (trampolines, tobogán, botón de dianas, panel del muñeco).
+- Tabla (lugar, premio, espera): adviento (Plaza NO, 50-300, una vez por puerta y día); trampolines (Plaza, sin premio, solo salto); árbol de adornos (Plaza SE, 15 monedas, 3 min); arco de luces (extremo norte de la Plaza, cosmético, 2 s); farolas mágicas (Camino, Puntos x2 60 s, 15 min); pesca (Lago, 20/45/80, 45 s, 30 al día); patinaje (Lago, 60, 10 min); dianas (Lago, hasta 150, 5 min); tobogán (Taller, 15, 2 min); muñeco (Taller, 20, 10 min); ángeles (Taller, 10, 60 s, 20 al día); calcetines (Taller, 25 monedas / 8 caramelos / 60 monedas, 30 min cada uno); juguetes (Taller, 20 caramelos, 15 min).
+- Tope diario: 2.500 monedas y 300 caramelos (`Fun.Caps`); con el tope lleno no empieza la espera.
+- Acciones del cliente (`Engage`): `SnowThrow` (solo la dirección; el servidor traza el rayo), `SledEnd`, `SnowmanSet`.
+- Guardado: `World.Fun = { Day, Coins, Candies, Fish, Angels, Advent = { ["n"] = true } }` y esperas en `World.Interact`.
+- Añadir un interactivo: lugar en `Fun.Sites`, espera y premio en `Fun.Cooldowns/Rewards/CooldownIds`, pieza en `MapBuilder/Juegos`, aviso en `setupPrompts`, y pruebas.
+- Probado en automático: reglas, topes, calendario, secuencias, rondas, esperas y datos corruptos. **Pendiente de Studio**: ver `docs/PUBLICAR.md`.
+
 ## 6. Guardado (`PlayerData.World`, campo aditivo; `SchemaVersion` sigue en 2)
 
 `World = { Played, Interact = {id = tiempo}, Eggs = {id = tiempo}, Parkour = {Best}, Train = {...}, Tower = {...} }`. Se limpia al cargar: solo ids que existen en
