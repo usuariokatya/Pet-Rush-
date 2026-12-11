@@ -1,5 +1,5 @@
 -- Spin.luau
--- Animación local de los coleccionables: las monedas giran y los caramelos flotan.
+-- Animación local de los coleccionables: las monedas giran y los caramelos flotan y giran.
 -- Es solo visual (el servidor no se entera y su posición real no cambia).
 
 local CollectionService = game:GetService("CollectionService")
@@ -34,6 +34,7 @@ function Spin.Start()
 					part.CFrame = CFrame.new(origin) * CFrame.Angles(0, t * 2.5, 0)
 				else
 					part.CFrame = CFrame.new(origin + Vector3.new(0, math.sin(t * 2 + origin.X) * 0.4, 0))
+						* CFrame.Angles(0, t * 1.8 + origin.X, 0)
 				end
 			end
 		end

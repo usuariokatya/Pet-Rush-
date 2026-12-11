@@ -44,14 +44,68 @@ local function makeCoin(position: Vector3): BasePart
 	return part
 end
 
+-- Colores de los caramelos (cada uno sale de un color distinto).
+local CANDY_COLORS = {
+	Color3.fromRGB(255, 90, 150),
+	Color3.fromRGB(255, 170, 40),
+	Color3.fromRGB(80, 200, 255),
+	Color3.fromRGB(160, 110, 255),
+	Color3.fromRGB(110, 230, 120),
+	Color3.fromRGB(255, 80, 80),
+}
+
+-- Pieza decorativa pegada al caramelo (sin colisión; se mueve con él).
+local function candyPiece(parent: BasePart, shape: Enum.PartType, size: Vector3, offset: CFrame, color: Color3)
+	local piece = Instance.new("Part")
+	piece.Name = "CandyPiece"
+	piece.Shape = shape
+	piece.Size = size
+	piece.Color = color
+	piece.Material = Enum.Material.SmoothPlastic
+	piece.Anchored = true
+	piece.CanCollide = false
+	piece.CanTouch = false
+	piece.CanQuery = false
+	piece.CastShadow = false
+	piece.CFrame = parent.CFrame * offset
+	piece.Parent = parent
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = parent
+	weld.Part1 = piece
+	weld.Parent = parent
+	return piece
+end
+
+-- Caramelo envuelto: cuerpo de color, dos aletas del envoltorio (más claras y brillantes) y una raya blanca
+-- que brilla. La pieza principal sigue siendo UN Part (la recogida y el giro funcionan igual que antes).
 local function makeCandy(position: Vector3): BasePart
+	local color = CANDY_COLORS[rng:NextInteger(1, #CANDY_COLORS)]
+	local light = color:Lerp(Color3.new(1, 1, 1), 0.5)
+
 	local part = Instance.new("Part")
 	part.Name = "Candy"
-	part.Shape = Enum.PartType.Ball
-	part.Size = Vector3.new(2, 2, 2)
-	part.Color = Color3.fromRGB(255, 90, 150)
+	part.Shape = Enum.PartType.Cylinder -- el eje del cilindro es X
+	part.Size = Vector3.new(2.2, 1.7, 1.7)
+	part.Color = color
 	part.Material = Enum.Material.SmoothPlastic
 	part.Position = position
+
+	-- Aletas del envoltorio a los dos lados.
+	for _, side in ipairs({ -1, 1 }) do
+		local wing =
+			candyPiece(part, Enum.PartType.Cylinder, Vector3.new(0.15, 2.4, 2.4), CFrame.new(side * 1.45, 0, 0), light)
+		wing.Transparency = 0.15
+		candyPiece(part, Enum.PartType.Cylinder, Vector3.new(0.5, 0.6, 0.6), CFrame.new(side * 1.15, 0, 0), color)
+	end
+	-- Raya blanca brillante.
+	local stripe = candyPiece(
+		part,
+		Enum.PartType.Cylinder,
+		Vector3.new(0.4, 1.78, 1.78),
+		CFrame.new(0, 0, 0),
+		Color3.fromRGB(255, 255, 255)
+	)
+	stripe.Material = Enum.Material.Neon
 	return part
 end
 
