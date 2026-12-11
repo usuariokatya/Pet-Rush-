@@ -146,7 +146,8 @@ def uniform_scale_to_max_dim(obj, target):
 
 
 def ensure_texture_exported():
-    # Copy atlas texture to exports/textures so FBX imports have a portable texture.
+    # Copy atlas texture to exports/textures for manual import in Studio.
+    # FBX uses filename-only texture reference (no absolute machine-local paths).
     if os.path.exists(TEXTURE_SRC):
         if (not os.path.exists(TEXTURE_DST)) or (os.path.getsize(TEXTURE_DST) != os.path.getsize(TEXTURE_SRC)):
             shutil.copy2(TEXTURE_SRC, TEXTURE_DST)
@@ -155,18 +156,23 @@ def ensure_texture_exported():
 
 
 def repoint_image_paths():
-    # Make image references portable (relative to exports/) and avoid nested absolute garbage.
+    """Make texture references portable for export.
+
+    FBX exporters can bake absolute image paths into the FBX. To avoid leaking
+    local machine paths (repo is public), force filename-only references.
+    """
     for img in bpy.data.images:
         if not img:
             continue
-        name = os.path.basename(img.filepath) if img.filepath else img.name
+        name = os.path.basename(img.filepath) if img.filepath else (img.name or "")
         if 'holiday_bits_texture' in name:
-            # Point to local exported texture
-            img.filepath = '//textures/holiday_bits_texture.png'
+            # Filename-only (no absolute machine-local path).
+            img.filepath = 'holiday_bits_texture.png'
             try:
-                img.reload()
+                img.filepath_raw = 'holiday_bits_texture.png'
             except Exception:
                 pass
+            # Do not reload from disk path; keep already-loaded image data.
 
 
 def ensure_face_orientation_outside(obj):
@@ -194,6 +200,8 @@ def export_fbx(obj, path):
         use_armature_deform_only=True,
         mesh_smooth_type='OFF',
         use_mesh_modifiers=True,
+        path_mode='STRIP',
+        embed_textures=False,
         axis_forward='-Z',
         axis_up='Y',
     )
