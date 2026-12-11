@@ -88,17 +88,33 @@ local function verifyOwnedPasses(player: Player)
 	end
 end
 
-local function processReceipt(info): Enum.ProductPurchaseDecision
+-- Guarda con reintentos: Save devuelve false si ya hay otro guardado en curso (autoguardado, pase recién comprado...).
+-- Solo se da la compra por entregada cuando el guardado ha terminado bien.
+local function saveReliably(player: Player): boolean
+	for attempt = 1, 4 do
+		if not player.Parent then
+			return false
+		end
+		if PlayerData.Save(player, true) then
+			return true
+		end
+		task.wait(attempt * 0.5)
+	end
+	return false
+end
+
+local function processReceiptUnsafe(info): Enum.ProductPurchaseDecision
 	local player = Players:GetPlayerByUserId(info.PlayerId)
 	if not player then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	local data = PlayerData.Get(player)
-	if not data then
+	if not data or not PlayerData.IsReady(player) then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 	-- Datos temporales: no se puede guardar, así que no se concede (Roblox reintentará).
 	if not PlayerData.IsPersistent(player) then
+		warn("[PetRush] Compra pendiente: los datos de " .. player.Name .. " son temporales (DataStore no disponible).")
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 
@@ -114,11 +130,23 @@ local function processReceipt(info): Enum.ProductPurchaseDecision
 		notify(player, ("¡Gracias! +%d caramelos 🍬"):format(def.Candies), "good")
 	end
 
-	-- Solo se confirma a Roblox cuando la partida está guardada (también si era un duplicado).
-	if PlayerData.Save(player, true) then
+	-- Solo se confirma a Roblox cuando la partida está guardada (también si era un duplicado:
+	-- si el guardado anterior falló, ahora se reintenta y solo entonces se confirma).
+	if saveReliably(player) then
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
+	warn("[PetRush] No se pudo guardar la compra de " .. player.Name .. ": Roblox la reintentará.")
 	return Enum.ProductPurchaseDecision.NotProcessedYet
+end
+
+-- Cualquier error inesperado se convierte en "aún no procesada": Roblox reintenta y nunca se pierde un cobro.
+local function processReceipt(info): Enum.ProductPurchaseDecision
+	local ok, decision = pcall(processReceiptUnsafe, info)
+	if not ok then
+		warn("[PetRush] Error procesando una compra: " .. tostring(decision))
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	return decision
 end
 
 function Monetization.Start()
