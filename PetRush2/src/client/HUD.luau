@@ -223,7 +223,7 @@ local function build(gui: ScreenGui)
 end
 
 local function refresh(data)
-	coinsLabel.Text = "🪙 " .. UI.Format(data.Coins)
+	coinsLabel.Text = "$ " .. UI.Format(data.Coins)
 	candiesLabel.Text = "🍬 " .. UI.Format(data.Candies)
 	multiplierLabel.Text = string.format("🐾 Mascotas x%.2f", data.Multiplier)
 	levelLabel.Text =

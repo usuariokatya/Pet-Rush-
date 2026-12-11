@@ -347,7 +347,13 @@ for petId in pairs(PetData.Pets) do
 	check("PetModels tiene entrada para " .. petId, PetModels.ByPet[petId] ~= nil)
 end
 check("Gominola toma su ID de AssetIds", PetModels.ByPet.Gominola.AssetId == modules.AssetIds.ByFbx.gominola)
-check("HasMesh true con ID y false sin ID", PetModels.HasMesh("Gominola") and not PetModels.HasMesh("RenoRojo"))
+for petId, entry in pairs(PetModels.ByPet) do
+	check(
+		"HasMesh coherente con AssetId en " .. petId,
+		PetModels.HasMesh(petId) == (type(entry.AssetId) == "number" and entry.AssetId > 0)
+	)
+end
+check("HasMesh false para mascota inexistente", not PetModels.HasMesh("NoExiste"))
 check("reno_comun queda anotado sin usar", PetModels.Unused.reno_comun == modules.AssetIds.ByFbx.reno_comun)
 for petId, entry in pairs(PetModels.ByPet) do
 	check("AssetId es numero en " .. petId, type(entry.AssetId) == "number")

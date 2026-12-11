@@ -125,7 +125,7 @@ local function render()
 				if levelNeed > 0 then string.format(" (%d/%d)", levelXP, levelNeed) else " (MAX)",
 				bonusPercent,
 				count,
-				if pet.Exclusive then " · ⭐" else ""
+				if pet.Exclusive then " · exclusiva" else ""
 			),
 			Font = Enum.Font.GothamMedium,
 			TextSize = 13,

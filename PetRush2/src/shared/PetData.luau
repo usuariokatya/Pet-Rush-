@@ -143,7 +143,7 @@ PetData.Eggs = {
 	CaramelEgg = {
 		Id = "CaramelEgg",
 		Name = "Huevo Caramelo",
-		Icon = "🥚",
+		Icon = "🍬",
 		Cost = 50,
 		Weights = { Common = 70, Rare = 25, Epic = 5 },
 	},
@@ -157,7 +157,7 @@ PetData.Eggs = {
 	StarEgg = {
 		Id = "StarEgg",
 		Name = "Huevo Estrella",
-		Icon = "⭐",
+		Icon = "🔔",
 		Cost = 1000,
 		Weights = { Rare = 40, Epic = 45, Legendary = 15 },
 	},

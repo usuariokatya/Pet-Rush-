@@ -62,7 +62,7 @@ end
 local function rewardText(reward): string
 	local parts = {}
 	if reward.Coins then
-		table.insert(parts, UI.Format(reward.Coins) .. "🪙")
+		table.insert(parts, UI.Format(reward.Coins) .. " monedas")
 	end
 	if reward.Candies then
 		table.insert(parts, UI.Format(reward.Candies) .. "🍬")

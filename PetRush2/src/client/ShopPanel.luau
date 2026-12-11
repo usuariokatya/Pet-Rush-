@@ -18,9 +18,9 @@ local UI = require(script.Parent.UI)
 local ShopPanel = {}
 
 local TABS = {
-	{ Id = "Eggs", Text = "🥚 Huevos" },
-	{ Id = "Upgrades", Text = "⚡ Mejoras" },
-	{ Id = "Zones", Text = "🗺 Zonas" },
+	{ Id = "Eggs", Text = "Huevos" },
+	{ Id = "Upgrades", Text = "Mejoras" },
+	{ Id = "Zones", Text = "Zonas" },
 	{ Id = "Robux", Text = "💎 Robux" },
 }
 
@@ -234,7 +234,7 @@ local function renderEggs(data)
 			egg.Icon,
 			egg.Name,
 			table.concat(odds, " · "),
-			"🪙 " .. UI.Format(egg.Cost),
+			"$ " .. UI.Format(egg.Cost),
 			data.Coins >= egg.Cost,
 			function()
 				buy("Egg", eggId)
@@ -278,7 +278,7 @@ local function renderUpgrades(data)
 		"🐾",
 		string.format("Slot de mascota  (%d/%d)", data.ExtraSlots, Config.Slots.MaxExtra),
 		string.format("Equipa una mascota más. Ahora: %d slots.", data.MaxSlots),
-		slotsMaxed and "MÁXIMO" or ("🪙 " .. UI.Format(slotCost)),
+		slotsMaxed and "MÁXIMO" or ("$ " .. UI.Format(slotCost)),
 		not slotsMaxed and data.Coins >= slotCost,
 		if slotsMaxed
 			then nil
@@ -303,13 +303,13 @@ local function renderZones(data)
 			buttonText = "OK Tuya"
 			enabled = false
 		else
-			buttonText = "🪙 " .. UI.Format(zone.Cost)
+			buttonText = "$ " .. UI.Format(zone.Cost)
 			enabled = data.Level >= zone.RequiredLevel and data.Coins >= zone.Cost
 			onClick = function()
 				buy("Zone", zone.Id)
 			end
 		end
-		row(i, "🗺", zone.Name, subtitle, buttonText, enabled, onClick)
+		row(i, "🎄", zone.Name, subtitle, buttonText, enabled, onClick)
 	end
 end
 
@@ -429,7 +429,7 @@ function ShopPanel.Start()
 		Parent = panel.Content,
 	}, { UI.List(Enum.FillDirection.Vertical, 8) })
 
-	HUD.AddMenuButton("🛒 Tienda", panel.Toggle)
+	HUD.AddMenuButton("🏪 Tienda", panel.Toggle)
 
 	-- Redibujar (con un pequeño margen) cuando cambian los datos y el panel está abierto.
 	local queued = false

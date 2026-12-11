@@ -19,10 +19,10 @@ local scroll: ScrollingFrame
 
 local HELP = {
 	"🍬 Camina cerca de las monedas y los caramelos para recogerlos.",
-	"🥚 Con las monedas abres huevos en la Tienda: ¡consigues mascotas!",
+	"Con las monedas abres huevos en la Tienda: ¡consigues mascotas!",
 	"🐾 Equipa mascotas en el menú Mascotas: cada una te da un bonus.",
 	"🎁 Entra cada día en Diario: regalo, ruleta gratis y misiones.",
-	"🗺 Las zonas nuevas se desbloquean en la Tienda y dan más recompensas.",
+	"Las zonas nuevas se desbloquean en la Tienda y dan más recompensas.",
 }
 
 local function row(order: number, title: string, subtitle: string): Frame
@@ -116,7 +116,7 @@ local function render()
 	-- Calidad de la nieve
 	order += 1
 	local current = Quality.Get()
-	local quality = row(order, "❄ Nieve", "Si va lento, baja la cantidad de nieve. Actual: " .. current)
+	local quality = row(order, "Nieve", "Si va lento, baja la cantidad de nieve. Actual: " .. current)
 	local nextLevel = "Auto"
 	for i, level in ipairs(Quality.Levels) do
 		if level.Id == current then
@@ -130,8 +130,8 @@ local function render()
 
 	-- Cosméticos (solo si los tiene)
 	for _, item in ipairs({
-		{ Key = "Trail", Pass = "GoldenTrail", Name = "✨ Estela dorada" },
-		{ Key = "Aura", Pass = "SnowAura", Name = "❄️ Aura de nieve" },
+		{ Key = "Trail", Pass = "GoldenTrail", Name = "Estela dorada" },
+		{ Key = "Aura", Pass = "SnowAura", Name = "Aura de nieve" },
 	}) do
 		order += 1
 		local owned = data and data.Passes and data.Passes[item.Pass] == true
@@ -155,7 +155,7 @@ local function render()
 	-- Ayuda
 	order += 1
 	UI.Label({
-		Text = "❓ Cómo se juega",
+		Text = "Cómo se juega",
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Font = Enum.Font.FredokaOne,
 		TextSize = 20,
@@ -195,7 +195,7 @@ function SettingsPanel.Start()
 		Parent = panel.Content,
 	}, { UI.List(Enum.FillDirection.Vertical, 8) })
 
-	HUD.AddMenuButton("⚙ Ajustes", panel.Toggle)
+	HUD.AddMenuButton("Ajustes", panel.Toggle)
 
 	State.Subscribe(function()
 		if panel.Frame.Visible then

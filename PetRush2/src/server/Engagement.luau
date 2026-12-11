@@ -45,7 +45,7 @@ end
 local function describe(reward): string
 	local parts = {}
 	if reward.Coins then
-		table.insert(parts, ("%d 🪙"):format(reward.Coins))
+		table.insert(parts, ("%d monedas"):format(reward.Coins))
 	end
 	if reward.Candies then
 		table.insert(parts, ("%d 🍬"):format(reward.Candies))
@@ -127,7 +127,7 @@ local function claimMission(player: Player, data, index): (boolean, string)
 	end
 	give(player, result)
 	PlayerData.MarkDirty(player)
-	return true, ("✅ Misión completada: %s"):format(describe(result))
+	return true, ("Misión completada: %s"):format(describe(result))
 end
 
 local function spinWheel(player: Player, data): (boolean, string, number?)

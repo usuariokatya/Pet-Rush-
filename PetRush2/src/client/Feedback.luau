@@ -37,7 +37,7 @@ end
 
 local function floatingNumber(kind: string, amount: number, position: Vector3)
 	local color = if kind == "Coin" then UI.Colors.Coin else UI.Colors.Candy
-	local icon = if kind == "Coin" then "🪙" else "🍬"
+	local icon = if kind == "Coin" then "$" else "🍬"
 
 	local anchor = Instance.new("Part")
 	anchor.Anchored = true

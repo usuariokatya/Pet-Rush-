@@ -75,7 +75,7 @@ local function render()
 			sub = "Sin descubrir"
 		end
 		if known and pet.Exclusive then
-			sub ..= " · ⭐"
+			sub ..= " · exclusiva"
 		end
 		UI.Label({
 			Text = sub,
