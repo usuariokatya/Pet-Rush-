@@ -35,7 +35,7 @@ function Feedback.PlaySound(name: string)
 	Debris:AddItem(sound, 5)
 end
 
-local function floatingNumber(kind: string, amount: number, position: Vector3)
+local function floatingNumber(kind: string, amount: number, position: Vector3, accent: Color3?)
 	local color = if kind == "Coin" then UI.Colors.Coin else UI.Colors.Candy
 	local icon = if kind == "Coin" then "$" else "🍬"
 
@@ -77,6 +77,36 @@ local function floatingNumber(kind: string, amount: number, position: Vector3)
 	emitter.Parent = anchor
 	emitter:Emit(10)
 
+	-- Caramelo: chispas más grandes con el color del caramelo y un destello dorado.
+	if kind == "Candy" then
+		local candyColor = if typeof(accent) == "Color3" then accent else color
+		local confetti = Instance.new("ParticleEmitter")
+		confetti.Texture = SPARKLE_TEXTURE
+		confetti.Rate = 0
+		confetti.Lifetime = NumberRange.new(0.6, 1.1)
+		confetti.Speed = NumberRange.new(8, 16)
+		confetti.SpreadAngle = Vector2.new(180, 180)
+		confetti.Acceleration = Vector3.new(0, -14, 0)
+		confetti.Color = ColorSequence.new(candyColor, Color3.new(1, 1, 1))
+		confetti.Size = NumberSequence.new(1.1, 0)
+		confetti.LightEmission = 0.8
+		confetti.Rotation = NumberRange.new(0, 360)
+		confetti.RotSpeed = NumberRange.new(-180, 180)
+		confetti.Parent = anchor
+		confetti:Emit(22)
+		local gold = Instance.new("ParticleEmitter")
+		gold.Texture = SPARKLE_TEXTURE
+		gold.Rate = 0
+		gold.Lifetime = NumberRange.new(0.3, 0.6)
+		gold.Speed = NumberRange.new(2, 5)
+		gold.SpreadAngle = Vector2.new(180, 180)
+		gold.Color = ColorSequence.new(Color3.fromRGB(255, 225, 120))
+		gold.Size = NumberSequence.new(2.2, 0)
+		gold.LightEmission = 1
+		gold.Parent = anchor
+		gold:Emit(4)
+	end
+
 	local info = TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	TweenService:Create(anchor, info, { Position = anchor.Position + Vector3.new(0, 4, 0) }):Play()
 	TweenService:Create(label, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
@@ -88,7 +118,7 @@ function Feedback.Start()
 		if type(info) ~= "table" then
 			return
 		end
-		floatingNumber(info.Kind, info.Amount, info.Position)
+		floatingNumber(info.Kind, info.Amount, info.Position, info.Accent)
 		Feedback.PlaySound(info.Kind)
 		HUD.SetCombo(info.Combo, info.ComboMultiplier, info.ComboWindow)
 	end)

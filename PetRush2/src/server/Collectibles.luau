@@ -44,68 +44,177 @@ local function makeCoin(position: Vector3): BasePart
 	return part
 end
 
--- Colores de los caramelos (cada uno sale de un color distinto).
+-- Colores navideños muy vivos (rojo, verde, dorado, azul hielo, rosa, violeta).
 local CANDY_COLORS = {
-	Color3.fromRGB(255, 90, 150),
-	Color3.fromRGB(255, 170, 40),
-	Color3.fromRGB(80, 200, 255),
-	Color3.fromRGB(160, 110, 255),
-	Color3.fromRGB(110, 230, 120),
-	Color3.fromRGB(255, 80, 80),
+	Color3.fromRGB(235, 30, 50),
+	Color3.fromRGB(20, 175, 70),
+	Color3.fromRGB(255, 195, 20),
+	Color3.fromRGB(40, 170, 255),
+	Color3.fromRGB(255, 60, 160),
+	Color3.fromRGB(150, 80, 255),
 }
+local WHITE = Color3.fromRGB(255, 255, 255)
 
--- Pieza decorativa pegada al caramelo (sin colisión; se mueve con él).
-local function candyPiece(parent: BasePart, shape: Enum.PartType, size: Vector3, offset: CFrame, color: Color3)
+-- Pieza decorativa del caramelo. Va anclada y SIN soldadura: guarda su posición respecto a la pieza
+-- principal en el atributo "Offset" y el cliente (Spin.luau) la mueve junto con ella al girar y flotar.
+local function candyPiece(
+	parent: BasePart,
+	shape: Enum.PartType,
+	size: Vector3,
+	offset: CFrame,
+	color: Color3,
+	material: Enum.Material?
+): BasePart
 	local piece = Instance.new("Part")
 	piece.Name = "CandyPiece"
 	piece.Shape = shape
 	piece.Size = size
 	piece.Color = color
-	piece.Material = Enum.Material.SmoothPlastic
+	piece.Material = material or Enum.Material.SmoothPlastic
+	piece.Reflectance = 0.08
 	piece.Anchored = true
 	piece.CanCollide = false
 	piece.CanTouch = false
 	piece.CanQuery = false
 	piece.CastShadow = false
 	piece.CFrame = parent.CFrame * offset
+	piece:SetAttribute("Offset", offset)
 	piece.Parent = parent
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0 = parent
-	weld.Part1 = piece
-	weld.Parent = parent
 	return piece
 end
 
--- Caramelo envuelto: cuerpo de color, dos aletas del envoltorio (más claras y brillantes) y una raya blanca
--- que brilla. La pieza principal sigue siendo UN Part (la recogida y el giro funcionan igual que antes).
-local function makeCandy(position: Vector3): BasePart
-	local color = CANDY_COLORS[rng:NextInteger(1, #CANDY_COLORS)]
-	local light = color:Lerp(Color3.new(1, 1, 1), 0.5)
-
+local function newCandyBody(
+	shape: Enum.PartType,
+	size: Vector3,
+	color: Color3,
+	material: Enum.Material,
+	position: Vector3
+)
 	local part = Instance.new("Part")
 	part.Name = "Candy"
-	part.Shape = Enum.PartType.Cylinder -- el eje del cilindro es X
-	part.Size = Vector3.new(2.2, 1.7, 1.7)
+	part.Shape = shape
+	part.Size = size
 	part.Color = color
-	part.Material = Enum.Material.SmoothPlastic
+	part.Material = material
+	part.Reflectance = 0.1
 	part.Position = position
+	part:SetAttribute("Accent", color) -- color con el que salen las chispas al recogerlo
+	return part
+end
 
-	-- Aletas del envoltorio a los dos lados.
+-- 1) Caramelo envuelto: cuerpo de color, aletas del envoltorio y raya blanca brillante.
+local function wrappedCandy(position: Vector3, color: Color3): BasePart
+	local light = color:Lerp(WHITE, 0.5)
+	local part =
+		newCandyBody(Enum.PartType.Cylinder, Vector3.new(2.2, 1.7, 1.7), color, Enum.Material.SmoothPlastic, position)
 	for _, side in ipairs({ -1, 1 }) do
 		local wing =
 			candyPiece(part, Enum.PartType.Cylinder, Vector3.new(0.15, 2.4, 2.4), CFrame.new(side * 1.45, 0, 0), light)
 		wing.Transparency = 0.15
 		candyPiece(part, Enum.PartType.Cylinder, Vector3.new(0.5, 0.6, 0.6), CFrame.new(side * 1.15, 0, 0), color)
 	end
-	-- Raya blanca brillante.
-	local stripe = candyPiece(
+	local stripe =
+		candyPiece(part, Enum.PartType.Cylinder, Vector3.new(0.4, 1.78, 1.78), CFrame.new(), WHITE, Enum.Material.Neon)
+	stripe.Reflectance = 0
+	return part
+end
+
+-- 2) Gominola: bola translúcida y brillante con puntitos de azúcar.
+local function gummyCandy(position: Vector3, color: Color3): BasePart
+	local part = newCandyBody(Enum.PartType.Ball, Vector3.new(2.3, 2.3, 2.3), color, Enum.Material.Glass, position)
+	part.Transparency = 0.2
+	part.Reflectance = 0.2
+	candyPiece(
+		part,
+		Enum.PartType.Ball,
+		Vector3.new(1.2, 1.2, 1.2),
+		CFrame.new(),
+		color:Lerp(WHITE, 0.35),
+		Enum.Material.Neon
+	).Transparency =
+		0.35
+	for i = 1, 6 do
+		local angle = (i / 6) * math.pi * 2
+		local dot = candyPiece(
+			part,
+			Enum.PartType.Ball,
+			Vector3.new(0.28, 0.28, 0.28),
+			CFrame.new(math.cos(angle) * 1.1, ((i % 2) - 0.5) * 1.1, math.sin(angle) * 1.1),
+			WHITE
+		)
+		dot.Reflectance = 0
+	end
+	return part
+end
+
+-- 3) Piruleta en espiral: disco con anillos de colores alternos (a las dos caras) y palito.
+local function lollipopCandy(position: Vector3, color: Color3): BasePart
+	local part =
+		newCandyBody(Enum.PartType.Cylinder, Vector3.new(0.5, 2.5, 2.5), color, Enum.Material.SmoothPlastic, position)
+	local diameters = { 2.1, 1.6, 1.1, 0.6 }
+	for _, side in ipairs({ -1, 1 }) do
+		for i, d in ipairs(diameters) do
+			local ring = candyPiece(
+				part,
+				Enum.PartType.Cylinder,
+				Vector3.new(0.08, d, d),
+				CFrame.new(side * (0.26 + i * 0.025), 0, 0),
+				if i % 2 == 1 then WHITE else color
+			)
+			if i % 2 == 0 then
+				ring.Material = Enum.Material.Neon
+			end
+		end
+	end
+	-- Palito (el cilindro mide su largo en X: se gira para ponerlo vertical).
+	candyPiece(
 		part,
 		Enum.PartType.Cylinder,
-		Vector3.new(0.4, 1.78, 1.78),
-		CFrame.new(0, 0, 0),
-		Color3.fromRGB(255, 255, 255)
+		Vector3.new(1.0, 0.28, 0.28),
+		CFrame.new(0, -1.7, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		Color3.fromRGB(250, 245, 235)
 	)
-	stripe.Material = Enum.Material.Neon
+	return part
+end
+
+-- 4) Bastón de caramelo: palo blanco con rayas de color y gancho.
+local function caneCandy(position: Vector3, color: Color3): BasePart
+	local part =
+		newCandyBody(Enum.PartType.Block, Vector3.new(0.7, 3.0, 0.7), WHITE, Enum.Material.SmoothPlastic, position)
+	part:SetAttribute("Accent", color)
+	for i = 1, 4 do
+		candyPiece(
+			part,
+			Enum.PartType.Block,
+			Vector3.new(0.76, 0.4, 0.76),
+			CFrame.new(0, -1.15 + (i - 1) * 0.72, 0),
+			color
+		)
+	end
+	candyPiece(part, Enum.PartType.Block, Vector3.new(1.3, 0.7, 0.7), CFrame.new(0.3, 1.5, 0), WHITE)
+	candyPiece(part, Enum.PartType.Block, Vector3.new(0.76, 0.4, 0.76), CFrame.new(0.55, 1.5, 0), color)
+	candyPiece(part, Enum.PartType.Block, Vector3.new(0.7, 0.9, 0.7), CFrame.new(0.65, 0.95, 0), WHITE)
+	candyPiece(part, Enum.PartType.Block, Vector3.new(0.76, 0.3, 0.76), CFrame.new(0.65, 0.8, 0), color)
+	return part
+end
+
+local CANDY_BUILDERS = {
+	{ Name = "Wrapped", Build = wrappedCandy },
+	{ Name = "Gummy", Build = gummyCandy },
+	{ Name = "Lollipop", Build = lollipopCandy },
+	{ Name = "Cane", Build = caneCandy },
+}
+
+-- Cada caramelo sale de una forma y un color al azar. La pieza principal ("Candy") es la que se recoge.
+local function makeCandy(position: Vector3): BasePart
+	local color = CANDY_COLORS[rng:NextInteger(1, #CANDY_COLORS)]
+	local builder = CANDY_BUILDERS[rng:NextInteger(1, #CANDY_BUILDERS)]
+	local ok, part = pcall(builder.Build, position, color)
+	if not ok or not part then
+		warn("[PetRush] No se pudo crear el caramelo " .. builder.Name .. ": " .. tostring(part))
+		part = wrappedCandy(position, color)
+	end
+	part:SetAttribute("Variant", builder.Name)
 	return part
 end
 
@@ -156,6 +265,7 @@ local function collect(player: Player, item: Item)
 	-- Sale del mundo hasta reaparecer (más barato que cambiar transparencias).
 	item.Active = false
 	local position = item.Part.Position
+	local accent = item.Part:GetAttribute("Accent")
 	item.Part.Parent = nil
 
 	-- Combo.
@@ -191,6 +301,7 @@ local function collect(player: Player, item: Item)
 		Kind = item.Kind,
 		Amount = amount,
 		Position = position,
+		Accent = accent,
 		Combo = combo.Count,
 		ComboMultiplier = comboMultiplier,
 		ComboWindow = Config.Combo.WindowSeconds,
