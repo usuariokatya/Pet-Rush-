@@ -62,12 +62,6 @@ local function configure(part: BasePart)
 	CollectionService:AddTag(part, TAG)
 end
 
-local function randomPoint(zone): Vector3
-	local radius = (zone.Radius - 7) * math.sqrt(rng:NextNumber())
-	local angle = rng:NextNumber(0, math.pi * 2)
-	return zone.Center + Vector3.new(math.cos(angle) * radius, 2.2, math.sin(angle) * radius)
-end
-
 local function spawnItems(root: Folder)
 	for _, zone in ipairs(Config.Zones) do
 		local folder = Instance.new("Folder")
@@ -76,7 +70,7 @@ local function spawnItems(root: Folder)
 
 		local function add(kind: string, count: number)
 			for _ = 1, count do
-				local position = randomPoint(zone)
+				local position = Config.RandomSpawnPoint(zone, rng)
 				local part = if kind == "Coin" then makeCoin(position) else makeCandy(position)
 				configure(part)
 				part:SetAttribute("Kind", kind)
