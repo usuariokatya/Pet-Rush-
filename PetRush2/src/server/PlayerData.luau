@@ -20,6 +20,7 @@ local Rewards = require(Shared:WaitForChild("Rewards"))
 local MusicTracks = require(Shared:WaitForChild("MusicTracks"))
 local MusicPlaylist = require(Shared:WaitForChild("MusicPlaylist"))
 local MapFeatures = require(Shared:WaitForChild("MapFeatures"))
+local TowerRules = require(Shared:WaitForChild("TowerRules"))
 
 local PlayerData = {}
 
@@ -79,6 +80,7 @@ local function newData()
 			Eggs = {},
 			Parkour = { Best = 0 },
 			Train = { Day = 0, Trips = 0, LastReward = 0 },
+			Tower = TowerRules.Default(), -- { Level, Times, Last, Day, TempToday }
 		},
 	}
 end
@@ -223,6 +225,7 @@ local function reconcile(saved)
 			data.World.Train.Trips = math.floor(toNumber(world.Train.Trips, 0, 0, 1000))
 			data.World.Train.LastReward = math.floor(toNumber(world.Train.LastReward, 0, 0, 4e9))
 		end
+		data.World.Tower = TowerRules.Sanitize(world.Tower)
 		if type(world.Parkour) == "table" then
 			data.World.Parkour.Best = math.floor(toNumber(world.Parkour.Best, 0, 0, MapFeatures.Parkour.MaxStages))
 		end
@@ -340,6 +343,9 @@ function PlayerData.Snapshot(player: Player)
 				return n
 			end)(),
 			ParkourBest = data.World.Parkour.Best,
+			TowerLevel = data.World.Tower.Level,
+			TowerTimes = table.clone(data.World.Tower.Times),
+			TowerLast = table.clone(data.World.Tower.Last),
 		},
 		Cosmetics = table.clone(data.Cosmetics),
 		PaidRandomRestricted = player:GetAttribute("PaidRandomRestricted") == true,

@@ -308,6 +308,8 @@ local PART_PROPS = {
 	"CanQuery",
 	"CanTouch",
 	"CastShadow",
+	"AssemblyLinearVelocity",
+	"CustomPhysicalProperties",
 	"TopSurface",
 	"BottomSurface",
 	"Transparency",
@@ -477,6 +479,7 @@ local nodeConfig = moduleNode("Config", "shared/Config.luau", sharedFolder)
 local nodeTheme = moduleNode("Theme", "shared/Theme.luau", sharedFolder)
 moduleNode("MapFeatures", "shared/MapFeatures.luau", sharedFolder)
 moduleNode("TrainPath", "shared/TrainPath.luau", sharedFolder)
+local nodeTowerData = moduleNode("TowerData", "shared/TowerData.luau", sharedFolder)
 
 local mb = moduleNode("MapBuilder", "server/MapBuilder/init.luau", nil)
 for _, n in ipairs({
@@ -490,6 +493,7 @@ for _, n in ipairs({
 	"Arboles",
 	"Nieve",
 	"Tren",
+	"Torre",
 	"Atmosphere",
 }) do
 	moduleNode(n, "server/MapBuilder/" .. n .. ".luau", mb)
@@ -564,6 +568,7 @@ for _, name in ipairs({
 	"Arboles",
 	"Nieve",
 	"Tren",
+	"Torre",
 	"Limites",
 	"Carteles",
 }) do
@@ -604,7 +609,12 @@ local function scan(inst)
 	for _, c in ipairs(inst.Children) do
 		if c.ClassName == "Part" and c.Name ~= "Muro" then
 			local p = c.CFrame.Position
-			if math.abs(p.X) > size.X / 2 + 20 or math.abs(p.Z) > size.Z / 2 + 20 or p.Y < -2 or p.Y > 120 then
+			-- La Torre es alta a proposito (se comprueba aparte): aqui solo se mira X y Z.
+			local tall = inst.Name == "Torre"
+				or (inst.Parent and inst.Parent.Name == "Torre")
+				or (inst.Parent and inst.Parent.Parent and inst.Parent.Parent.Name == "Torre")
+			local badY = p.Y < -2 or (p.Y > 120 and not tall)
+			if math.abs(p.X) > size.X / 2 + 20 or math.abs(p.Z) > size.Z / 2 + 20 or badY then
 				outside += 1
 				print("  fuera de rango: " .. c.Name .. " en " .. p.X .. "," .. p.Y .. "," .. p.Z)
 			end
@@ -661,6 +671,74 @@ check(
 	insideSolid(Vector3.new(sp.CFrame.Position.X, 3, sp.CFrame.Position.Z), 1.0) == nil
 )
 
+-- Torre: 15 salas con 16 plataformas y red, entrada libre y todo dentro del mapa
+do
+	local TowerData = require(nodeTowerData)
+	local torre = map:FindFirstChild("Torre")
+	check(
+		"el mapa tiene la carpeta Torre con la entrada",
+		torre ~= nil and torre:FindFirstChild("Entrada_Torre") ~= nil
+	)
+	local levels, goodLevels, maxY, minX, maxX, minZ, maxZ = 0, 0, 0, 1e9, -1e9, 1e9, -1e9
+	for _, lf in ipairs(torre and torre:GetChildren() or {}) do
+		if lf.Name:sub(1, 6) == "Nivel_" then
+			levels += 1
+			local platforms, nets = 0, 0
+			for _, c in ipairs(lf:GetChildren()) do
+				if c.Name:match("^P%d+$") or c.Name:match("^Trampolin_%d+$") then
+					platforms += 1
+				elseif c.Name == "Red" then
+					nets += 1
+				end
+				local p = c.CFrame and c.CFrame.Position
+				if p then
+					maxY = math.max(maxY, p.Y)
+					minX, maxX = math.min(minX, p.X - c.Size.X / 2), math.max(maxX, p.X + c.Size.X / 2)
+					minZ, maxZ = math.min(minZ, p.Z - c.Size.Z / 2), math.max(maxZ, p.Z + c.Size.Z / 2)
+				end
+			end
+			if platforms == 16 and nets == 1 then
+				goodLevels += 1
+			end
+		end
+	end
+	check("15 niveles construidos", levels == 15, levels)
+	check("cada nivel tiene 16 plataformas y 1 red", goodLevels == 15, goodLevels)
+	check(
+		"la torre llega a su altura prevista (cima de 15 niveles)",
+		maxY > TowerData.BaseOf(15) and maxY < TowerData.BaseOf(15) + 60,
+		maxY
+	)
+	check(
+		"las salas caben dentro del suelo (X y Z)",
+		minX > -Config.Map.FloorSize.X / 2
+			and maxX < Config.Map.FloorSize.X / 2
+			and minZ > -Config.Map.FloorSize.Z / 2
+			and maxZ < Config.Map.FloorSize.Z / 2,
+		minX .. "," .. maxX .. "," .. minZ .. "," .. maxZ
+	)
+	-- la entrada no solapa con ninguna otra pieza solida del suelo (nivel del suelo)
+	local pad = torre:FindFirstChild("Entrada_Torre"):FindFirstChild("Entrada")
+	local clash = nil
+	for _, s in ipairs(solids) do
+		if
+			s ~= pad
+			and s.Name ~= "Suelo"
+			and s.Parent ~= torre:FindFirstChild("Entrada_Torre")
+			and s.CFrame.Position.Y < 8
+		then
+			local l = s.CFrame:PointToObjectSpace(Vector3.new(pad.CFrame.Position.X, 0.6, pad.CFrame.Position.Z))
+			if
+				math.abs(l.X) <= s.Size.X / 2 + 7
+				and math.abs(l.Z) <= s.Size.Z / 2 + 7
+				and math.abs(l.Y) <= s.Size.Y / 2 + 2
+			then
+				clash = s.Name
+			end
+		end
+	end
+	check("la entrada de la Torre no solapa con otras piezas del suelo", clash == nil, clash)
+end
 print(("%d comprobaciones correctas, %d fallos"):format(passes, failures))
 if failures > 0 then
 	error("map_test falló")

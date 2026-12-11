@@ -35,6 +35,17 @@ Pulsa **Play** y marca cada punto. Anota cualquier error rojo de *Output*.
   - [ ] Viaje de 2 paradas o más: +40 monedas y +5 caramelos; repetirlo enseguida avisa de la espera; al octavo premio del día avisa del tope.
   - [ ] Morir o salir del juego en el tren libera el asiento; con 12 pasajeros el 13.º recibe "el tren va lleno".
   - [ ] Si falla el movimiento del pasajero: `PassengerMode = "Seat"` en `MapFeatures.Train`, reconstruir y repetir.
+- [ ] **Torre** (sección 5c de `docs/MAPA_FUNCIONES.md`; el parkour en espiral ya no existe):
+  - [ ] En la entrada (150, -128) hay un haz de luz dorado, el aviso "Subir a la Torre" y el botón **Torre** del menú abre el panel con los 15 niveles; solo el 1 está libre y los demás salen "Bloqueado".
+  - [ ] Nivel 1: se llega a la salida, se ve el cartel, se puede recorrer con saltos normales; el punto de control a la mitad avisa; al caer aterrizas en la red y vuelves al punto de control.
+  - [ ] Saltarte el punto de control y llegar a la meta no completa el nivel; con el punto de control, sí: pasas al nivel 2, aparece el aviso y la ventaja (Puntos x2 arriba).
+  - [ ] Botones de la barra: "Ultimo punto", "Inicio del nivel" y "Salir" (te deja en la entrada). Reaparecer (reset) termina la carrera.
+  - [ ] Cada mecánica se siente bien: **trampolines** (niveles 3 y 12), **hielo** (4, 12) resbala sin ser injusto, **cintas** (5, 13) arrastran despacio y se cruzan andando, plataformas que **se hunden** (6, 13) y **parpadean** (7, 14) avisan antes de apagarse, **bastones** (8, 13, 15) y **giros** (9, 14, 15) empujan sin hacer daño, **viento** (10, 14, 15) es suave, **vaivén** (11, 15): el personaje sigue a la plataforma sin temblar.
+  - [ ] Móvil (emulador): se pueden pulsar el panel y los 3 botones, y los niveles 1 a 5 se superan sin dificultad.
+  - [ ] FPS estables con la torre a la vista (se ve desde lejos) y dentro de un nivel con partículas de viento.
+  - [ ] Las ventajas llegan: monedas/imán/velocidad permanentes tras completar los niveles 2, 4, 6...; las temporales caducan; repetir un nivel antes de 10 min no da la ventaja y avisa de la espera.
+  - [ ] Ranking "Torre" en el menú Ranking; con DataStore real, salir y volver a entrar conserva el nivel y los mejores tiempos.
+  - [ ] Con 2 jugadores: el otro jugador te ve subir en su pantalla (las partes móviles solo se animan para quien está en ese nivel).
 - [ ] Probar con 2 jugadores (*Test → Clients and Servers*).
 - [ ] El rendimiento es fluido (FPS estables) en un móvil de gama baja.
 

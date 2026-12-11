@@ -47,6 +47,8 @@ end
 local function formatValue(board: string, value: number): string
 	if board == "Time" then
 		return Boards.FormatTime(value)
+	elseif board == "Tower" then
+		return Boards.FormatTower(value)
 	elseif board == "Parkour" then
 		return "piso " .. Boards.FormatNumber(value)
 	end

@@ -1,6 +1,6 @@
 # Pruebas de lógica
 
-`logic_test.luau` ejecuta la lógica del servidor (economía, niveles, guardado, datos corruptos, DataStore caído, tienda, mascotas y probabilidades de huevos) **fuera de Roblox**, con stubs mínimos de la API. Son 83 comprobaciones. `content_test.luau` (97) cubre probabilidades, compras, misiones, logros, ruleta y evento; `map_test.luau` (23) construye el mapa entero contra una API de Roblox simulada.
+`logic_test.luau` ejecuta la lógica del servidor (economía, niveles, guardado, datos corruptos, DataStore caído, tienda, mascotas y probabilidades de huevos) **fuera de Roblox**, con stubs mínimos de la API. Son 104 comprobaciones. `content_test.luau` (231) cubre probabilidades, compras, misiones, logros, ruleta y evento; `map_test.luau` (35) construye el mapa entero contra una API de Roblox simulada; `features_test.luau` (127) las funciones del mapa; `train_test` (66) y `train_server_test` (21) el tren; `tower_test` (123) y `tower_server_test` (47) la Torre (reglas puras y servidor con API simulada).
 
 No sustituye la prueba en Studio (interfaz, mapa, mascotas siguiéndote): para eso usa la lista de [`docs/PUBLICAR.md`](../../docs/PUBLICAR.md).
 
@@ -13,7 +13,7 @@ cd PetRush2/tests/harness
 cargo run --release -- ../../src ../logic_test.luau
 ```
 
-Debe terminar con `83 comprobaciones correctas, 0 fallos` (y 97 y 23 en las otras dos).
+Debe terminar con `104 comprobaciones correctas, 0 fallos` (el resto de archivos con los números de arriba).
 
 ## Comprobación de sintaxis y compilación
 

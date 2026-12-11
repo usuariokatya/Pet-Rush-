@@ -18,6 +18,7 @@ local Quality = require(script.Quality)
 local MusicPanel = require(script.MusicPanel)
 local MapUI = require(script.MapUI)
 local Train = require(script.Train)
+local Tower = require(script.Tower)
 
 -- Cada módulo arranca por separado: si uno falla, el error sale en Output con su nombre
 -- y los demás siguen funcionando (antes un fallo paraba todo lo que venía después).
@@ -47,4 +48,5 @@ start("Spin", Spin)
 start("Cosmetics", Cosmetics)
 start("MapUI", MapUI)
 start("Train", Train)
+start("Tower", Tower)
 print("[PetRush] Cliente listo (version hito3-contenido)")

@@ -21,10 +21,10 @@ resumido de memoria: **compruébalo en la documentación oficial antes de public
 | 9 | Compras con Robux | Medio | Cumple (sin probar) | `ProcessReceipt` idempotente y solo confirma tras guardar. Prueba con una cuenta de prueba antes de publicar. Los precios y descripciones de los pases deben ser claros y honestos. |
 | 10 | Cuestionario de madurez / clasificación | Obligatorio | **Solo tú** | Ver pasos abajo. |
 | 11 | Menores y compras | Medio | Informativo | Roblox gestiona controles parentales y límites de gasto en la plataforma; el juego no los salta. No hay presión de compra (sin temporizadores falsos ni avisos que culpen al jugador). |
-| 13 | Recompensas del mapa (cofres, huevos, parkour) | Bajo | Cumple | Todas son **gratis** y las valida el servidor (distancia, espera guardada en el perfil). Nada se vende por Robux ni depende de una compra. Sin presión ni cuentas atrás agresivas. Ver `docs/MAPA_FUNCIONES.md`. |
+| 13 | Recompensas del mapa (cofres, huevos, torre) | Bajo | Cumple | Todas son **gratis** y las valida el servidor (distancia, espera guardada en el perfil). Nada se vende por Robux ni depende de una compra. Sin presión ni cuentas atrás agresivas. Ver `docs/MAPA_FUNCIONES.md`. |
 | 14 | Boosts de puntos | Medio | Cumple (decisión tuya) | Los boosts temporales son gratis para todos. Se **acumulan** con el pase de Monedas dobles; si quieres que no, quita una línea (ver `MAPA_FUNCIONES.md`, sección 3). No hay boost de pago nuevo. |
 | 15 | Rankings | Bajo | Cumple | Solo nombres de usuario públicos y números (el nombre ya está moderado por Roblox); no se guarda otro dato. Escrituras limitadas y con reintentos para respetar los límites de DataStore. |
-| 16 | Parkour y trampas | Bajo | Cumple (no infalible) | Anti-trampas en servidor (piso por rayo, saltos máximos, velocidad, caídas). Premios pequeños, gratuitos y solo al mejorar la marca. |
+| 16 | Torre (parkour) y trampas | Bajo | Cumple (no infalible) | Anti-trampas en servidor (acceso solo a niveles desbloqueados, checkpoint en orden, tiempo mínimo por nivel, velocidad máxima, caídas). Ventajas pequeñas, gratuitas y limitadas (las temporales: espera de 10 min por nivel y 6 al día). Los obstáculos solo empujan: nada hace daño ni sustos. Sustituye al parkour en espiral. |
 | 12 | Nombre y miniaturas | Bajo | Pendiente | No uses nombres/imágenes de marcas, películas ni personajes famosos. "Pet Rush!" es genérico; comprueba que el nombre no esté ya en uso por algo con marca registrada. |
 
 ## Cuestionario de madurez (lo haces tú)

@@ -338,7 +338,7 @@ function Collectibles.Start(map: Folder)
 
 				if data and hrp and humanoid and humanoid.Health > 0 then
 					local origin = hrp.Position
-					local radius = Stats.PickupRadius(data)
+					local radius = Stats.PickupRadius(data) + Boosts.PerkAmount(player, "Magnet")
 					local radiusSq = radius * radius
 
 					for _, item in ipairs(items) do

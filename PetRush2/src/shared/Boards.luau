@@ -78,4 +78,23 @@ function Boards.Normalize(entries, top: number)
 	return list
 end
 
+-- Ranking de la Torre: el nivel manda y, a igual nivel, gana quien suma menos segundos en total.
+-- value = nivel * 100000 + (99999 - segundos, con tope); con TowerScore(0, x) = 0 (no se escribe).
+function Boards.TowerScore(level: number, totalSeconds: number): number
+	if type(level) ~= "number" or level ~= level or level < 1 then
+		return 0
+	end
+	local secs = if type(totalSeconds) == "number" and totalSeconds == totalSeconds then totalSeconds else 99999
+	local left = 99999 - math.clamp(math.floor(secs), 0, 99999)
+	return math.floor(level) * 100000 + left
+end
+
+-- "Nivel 12 (8 min)" a partir del valor guardado.
+function Boards.FormatTower(value: number): string
+	local v = Boards.SafeValue(value)
+	local level = v // 100000
+	local secs = 99999 - v % 100000
+	return string.format("nivel %d (%s)", level, Boards.FormatTime(secs))
+end
+
 return Boards

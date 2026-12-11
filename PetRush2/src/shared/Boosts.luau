@@ -41,4 +41,13 @@ function Boosts.Give(state, mult: number, seconds: number, now: number, cap: num
 	return state -- ya hay uno mejor
 end
 
+-- Ventajas temporales de tipo "cantidad" (iman o velocidad extra): usan el mismo estado { Mult = cantidad, Until }.
+-- Devuelve la cantidad activa o 0.
+function Boosts.PerkAmount(state, now: number): number
+	if Boosts.Active(state, now) then
+		return state.Mult
+	end
+	return 0
+end
+
 return Boosts

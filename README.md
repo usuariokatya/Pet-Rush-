@@ -1,7 +1,7 @@
 # 🎄 Pet Rush!
 
 Juego navideño de Roblox para todos los públicos: recoge monedas y caramelos por un pueblo nevado, abre huevos,
-colecciona mascotas, sube en los rankings y supera un parkour que no se acaba. Creado por **Katya**, con ayuda de
+colecciona mascotas, sube en los rankings y supera una torre de 15 niveles. Creado por **Katya**, con ayuda de
 herramientas de IA. Objetivo: publicarlo antes del 31 de diciembre de 2026.
 
 ![Mascotas de Pet Rush!](PetRush2/assets/blender/previews/hoja-mascotas-navidad-v2.png)
@@ -21,7 +21,8 @@ publicarse a tiempo y se rehízo desde cero con temática navideña (versión ac
 - Cada día: **regalo diario** con racha de 7 días, **ruleta gratis**, **3 misiones** y **logros**.
 - Del 1 al 25 de diciembre hay un **evento navideño** con un 25 % extra de recompensas y cuenta atrás.
 - **Mapa vivo:** cofres, buzón y pozo con premios, 5 huevos escondidos (puntos x3 un rato), **rankings** (puntos, tiempo
-  jugado y parkour) y un **parkour que crece** con ventajas temporales. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md).
+  jugado y torre) y ventajas temporales. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md).
+- **Torre de 15 niveles:** sustituye al parkour en espiral. Cada nivel tiene una mecánica distinta (trampolines, hielo, cintas, plataformas que se hunden, péndulos, viento...) y da una ventaja gratuita (permanente o temporal). Ranking propio. Ver [`docs/MAPA_FUNCIONES.md`](docs/MAPA_FUNCIONES.md) (5c).
 - **Tren navideño:** el Expreso Estrella recorre el mapa con 4 estaciones; sube, viaja y gana un premio por viaje completo (con espera y tope diario).
 - **Música:** 7 canciones originales de varios estilos con menú para elegir categoría, canción y volumen.
 
@@ -70,12 +71,14 @@ Comandos desde la raíz del repositorio (instrucciones completas en [`docs/BUILD
 rojo build PetRush2/default.project.json -o build/PetRush-Navidad.rbxl
 stylua --check --syntax Luau PetRush2/src PetRush2/tests
 cd PetRush2/tests/harness
-cargo run --release -- ../../src ../logic_test.luau     # 99 comprobaciones
+cargo run --release -- ../../src ../logic_test.luau     # 104 comprobaciones
 cargo run --release -- ../../src ../content_test.luau   # 231 comprobaciones
-cargo run --release -- ../../src ../map_test.luau       # 28 comprobaciones
+cargo run --release -- ../../src ../map_test.luau       # 35 comprobaciones
 cargo run --release -- ../../src ../features_test.luau  # 127 comprobaciones
 cargo run --release -- ../../src ../train_test.luau     # 66 comprobaciones
 cargo run --release -- ../../src ../train_server_test.luau  # 21 comprobaciones
+cargo run --release -- ../../src ../tower_test.luau      # 123 comprobaciones
+cargo run --release -- ../../src ../tower_server_test.luau  # 47 comprobaciones
 ```
 
 Después, en Roblox Studio: *File → Open from File…* y elige el `.rbxl`.
@@ -86,9 +89,10 @@ Después, en Roblox Studio: *File → Open from File…* y elige el `.rbxl`.
 PetRush2/
   default.project.json
   src/shared    Config, Theme, PetData, Stats, Remotes, Monetization, Rewards, MusicTracks, MusicPlaylist,
-                AssetIds, PetStyle, MapFeatures, Boosts, ParkourGen, Boards
+                AssetIds, PetStyle, MapFeatures, Boosts, ParkourGen, Boards,
+                TrainPath, TrainRules, TowerData, TowerRules
   src/server    Lógica autoritativa (PlayerData, Economy, Shop, Pets, Engagement, Monetization, Interactables,
-                Leaderboards, Parkour, Boosts...) y MapBuilder/ (mapa por módulos)
+                Leaderboards, Tower, Train, Boosts...) y MapBuilder/ (mapa por módulos)
   src/client    Interfaz: HUD, tienda, mascotas, colección, diario, ajustes, música, ranking, efectos
   tests/        Pruebas fuera de Roblox y su harness
   assets/       Scripts de Blender, FBX de mascotas y previews
@@ -105,8 +109,8 @@ build/          Salida de Rojo (ignorada por git)
 rachas, misiones, logros, ruleta, evento), construcción del mapa con una API de Roblox simulada, lógica de funciones del mapa
 y formato con StyLua. El `.rbxl` se genera sin errores con Rojo.
 
-**Pendiente de probar en Studio:** el tren (fluidez, pasajeros que otros jugadores ven viajar, premio), galería 3D de mascotas, adornos por rareza, objetos del mapa, huevos escondidos, rankings,
-parkour, compras con Robux reales, guardado en el DataStore real y rendimiento en móvil.
+**Pendiente de probar en Studio:** la Torre (hielo, cintas, plataformas en vaivén, trampolines, bastones, viento, panel y botones en móvil), el tren (fluidez, pasajeros que otros jugadores ven viajar, premio), galería 3D de mascotas, adornos por rareza, objetos del mapa, huevos escondidos, rankings,
+compras con Robux reales, guardado en el DataStore real y rendimiento en móvil.
 
 ## Hoja de ruta
 

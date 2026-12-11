@@ -166,6 +166,8 @@ Config.Sounds = {
 	Candy = "",
 	LevelUp = "",
 	Hatch = "",
+	TowerCheckpoint = "", -- checkpoint de la torre (vacio: sin sonido hasta que subas uno propio)
+	TowerComplete = "", -- nivel de la torre completado
 	TrainWhistle = "", -- silbato del tren: pega aqui tu propio sonido (rbxassetid://...) cuando lo subas
 }
 

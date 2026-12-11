@@ -39,8 +39,38 @@ function Boosts.Remaining(player: Player): number
 	return Pure.Remaining(states[player], now())
 end
 
+-- Ventajas temporales de "cantidad" (kind = "Speed" o "Magnet"): se suman a la velocidad o al radio del iman.
+-- Dan los premios de la Torre. La velocidad se aplica con Characters.Refresh (lo llama quien da la ventaja).
+local perks: { [Player]: { [string]: any } } = {}
+local PERK_KINDS = { Speed = true, Magnet = true }
+
+function Boosts.GivePerk(player: Player, kind: string, amount: number, seconds: number)
+	if not PERK_KINDS[kind] then
+		return nil
+	end
+	local byKind = perks[player]
+	if not byKind then
+		byKind = {}
+		perks[player] = byKind
+	end
+	local state = Pure.Give(byKind[kind], amount, seconds, now(), MapFeatures.Boost.MaxSeconds)
+	byKind[kind] = state
+	if state then
+		player:SetAttribute("Perk" .. kind, state.Mult)
+		player:SetAttribute("Perk" .. kind .. "Until", state.Until)
+	end
+	return state
+end
+
+-- Cantidad extra activa (0 si no hay).
+function Boosts.PerkAmount(player: Player, kind: string): number
+	local byKind = perks[player]
+	return Pure.PerkAmount(byKind and byKind[kind], now())
+end
+
 Players.PlayerRemoving:Connect(function(player)
 	states[player] = nil
+	perks[player] = nil
 end)
 
 return Boosts

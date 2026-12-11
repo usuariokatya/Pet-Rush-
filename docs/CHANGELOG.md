@@ -2,7 +2,19 @@
 
 ## [Sin publicar] - rama `mejoras-tren-parkour` (2026-12-11, tren)
 
-Estado: **código escrito y probado fuera de Roblox (logic 99, content 231, map 28, features 127, train 66, train_server 21) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: primero el tren, después la torre de parkour y los interactivos.
+Estado: **código escrito y probado fuera de Roblox (logic 104, content 231, map 35, features 127, train 66, train_server 21, tower 123, tower_server 47) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: tren (commit 1), torre de 15 niveles (commit 2) y, después, los interactivos.
+
+### Añadido (Torre de 15 niveles, commit 2)
+- **Torre**: entrada a nivel del suelo junto a la estación Torre y 15 salas flotantes de 16 plataformas cada una (salida, checkpoint, meta, red de seguridad), con una mecánica distinta por nivel (fijas, redondas, trampolines, hielo, cintas, se hunden, parpadean, péndulos, giros, viento, vaivén, mezclas). Panel "Torre" con los niveles bloqueados/desbloqueados y mejores tiempos, barra de carrera con "Ultimo punto", "Inicio del nivel" y "Salir". Ver `docs/MAPA_FUNCIONES.md` (sección 5c).
+- **Ventajas por nivel** (gratis): permanentes (+10% monedas, +3 studs de imán, +2 de velocidad, +1 hueco de mascota, derivadas del nivel máximo en `Stats`) y temporales (boost de puntos, velocidad e imán; repetibles con 10 min de espera y 6 al día). El tope de boost sube de 180 a 300 s.
+- **Validación en servidor** (`server/Tower.luau`, `shared/TowerRules.luau`): acceso solo al nivel desbloqueado y desde la entrada, checkpoint en orden, tiempo mínimo, anti-teletransporte (90 studs/s), caídas.
+- **Ranking "Torre"** (`PetRush_Tower_v1`): nivel máximo y, a igual nivel, menor tiempo total.
+- `PlayerData.World.Tower` (campo aditivo con claves de texto; `SchemaVersion` sigue en 2). Ranking y snapshot actualizados.
+- Pruebas nuevas: `tower_test.luau` (123) y `tower_server_test.luau` (47); `map_test` (35), `logic_test` (104).
+- `Config.Sounds.TowerCheckpoint` y `TowerComplete`: huecos vacíos (sin IDs inventados).
+
+### Cambiado (Torre)
+- **La espiral de parkour de 400 pisos se retira**: `server/Parkour.luau` ya no se arranca y su ranking sale del menú. Se conservan `ParkourGen` y `MapFeatures.Parkour` porque `features_test` los usa.
 
 ### Añadido
 - **Tren "Expreso Estrella"**: vía ovalada con 4 estaciones (Torre, Taller, Plaza, Lago), locomotora y 3 vagones con luces y humo, movido en cada cliente con la hora compartida (`TrainPath`), cartel de "próximo tren" en cada estación, subir con ProximityPrompt, bajar con botón, premio por viaje completo con espera y tope diario validado en el servidor, y plan B con `Seat`s reales (`PassengerMode = "Seat"`). Ver `docs/MAPA_FUNCIONES.md` (sección 5b).
@@ -11,8 +23,9 @@ Estado: **código escrito y probado fuera de Roblox (logic 99, content 231, map 
 - Pruebas nuevas: `train_test.luau` (66), `train_server_test.luau` (21) y comprobaciones del tren en `map_test` (28) y `logic_test` (99).
 
 ### Pendiente (lo tienes que hacer tú)
+- Probar la Torre en Studio (lista en `docs/PUBLICAR.md`): hielo, cintas, plataformas en vaivén, trampolines, bastones y viento solo se pueden comprobar allí.
 - Probar el tren en Studio con 2 jugadores (checklist en `docs/MAPA_FUNCIONES.md` y `docs/PUBLICAR.md`).
-- Subir tu propio silbato si lo quieres y pegarlo en `Config.Sounds.TrainWhistle`.
+- Subir tu propio silbato si lo quieres y pegarlo en `Config.Sounds.TrainWhistle`; igual con los sonidos de la torre (`TowerCheckpoint`, `TowerComplete`).
 
 
 ## [2.1.0] - rama `mascotas-3d` (2026-12-11, segunda ronda)

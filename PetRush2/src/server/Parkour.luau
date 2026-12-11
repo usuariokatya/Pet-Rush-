@@ -1,4 +1,6 @@
 -- Parkour.luau (servidor)
+-- RETIRADO: la espiral fue sustituida por la Torre de 15 niveles (server/Tower.luau). Este archivo ya no se
+-- arranca (init.server.luau); se conserva solo como referencia.
 -- Parkour en espiral que CRECE según suben los jugadores (hasta MapFeatures.Parkour.MaxStages pisos).
 -- Cada piso sale de ParkourGen.Stage (determinista y probado fuera de Roblox).
 --

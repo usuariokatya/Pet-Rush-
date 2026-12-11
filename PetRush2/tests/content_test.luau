@@ -41,6 +41,7 @@ modules.Theme = load("shared/Theme.luau")
 modules.Config = load("shared/Config.luau")
 modules.PetData = load("shared/PetData.luau")
 modules.Rewards = load("shared/Rewards.luau")
+modules.TowerData = load("shared/TowerData.luau")
 modules.Stats = load("shared/Stats.luau")
 local PetData, Monetization, Stats = modules.PetData, load("shared/Monetization.luau"), modules.Stats
 modules.Monetization = Monetization

@@ -1,5 +1,5 @@
 -- Leaderboards.luau (servidor)
--- Rankings con OrderedDataStore: Puntos recogidos, Tiempo jugado y Parkour.
+-- Rankings con OrderedDataStore: Puntos recogidos, Tiempo jugado y Torre.
 --
 -- Cuidado con los límites de DataStore:
 --   * Cada jugador se escribe como mucho cada WriteInterval segundos y solo si su valor SUBIÓ.
@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("PetRush")
 local MapFeatures = require(Shared:WaitForChild("MapFeatures"))
 local Boards = require(Shared:WaitForChild("Boards"))
+local TowerRules = require(Shared:WaitForChild("TowerRules"))
 local PlayerData = require(script.Parent.PlayerData)
 
 local Leaderboards = {}
@@ -65,7 +66,7 @@ local function valuesOf(data): { [string]: number }
 	return {
 		Points = Boards.SafeValue(MapFeatures.PointsOf(data.Totals)),
 		Time = Boards.SafeValue(data.World.Played),
-		Parkour = Boards.SafeValue(data.World.Parkour.Best),
+		Tower = Boards.TowerScore(data.World.Tower.Level, TowerRules.TotalSeconds(data.World.Tower)),
 	}
 end
 
@@ -252,7 +253,7 @@ function Leaderboards.Start()
 	end
 
 	local function track(player: Player)
-		tracked[player] = { Values = { Points = 0, Time = 0, Parkour = 0 }, WroteAt = {}, Wrote = {} }
+		tracked[player] = { Values = { Points = 0, Time = 0, Tower = 0 }, WroteAt = {}, Wrote = {} }
 	end
 	Players.PlayerAdded:Connect(track)
 	for _, player in ipairs(Players:GetPlayers()) do

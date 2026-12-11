@@ -100,7 +100,9 @@ MapFeatures.Eggs = {
 	},
 }
 
--- Parkour --------------------------------------------------------------------------------------------
+-- Parkour (ESPIRAL ANTIGUA, RETIRADA) -----------------------------------------------------------------
+-- Sustituida por la Torre de 15 niveles (shared/TowerData.luau, server/Tower.luau). Esta configuracion y
+-- ParkourGen se conservan solo porque los tests las usan; server/Parkour.luau ya no se arranca.
 -- Una espiral de plataformas que crece mientras los jugadores suben. Pensado para móvil: plataformas grandes,
 -- huecos pequeños y subidas suaves (el salto normal de Roblox alcanza unos 7 studs de alto y 8 de largo).
 MapFeatures.Parkour = {
@@ -128,9 +130,15 @@ MapFeatures.Parkour = {
 
 -- Rankings (OrderedDataStore) ----------------------------------------------------------------------------
 MapFeatures.Boards = {
-	Names = { Points = "PetRush_Points_v1", Time = "PetRush_Time_v1", Parkour = "PetRush_Parkour_v1" },
-	Order = { "Points", "Time", "Parkour" },
-	Titles = { Points = "Puntos recogidos", Time = "Tiempo jugado", Parkour = "Parkour" },
+	-- "Parkour" es el ranking de la espiral antigua (retirada): se conserva el nombre pero ya no se muestra.
+	Names = {
+		Points = "PetRush_Points_v1",
+		Time = "PetRush_Time_v1",
+		Parkour = "PetRush_Parkour_v1",
+		Tower = "PetRush_Tower_v1",
+	},
+	Order = { "Points", "Time", "Tower" },
+	Titles = { Points = "Puntos recogidos", Time = "Tiempo jugado", Parkour = "Parkour", Tower = "Torre" },
 	Top = 10,
 	WriteInterval = 120, -- segundos mínimos entre escrituras de un mismo jugador (cuida los límites de DataStore)
 	RefreshSeconds = 90, -- cada cuánto se lee el top
@@ -188,7 +196,7 @@ MapFeatures.Train = {
 MapFeatures.PlayedTickSeconds = 30
 
 -- Boosts (ventajas temporales GRATIS, nunca se venden)
-MapFeatures.Boost = { MaxSeconds = 180 }
+MapFeatures.Boost = { MaxSeconds = 300 } -- la Torre da hasta 5 min (shared/TowerData.luau)
 
 -- Resto de segundos de espera (0 si ya se puede).
 function MapFeatures.CooldownLeft(lastTime: number?, now: number, cooldown: number?): number

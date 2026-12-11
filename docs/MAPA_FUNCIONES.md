@@ -1,4 +1,4 @@
-# Funciones nuevas del mapa (ronda 2): objetos, huevos, rankings y parkour
+# Funciones nuevas del mapa: objetos, huevos, rankings, tren y Torre
 
 > Estado: **código escrito y probado fuera de Roblox (lógica pura) + build con Rojo. NO probado en Studio Play.**
 > Todo se configura en `PetRush2/src/shared/MapFeatures.luau` (posiciones, premios, esperas).
@@ -54,7 +54,9 @@ Los nombres de usuario ya los modera Roblox.
 
 Nota: si más adelante quieres reiniciar los rankings (p. ej. cada temporada), cambia el sufijo `_v1` de `MapFeatures.Boards.Names`.
 
-## 5. Parkour infinito (`src/server/Parkour.luau`, `src/shared/ParkourGen.luau`)
+## 5. Parkour infinito (RETIRADO en la rama `mejoras-tren-parkour`: sustituido por la Torre, ver 5c)
+
+> `server/Parkour.luau` ya no se arranca (`init.server.luau`) y su ranking ya no sale en el menú. Se conserva el código, `ParkourGen` y la configuración `MapFeatures.Parkour` solo porque `features_test` los comprueba.
 
 Espiral de plataformas en (100, -112) que **crece** según suben los jugadores: siempre hay 30 pisos construidos por delante del
 jugador más alto (8 por cada 0,25 s, para no bloquear el servidor). Tope: **400 pisos** (infinito en la práctica, pero con un
@@ -82,7 +84,7 @@ subir normalmente). Para un juego infantil sin premios de valor es un nivel razo
 > Estado: **lógica probada en automático (train 66, train_server 21, map 28) y build con Rojo. Pendiente de probar en Studio.**
 
 - **Vía:** óvalo de 275 x 125 studs centrado en (0,0), con traviesas y raíles sin colisión (se puede cruzar andando). Código: `MapBuilder/Tren.luau`.
-- **Estaciones (en este orden de marcha):** Torre (noreste, al pie de la futura torre de parkour) -> Taller -> Plaza (sur) -> Lago. Cada una tiene andén, tejadillo, farolillos y carteles por los dos lados con "Próximo tren en N s".
+- **Estaciones (en este orden de marcha):** Torre (noreste, al pie de la Torre de 15 niveles) -> Taller -> Plaza (sur) -> Lago. Cada una tiene andén, tejadillo, farolillos y carteles por los dos lados con "Próximo tren en N s".
 - **Horario:** una vuelta dura unos 106 s (24 studs/s de crucero, 3 s de aceleración y de frenado, 10 s de parada). Todo sale de `workspace:GetServerTimeNow()` con `shared/TrainPath.luau`: servidor y clientes calculan lo mismo y el servidor no manda posiciones.
 - **Tren:** locomotora roja y dorada con faro, chimenea con humo y 3 vagones abiertos (verde, azul y rosa) con luces y 4 asientos cada uno (12 plazas). Lo construye y mueve cada cliente (`client/Train.luau`) con `PivotTo`, sin físicas. Al arrancar suelta un chorro de humo; el hueco de sonido es `Config.Sounds.TrainWhistle` (vacío hasta que subas tu silbato).
 - **Subir:** ProximityPrompt "Subir al tren" en el andén (`server/Train.luau`). El servidor exige: tren parado en esa estación con al menos 2 s de parada, estar a 22 studs del andén, plaza libre y un mínimo de 0,8 s entre intentos.
@@ -105,9 +107,68 @@ subir normalmente). Para un juego infantil sin premios de valor es un nivel razo
 
 **Lo que no se ha podido comprobar:** que el personaje se vea sentado y fluido para los demás, que el humo y las luces queden bien, el tamaño de los vagones respecto al avatar, y que ni vía ni andenes molesten a nadie. En automático solo se probó la matemática (posición, horario, continuidad, límites) y el flujo del servidor contra una API simulada.
 
+## 5c. Torre de 15 niveles (rama `mejoras-tren-parkour`)
+
+> Estado: **lógica probada en automático (tower 123, tower_server 47, map 35, logic 104) y build con Rojo. Pendiente de probar en Studio** (ver la lista al final de esta sección y en `docs/PUBLICAR.md`).
+
+**Dónde:** al norte de la estación Torre del tren, centro en (150, -134). La entrada está a nivel del suelo en (150, -128): un pad con un haz de luz dorado que se ve desde lejos y un cartel. Cada nivel es una sala flotante, **40 studs más alta que la anterior** (el nivel 1 a 30 studs, el 15 a 590).
+
+**Cómo se juega**
+1. En la entrada aparece el aviso "Subir a la Torre" (o el botón **Torre** del menú). Se abre un panel con los 15 niveles: nombre, mecánica, ventaja, mejor tiempo y botón **Ir** (los niveles no desbloqueados salen apagados).
+2. Cada nivel son **16 plataformas en serpiente (4 x 4)**: salida, checkpoint a la mitad y meta con aro de portal. Al llegar a la meta pasas solo al siguiente nivel.
+3. Barra de la carrera (arriba, centro): nombre del nivel, cronómetro y tres botones: **Ultimo punto**, **Inicio del nivel** y **Salir**.
+4. Debajo de cada sala hay una **red de seguridad** translucida. Si caes, aterrizas en ella y el servidor te devuelve al último punto de control.
+
+| # | Nivel | Mecánica | Dif. | Ventaja al completarlo |
+|---|---|---|---|---|
+| 1 | Colina de Caramelo | plataformas fijas anchas | 1 | Puntos x2, 2 min |
+| 2 | Pasos de Piruleta | plataformas redondas pequeñas | 1 | +2% monedas (para siempre) |
+| 3 | Patio de Nieve | 2 trampolines de nieve | 2 | Puntos x2, 3 min |
+| 4 | Pista de Hielo | suelo resbaladizo | 2 | Imán +1,5 studs (para siempre) |
+| 5 | Cintas del Taller | 4 cintas transportadoras | 3 | Velocidad +4, 3 min |
+| 6 | Bosque de Turrón | 6 plataformas que se hunden y vuelven | 3 | Velocidad +1 (para siempre) |
+| 7 | Luces Parpadeantes | 6 plataformas que aparecen y desaparecen | 4 | Imán +6 studs, 3 min |
+| 8 | Péndulos de Bastón | 4 bastones que oscilan y empujan | 5 | +3% monedas (para siempre) |
+| 9 | Giros de Galleta | 4 barras que giran | 5 | Puntos x2, 4 min |
+| 10 | Viento Polar | 2 franjas de viento lateral | 6 | +1 hueco de mascota (para siempre) |
+| 11 | Nubes de Algodón | 4 plataformas en vaivén | 6 | Puntos x3, 2 min |
+| 12 | Aurora Boreal | hielo y 2 trampolines | 7 | Imán +1,5 studs (para siempre) |
+| 13 | Fábrica de Juguetes | cintas, péndulos y plataformas que se hunden | 8 | Puntos x2, 5 min |
+| 14 | Tormenta de Nieve | viento, luces que parpadean y giros | 9 | Velocidad +1 (para siempre) |
+| 15 | Cima de la Estrella | mezcla de todo | 10 | +5% monedas (para siempre) |
+
+(Los nombres y números salen de `shared/TowerData.luau`; los tests comprueban esta tabla.)
+
+**Ventajas (todas gratis; nada se vende por Robux)**
+- **Permanentes** (8 niveles): se calculan a partir del nivel máximo completado, sin guardar nada más. Total con la torre completa: **+10% de monedas, +3 studs de imán, +2 de velocidad y +1 hueco de mascota** (máximo 6 huecos en total: 3 base + 2 de la tienda + 1 de la torre). Con el pase "Monedas dobles" las monedas quedan en x2,2 (nunca más de x2,5; lo comprueba `tower_test`).
+- **Temporales** (7 niveles): boost de puntos (x2 o x3, hasta 5 min), velocidad +4 durante 3 min e imán +6 durante 3 min. El tope de boost sube de 180 a **300 s**. Solo hay una activa de cada tipo: la mayor sustituye a la menor y la igual alarga el tiempo con tope.
+- **Repetir un nivel:** la ventaja temporal se puede volver a ganar con **10 min de espera por nivel y como máximo 6 al día** (la primera vez de cada nivel no cuenta para el tope). Las permanentes solo se dan una vez.
+
+**Qué decide el servidor (`server/Tower.luau` + `shared/TowerRules.luau`, nada lo manda el cliente)**
+- Subir: solo desde la entrada (a menos de 45 studs) y solo a un nivel desbloqueado (el siguiente al último completado o uno ya completado). Todo pasa por `Engage` (acciones `TowerGo`, `TowerCP`, `TowerRestart`, `TowerExit`), con `Guard` y comprobación de datos cargados.
+- Cada 0,25 s lee la posición real del personaje: velocidad horizontal mayor de 90 studs/s = teletransporte (vuelves al punto de control); por debajo de la sala = caída (idem); el checkpoint solo cuenta **en orden**; la meta solo vale con el checkpoint hecho y pasado el **tiempo mínimo** del nivel (6 s).
+- Al completar guarda progreso y mejor tiempo en `World.Tower` y entrega la ventaja. Reaparecer (morir o reiniciar el personaje) termina la carrera.
+- **Ranking "Torre"** (nuevo `OrderedDataStore`, `PetRush_Tower_v1`): manda el nivel máximo y, a igual nivel, gana quien suma menos segundos. Sustituye en el menú al ranking del parkour antiguo.
+
+**Qué hace el cliente (`client/Tower.luau`)** solo animación y botones: plataformas que aparecen/se hunden/van y vienen, bastones, viento y trampolines del nivel en el que estás, todo con la hora compartida (`GetServerTimeNow`). Los bastones **solo empujan** (no hacen daño); el viento y los trampolines se aplican al personaje local. Los demás jugadores ven estas partes móviles solo cuando están en ese mismo nivel.
+
+**Medidas (comprobadas en `tower_test` para los 15 niveles):** pasos de 12 studs entre centros; huecos entre bordes de 2 a 6,1 studs (el salto normal de Roblox llega a unos 8); sube 0,3 studs por plataforma y +6 tras un trampolín; altura máxima de un nivel 18 studs; la red del nivel siguiente queda a más de 12 studs por encima de todo lo del nivel. Unas 20 piezas por nivel (330 en total); sin luces.
+
+**Sin sonido:** `Config.Sounds.TowerCheckpoint` y `Config.Sounds.TowerComplete` están vacíos; pega tus propios `rbxassetid://` cuando los subas.
+
+**Guardado:** `World.Tower = { Level, Times = {["3"] = segundos}, Last = {["3"] = hora}, Day, TempToday }`. Las claves son **texto** (el DataStore no admite tablas con huecos en las claves numéricas). Se sanea al cargar (nivel 0 a 15, tiempos y horas en rango, sin claves numéricas).
+
+**Lo que NO se ha podido comprobar (solo en Studio Play):**
+- Que el hielo (`CustomPhysicalProperties` con rozamiento 0) resbale de verdad con el Humanoid y que las cintas (`AssemblyLinearVelocity` en piezas ancladas) arrastren al personaje.
+- Que el personaje **siga a las plataformas en vaivén** (se mueven por CFrame desde el cliente con la velocidad de superficie igualada) y no resbale o tiemble.
+- Que los trampolines (velocidad vertical al aterrizar), el empujón de los bastones y el viento se sientan bien y no den tirones.
+- Que las plataformas que se hunden y parpadean se vean y se sientan bien (aviso de 0,6 s antes de apagarse).
+- Legibilidad y tamaño de carteles y botones en móvil; FPS con la torre en pantalla; `StreamingEnabled` (el cliente espera a que llegue el nivel).
+- Que el DataStore real guarde y cargue `World.Tower` y el ranking.
+
 ## 6. Guardado (`PlayerData.World`, campo aditivo; `SchemaVersion` sigue en 2)
 
-`World = { Played, Interact = {id = tiempo}, Eggs = {id = tiempo}, Parkour = {Best} }`. Se limpia al cargar: solo ids que existen en
+`World = { Played, Interact = {id = tiempo}, Eggs = {id = tiempo}, Parkour = {Best}, Train = {...}, Tower = {...} }`. Se limpia al cargar: solo ids que existen en
 `MapFeatures`, números dentro de rango, mejor piso ≤ 400. Datos viejos sin `World` cargan con valores por defecto.
 
 ## 7. Cómo probarlo en Studio (checklist)
@@ -116,7 +177,6 @@ subir normalmente). Para un juego infantil sin premios de valor es un nivel razo
 - [ ] Plaza: pulsa E en el cofre → aviso con premio; otra vez → "vuelve en N minutos". Sal y entra: la espera sigue.
 - [ ] Buzón (Taller) y pozo (Lago) igual.
 - [ ] Un huevo: premio + "Puntos x3 · Ns" arriba, y recoger monedas da más. El huevo secreto, segunda vez: "solo se encuentra una vez".
-- [ ] Menú **Ranking**: abre, 3 pestañas. En Studio sin API verás solo tu fila.
-- [ ] Parkour: sube piso a piso; arriba a la derecha sale "Parkour: piso N"; piso 10 da premio y boost x2; piso 12 → 10 no repite premio.
-- [ ] Caer desde el piso 15 → vuelves al punto 10. Probar en móvil (emulador de Studio): se puede subir sin dificultad.
+- [ ] Menú **Ranking**: abre, 3 pestañas (Puntos, Tiempo, Torre). En Studio sin API verás solo tu fila.
+- [ ] Torre: ver la lista de la sección 5c y de `docs/PUBLICAR.md` (el parkour en espiral ya no existe).
 - [ ] Con DataStore real (Studio con API activada): sal y vuelve, tu marca y los huevos siguen.

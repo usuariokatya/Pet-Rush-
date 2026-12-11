@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("PetRush")
 local Stats = require(Shared:WaitForChild("Stats"))
 local PlayerData = require(script.Parent.PlayerData)
+local Boosts = require(script.Parent.Boosts)
 
 local Characters = {}
 
@@ -15,7 +16,7 @@ function Characters.Refresh(player: Player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if data and humanoid then
-		humanoid.WalkSpeed = Stats.WalkSpeed(data)
+		humanoid.WalkSpeed = Stats.WalkSpeed(data) + Boosts.PerkAmount(player, "Speed") -- + ventaja temporal de la Torre
 	end
 end
 

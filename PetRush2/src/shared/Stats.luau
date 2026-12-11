@@ -5,12 +5,20 @@
 local Config = require(script.Parent.Config)
 local PetData = require(script.Parent.PetData)
 local Rewards = require(script.Parent.Rewards)
+local TowerData = require(script.Parent.TowerData)
 
 local Stats = {}
 
 -- Slots de mascotas equipables.
+-- Ventajas permanentes de la Torre (se derivan del nivel maximo completado; datos sin World = sin ventajas).
+local function tower(data)
+	local world = data.World
+	local t = world and world.Tower
+	return TowerData.Permanent(t and t.Level or 0)
+end
+
 function Stats.MaxSlots(data): number
-	return Config.Slots.Base + (data.ExtraSlots or 0)
+	return Config.Slots.Base + (data.ExtraSlots or 0) + tower(data).Slots
 end
 
 -- Multiplicador total de las mascotas equipadas: 1 + suma de bonus.
@@ -26,20 +34,25 @@ end
 
 -- Multiplicador de monedas por Game Pass (Monedas dobles).
 function Stats.CoinMultiplier(data): number
+	local base = 1
 	if data.Passes and data.Passes.DoubleCoins == true then
-		return 2
+		base = 2
 	end
-	return 1
+	return base * (1 + tower(data).CoinPct / 100)
 end
 
 -- Alcance de recogida en studs.
 function Stats.PickupRadius(data): number
-	return Config.Collect.BaseRadius + Config.Collect.MagnetRadiusPerLevel * (data.Upgrades.Magnet or 0)
+	return Config.Collect.BaseRadius
+		+ Config.Collect.MagnetRadiusPerLevel * (data.Upgrades.Magnet or 0)
+		+ tower(data).Magnet
 end
 
 -- Velocidad de caminar.
 function Stats.WalkSpeed(data): number
-	return Config.BaseWalkSpeed + Config.Upgrades.Speed.WalkSpeedPerLevel * (data.Upgrades.Speed or 0)
+	return Config.BaseWalkSpeed
+		+ Config.Upgrades.Speed.WalkSpeedPerLevel * (data.Upgrades.Speed or 0)
+		+ tower(data).Speed
 end
 
 -- Cuántas copias de una mascota hay equipadas.

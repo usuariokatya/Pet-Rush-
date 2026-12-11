@@ -223,6 +223,8 @@ modules.Config = Config
 local PetData = load("shared/PetData.luau")
 modules.PetData = PetData
 modules.Rewards = load("shared/Rewards.luau")
+modules.TowerData = load("shared/TowerData.luau")
+modules.TowerRules = load("shared/TowerRules.luau")
 local Stats = load("shared/Stats.luau")
 modules.Stats = Stats
 modules.Monetization = load("shared/Monetization.luau")
@@ -284,6 +286,11 @@ local Guard = load("server/Guard.luau", serverModules)
 serverModules.Guard = Guard
 local Engagement = load("server/Engagement.luau", serverModules)
 serverModules.Engagement = Engagement
+serverModules.Boosts = {
+	PerkAmount = function()
+		return 0
+	end,
+} -- las ventajas temporales se prueban en tower_server_test
 local Characters = load("server/Characters.luau", serverModules)
 serverModules.Characters = Characters
 local Pets = load("server/Pets.luau", serverModules)
@@ -368,6 +375,13 @@ wd.World.Parkour.Best = 30
 wd.World.Train.Day = 20800
 wd.World.Train.Trips = 3
 wd.World.Train.LastReward = 1700000500
+check(
+	"perfil nuevo tiene World.Tower a cero",
+	wd.World.Tower ~= nil and wd.World.Tower.Level == 0 and next(wd.World.Tower.Times) == nil
+)
+wd.World.Tower.Level = 10
+wd.World.Tower.Times["3"] = 41.5
+wd.World.Tower.Last["3"] = 1700000600
 check("perfil nuevo tiene World.Train a cero", PlayerData.Get(alice2).World.Train ~= nil)
 PlayerData.MarkDirty(alice2)
 check("Save con World ok", PlayerData.Save(alice2, true) == true)
@@ -386,6 +400,18 @@ check(
 )
 local wsnap = PlayerData.Snapshot(alice2).World
 check("la instantanea resume el mundo", wsnap.Played == 90 and wsnap.EggsFound == 1 and wsnap.ParkourBest == 30)
+check(
+	"el DataStore guarda la torre (claves de texto)",
+	saved.Tower.Level == 10 and saved.Tower.Times["3"] == 41.5 and saved.Tower.Last["3"] == 1700000600
+)
+check(
+	"la instantanea incluye la torre",
+	wsnap.TowerLevel == 10 and wsnap.TowerTimes["3"] == 41.5 and wsnap.TowerLast["3"] == 1700000600
+)
+check(
+	"el nivel 10 de la torre da +1 hueco de mascota",
+	PlayerData.Snapshot(alice2).MaxSlots == Stats.MaxSlots({ ExtraSlots = PlayerData.Get(alice2).ExtraSlots }) + 1
+)
 
 -- Datos corruptos.
 print("== Datos corruptos ==")
@@ -404,6 +430,7 @@ backing["Player_2"] = {
 		Eggs = { HuevoFalso = 1, HuevoBosque = 99999999999999 },
 		Parkour = { Best = 999999 },
 		Train = { Day = "x", Trips = 99999, LastReward = -4 },
+		Tower = { Level = 9999, Times = { ["2"] = -5, ["20"] = 7, [4] = 9 }, Last = "x", Day = -1, TempToday = 1e9 },
 	},
 }
 local bob = makePlayer(2, "Bob")
@@ -556,6 +583,16 @@ check(
 )
 check("World: parkour acotado al maximo", bw.Parkour.Best == 400)
 check("World: tren corrupto acotado", bw.Train.Day == 0 and bw.Train.Trips == 1000 and bw.Train.LastReward == 0)
+check(
+	"World: torre corrupta acotada (nivel max 15, tiempos sanos, sin claves numericas)",
+	bw.Tower.Level == 15
+		and bw.Tower.Times["2"] == nil
+		and bw.Tower.Times["20"] == nil
+		and bw.Tower.Times[4] == nil
+		and next(bw.Tower.Last) == nil
+		and bw.Tower.Day == 0
+		and bw.Tower.TempToday == 1000
+)
 
 print("== Preferencias de música ==")
 check("por defecto la música está activa", snap.Music ~= nil and snap.Music.Muted == false)
