@@ -2,8 +2,13 @@
 import bpy
 import os
 
-OUTPUT_DIR = "/Users/katya/Roblox Juego/PetRush/assets/blender/exports/"
-PREVIEW_DIR = "/Users/katya/Roblox Juego/PetRush/assets/blender/previews/"
+# Rutas relativas a este script (no dependen del usuario ni del sistema)
+try:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+except NameError:  # p. ej. si se pega en la consola de Blender
+    BASE_DIR = os.getcwd()
+OUTPUT_DIR = os.path.join(BASE_DIR, "exports") + os.sep
+PREVIEW_DIR = os.path.join(BASE_DIR, "previews") + os.sep
 
 COLORS = {
     "naranja": (1.0, 0.478, 0.098, 1.0),

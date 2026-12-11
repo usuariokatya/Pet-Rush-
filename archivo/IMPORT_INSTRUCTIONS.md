@@ -4,14 +4,14 @@
 - **MCP Connectado**: Sí (Studio ID: d1792ff2-50e3-4ba3-a6ae-b943707cf59e)
 - **Lugar**: "Lugar de katya_1902: 10222026_1"
 - **Modo**: Edit
-- **Archivos Locales**: 17 archivos Luau creados en /Users/katya/Roblox Juego/PetRush/
+- **Archivos Locales**: 17 archivos Luau creados en PetRush/
 - **Objetivo**: Construir prototipo jugable Paso a paso
 
 ## Método Recomendado: Usar Rojo
 
 ### Paso 1: Instalar Rojo
 ```bash
-cd /Users/katya/Roblox\ Juego/PetRush
+cd PetRush
 cargo install rojo
 # O: descarga desde https://github.com/ROBLOX/rojo
 ```
@@ -57,7 +57,7 @@ Si no usas Rojo, sigue estos pasos:
 En Studio, en `ServerScriptService`:
 1. Crea carpeta `PetRushSystem`
 2. Crea subcarpeta `Systems/`
-3. Copia estos archivos desde `/Users/katya/Roblox Juego/PetRush/ServerScriptService/Systems/`:
+3. Copia estos archivos desde `PetRush/ServerScriptService/Systems/`:
    - `Main.server.luau`
    - `PlayerData.server.luau`
    - `Collectibles.server.luau`
@@ -168,7 +168,7 @@ Después de importar con Rojo o manualmente, verifica:
 
 ## Conservando Archivos Locales
 
-Los archivos en `/Users/katya/Roblox Juego/PetRush/` están alineados y listos. Cuando importes usando Rojo:
+Los archivos en `PetRush/` están alineados y listos. Cuando importes usando Rojo:
 - `rojo sync` mantendrá ambos en sincronización
 - Los cambios en Studio se reflejarán en los archivos locales
 - Los cambios en archivos locales se reflejarán en Studio al sincronizar

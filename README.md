@@ -56,7 +56,7 @@ Implementado en `PetRush2/src/server/MapBuilder.luau` (solo visual, sin tocar l√
 ## Generar el build
 
 ```bash
-cd "/Users/katya/Roblox Juegos PetRush/PetRush-hito1-extracted/Pet-Rush-"
+cd Pet-Rush-   # la carpeta donde clonaste o descomprimiste el repo
 rojo build PetRush2/default.project.json -o build/PetRush-Navidad-2.0.0-h3.rbxl
 ```
 

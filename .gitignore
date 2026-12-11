@@ -34,3 +34,7 @@ PetRush2/tests/harness/Cargo.lock
 
 # Asset sources (downloaded packs, large)
 PetRush2/assets/blender/incoming/
+
+# Python
+__pycache__/
+*.pyc
