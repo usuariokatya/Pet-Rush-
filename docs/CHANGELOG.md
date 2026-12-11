@@ -93,3 +93,9 @@ Estado: **código escrito y probado con los tests fuera de Roblox (logic 88, con
 - Revisar rendimiento visual en Play (cantidad de luces/partículas) y ajustar si hace falta.
 - Decidir si se añade música: solo con ID verificado y anotado en `ASSETS_LICENSES.md`.
 - Merge a `main` solo cuando el usuario confirme que el diseño le gusta.
+
+## Limpieza de diciembre 2026
+- Se eliminó la carpeta `archivo/` (prototipo anterior, de Halloween) y `opencode.json`. Siguen en el historial de git.
+- Se retiraron los modelos sueltos de *KayKit : Holiday Bits*, sus previews y los scripts de Blender que los generaban,
+  porque el juego ya no los usa. `ASSETS_LICENSES.md` está actualizado.
+- Se reescribió el README y se borró `docs/RAMAS.md`.
