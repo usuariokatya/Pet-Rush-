@@ -2,6 +2,8 @@
 -- Configuración global de Pet Rush!. Todo lo "balanceable" vive aquí.
 -- Se usa tanto en servidor (validación) como en cliente (mostrar precios).
 
+local Theme = require(script.Parent.Theme)
+
 local Config = {}
 
 -- Guardado -------------------------------------------------------------
@@ -23,6 +25,7 @@ Config.Collect = {
 	RespawnMin = 6, -- segundos
 	RespawnMax = 10,
 	TickSeconds = 0.1, -- frecuencia del bucle de recogida del servidor
+	Height = 2.4, -- altura (studs) a la que flotan los coleccionables
 }
 
 -- Combo: recoger seguido sube un multiplicador temporal.
@@ -86,39 +89,46 @@ Config.Slots = {
 
 -- Zonas ------------------------------------------------------------------
 -- Cost = monedas para desbloquear de forma permanente.
+-- Spawn = área donde aparecen monedas y caramelos: un anillo de radio Min..Max
+--         alrededor de (Center + Offset). Está elegida para que NUNCA caiga dentro
+--         de árboles, casas, taller ni farolas (lo comprueba tests/map_test.luau).
+-- Entrance = dónde cuelga el cartel con el nombre de la zona.
 Config.Zones = {
 	{
-		Id = "Meadow",
-		Name = "Pradera",
+		Id = "Plaza",
+		Name = "Plaza Navideña",
 		RequiredLevel = 1,
 		Cost = 0,
 		Multiplier = 1,
 		Center = Vector3.new(0, 0, 0),
-		Radius = 70,
-		GroundColor = Color3.fromRGB(126, 211, 103),
-		TreeColor = Color3.fromRGB(70, 160, 70),
+		Radius = 75,
+		GroundColor = Theme.Colors.Snow,
+		Spawn = { OffsetX = 0, OffsetZ = 0, Min = 30, Max = 60 },
+		Entrance = Vector3.new(0, 17, 68),
 	},
 	{
-		Id = "SweetForest",
-		Name = "Bosque Dulce",
+		Id = "Lago",
+		Name = "Lago Helado",
 		RequiredLevel = 5,
 		Cost = 500,
 		Multiplier = 1.5,
-		Center = Vector3.new(190, 0, 0),
-		Radius = 55,
-		GroundColor = Color3.fromRGB(255, 160, 200),
-		TreeColor = Color3.fromRGB(255, 105, 160),
+		Center = Vector3.new(200, 0, 0),
+		Radius = 60,
+		GroundColor = Theme.Colors.SnowShade,
+		Spawn = { OffsetX = 0, OffsetZ = 0, Min = 0, Max = 34 },
+		Entrance = Vector3.new(136, 15, 0),
 	},
 	{
-		Id = "RainbowCave",
-		Name = "Cueva Arcoíris",
+		Id = "Taller",
+		Name = "Taller de Santa",
 		RequiredLevel = 10,
 		Cost = 2000,
 		Multiplier = 2,
-		Center = Vector3.new(-190, 0, 0),
-		Radius = 55,
-		GroundColor = Color3.fromRGB(150, 120, 240),
-		TreeColor = Color3.fromRGB(90, 200, 230),
+		Center = Vector3.new(-200, 0, 0),
+		Radius = 60,
+		GroundColor = Theme.Colors.Cream,
+		Spawn = { OffsetX = 0, OffsetZ = 18, Min = 0, Max = 28 },
+		Entrance = Vector3.new(-136, 15, 0),
 	},
 }
 
@@ -126,12 +136,26 @@ Config.ZoneById = {}
 for _, zone in ipairs(Config.Zones) do
 	Config.ZoneById[zone.Id] = zone
 end
-Config.StartingZone = "Meadow"
+Config.StartingZone = "Plaza"
+
+-- Punto aleatorio (uniforme en el anillo) donde puede aparecer un coleccionable.
+function Config.RandomSpawnPoint(zone, rng: Random): Vector3
+	local s = zone.Spawn
+	local minSq = s.Min * s.Min
+	local maxSq = s.Max * s.Max
+	local radius = math.sqrt(minSq + rng:NextNumber() * (maxSq - minSq))
+	local angle = rng:NextNumber() * math.pi * 2
+	return Vector3.new(
+		zone.Center.X + s.OffsetX + math.cos(angle) * radius,
+		Config.Collect.Height,
+		zone.Center.Z + s.OffsetZ + math.sin(angle) * radius
+	)
+end
 
 -- Mapa -------------------------------------------------------------------
 Config.Map = {
-	FloorSize = Vector3.new(560, 1, 300),
-	SpawnPosition = Vector3.new(0, 1, 0),
+	FloorSize = Vector3.new(600, 1, 320), -- x, grosor, z
+	SpawnPosition = Vector3.new(0, 1, 68), -- entrada de la Plaza, mirando al árbol
 }
 
 -- Sonidos: deja "" para silenciar. Pon aquí un rbxassetid://... propio
