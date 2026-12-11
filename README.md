@@ -8,6 +8,13 @@ herramientas de IA. Objetivo: publicarlo antes del 31 de diciembre de 2026.
 > "escrito" o "build generado" abajo está sin ver funcionando. Lo que sí se ha comprobado son las
 > pruebas automáticas fuera de Roblox (ver [Qué está probado](#qué-está-probado-y-qué-no)).
 
+## Novedades de la versión 2.0.0 (rama `mascotas-3d`)
+
+- **Música**: lista de reproducción de canciones originales, menú *Música* (siguiente, anterior, volumen, elegir canción) y preferencias guardadas. Ver [`docs/MUSICA.md`](docs/MUSICA.md).
+- **Caramelos** de cuatro formas con colores navideños y confeti al recogerlos.
+- **Mascotas 3D** cargadas desde Roblox (con bola de color de reserva) y visor al abrir huevos.
+- Menús sin recuadros blancos; compras con Robux reforzadas. Cumplimiento: [`docs/CUMPLIMIENTO.md`](docs/CUMPLIMIENTO.md). Cambios: [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
+
 ## Cómo se juega
 
 - Muévete por las tres zonas y recoge **monedas** y **caramelos**.

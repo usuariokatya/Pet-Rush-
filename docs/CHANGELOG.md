@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.0.0-final] - rama `mascotas-3d` (2026-12-11)
+
+Estado: **código escrito y probado con los tests fuera de Roblox (logic 88, content 187, map 23) + StyLua; build generado; NO probado en Studio Play.**
+
+### Añadido
+- **Música**: lista de reproducción (`src/shared/MusicTracks.luau`, 5 canciones originales + 5 huecos `TODO`), lógica pura probada
+  (`MusicPlaylist.luau`), reproductor robusto (vigilante, reintento si una canción falla, nunca la misma dos veces seguidas),
+  menú **Música** (`MusicPanel.luau`: anterior/siguiente/silenciar/volumen/elegir canción) y **preferencias guardadas** en el
+  perfil (`Engage("SetMusic")`, validado en el servidor). 4 canciones nuevas generadas por `tools/generar_musica.py`.
+- **Caramelos** de 4 formas (envuelto, gominola, piruleta en espiral, bastón) con colores navideños brillantes; confeti y destellos al recogerlos.
+- **PetView**: la ventana al abrir un huevo muestra el modelo 3D (o círculo de color con "Cargando..."), con `warn()` una vez por mascota sin modelo.
+- `tools/revisar_glifos.py`: detecta símbolos que Roblox dibuja como recuadro blanco.
+- `docs/CUMPLIMIENTO.md`, `docs/MEJORAS_MASCOTAS.md`; `docs/MUSICA.md` reescrito.
+- Mascotas 3D reales (ModelLoader + AssetIds), `tools/subir_assets.py` (subida con Open Cloud), `AssetIds.luau` con los 29 modelos y la música ya subidos.
+
+### Cambiado
+- Quitados símbolos no soportados por la fuente de Roblox (⚙ ⚡ ✨ ❄ ❓ ⭐ 🪙 🥚 🗺 …) en menús y tienda: era la causa de los **recuadros blancos**.
+- `ProcessReceipt`: reintenta el guardado y captura errores (solo confirma la compra si está guardada).
+- Los caramelos ya no usan soldaduras: las piezas guardan su posición (`Offset`) y el cliente las mueve con el giro.
+
+### Pendiente (lo tienes que hacer tú)
+- Subir las 4 canciones nuevas con `subir_assets.py --musica` y esperar a que Roblox las apruebe.
+- Crear Game Passes y Developer Products y pegar los IDs (`src/shared/Monetization.luau`).
+- Probar todo en Studio Play; rellenar el cuestionario de madurez; publicar.
+
+
 ## [Unreleased] - rama `modelos-musica` (2026-12-10)
 
 ### Añadido (assets/música, sin tocar lógica)
