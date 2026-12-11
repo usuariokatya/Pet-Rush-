@@ -21,6 +21,14 @@ function Stats.PetMultiplier(data): number
 	return total
 end
 
+-- Multiplicador de monedas por Game Pass (Monedas dobles).
+function Stats.CoinMultiplier(data): number
+	if data.Passes and data.Passes.DoubleCoins == true then
+		return 2
+	end
+	return 1
+end
+
 -- Alcance de recogida en studs.
 function Stats.PickupRadius(data): number
 	return Config.Collect.BaseRadius + Config.Collect.MagnetRadiusPerLevel * (data.Upgrades.Magnet or 0)

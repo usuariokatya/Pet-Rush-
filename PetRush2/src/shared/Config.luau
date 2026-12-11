@@ -8,7 +8,7 @@ local Config = {}
 
 -- Guardado -------------------------------------------------------------
 Config.DataStoreName = "PetRush_v1"
-Config.SchemaVersion = 1
+Config.SchemaVersion = 2
 Config.AutosaveSeconds = 60
 Config.LoadRetries = 3
 

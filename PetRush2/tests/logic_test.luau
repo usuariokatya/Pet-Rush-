@@ -224,6 +224,7 @@ local PetData = load("shared/PetData.luau")
 modules.PetData = PetData
 local Stats = load("shared/Stats.luau")
 modules.Stats = Stats
+modules.Monetization = load("shared/Monetization.luau")
 modules.Remotes = Remotes
 Config.RemoteCooldown = 0 -- los tests disparan peticiones seguidas
 
@@ -297,6 +298,9 @@ local function makePlayer(userId, name)
 	p.attributes = {}
 	p.SetAttribute = function(self, key, value)
 		self.attributes[key] = value
+	end
+	p.GetAttribute = function(self, key)
+		return self.attributes[key]
 	end
 	return p
 end
