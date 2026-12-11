@@ -10,6 +10,7 @@ local Remotes = require(Shared:WaitForChild("Remotes"))
 
 local Feedback = require(script.Parent.Feedback)
 local HUD = require(script.Parent.HUD)
+local PetView = require(script.Parent.PetView)
 local UI = require(script.Parent.UI)
 
 local Hatch = {}
@@ -56,18 +57,17 @@ local function show(info)
 		Parent = frame,
 	})
 
-	local body = UI.Create("Frame", {
+	-- Mascota: modelo 3D si está disponible; si no, el círculo de color de siempre (sin recuadros en blanco).
+	local view = PetView.Create(frame, info.PetId, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0, 130),
 		Size = UDim2.fromOffset(20, 20),
-		BackgroundColor3 = pet.Color,
 		ZIndex = 51,
-		Parent = frame,
-	}, { UI.Corner(100), UI.Stroke(rarity.Color, 5) })
+	})
 	TweenService:Create(
-		body,
+		view,
 		TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-		{ Size = UDim2.fromOffset(120, 120) }
+		{ Size = UDim2.fromOffset(130, 130) }
 	):Play()
 
 	UI.Label({
