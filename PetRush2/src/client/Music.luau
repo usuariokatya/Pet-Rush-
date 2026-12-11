@@ -1,21 +1,54 @@
 -- Music.luau
--- Reproduce música en bucle aleatorio (solo IDs verificados). Pensado para público infantil.
--- No incluye IDs por defecto: hay que configurar Music.TrackIds con IDs verificados.
+-- Música de fondo en bucle aleatorio, con silencio y fundidos suaves. Pensada para público infantil.
+-- La lista de pistas está VACÍA a propósito: solo se añaden IDs que Katya haya elegido y verificado
+-- (ver docs/MUSICA.md). Mientras esté vacía, el juego no suena y los menús muestran "pendiente".
 
 local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 
 local Music = {}
 
--- Rellena esta lista con IDs verificados (rbxassetid://...). Ejemplo:
--- Music.TrackIds = { "rbxassetid://1234567890" }
-Music.TrackIds = {} :: { string }
+-- Cada pista: { Name = "Nombre visible", Id = 123456789, Volume = 0.8 }
+--   Id     = número del asset de audio (0 o ausente = pista ignorada).
+--   Volume = multiplicador relativo (0..1) para igualar pistas que suenan más fuertes que otras.
+-- Ejemplo (NO es un ID real, no lo uses):
+--   { Name = "Villancico suave", Id = 0, Volume = 0.8 },
+Music.Tracks = {} :: { { Name: string, Id: number, Volume: number? } }
 
-Music.DefaultVolume = 0.25
+Music.FadeSeconds = 1.5
+Music.DefaultVolume = 0.25 -- volumen general elegido por el jugador (0..1)
 Music.Enabled = true
 
 local sound: Sound? = nil
 local currentIndex = 0
+local currentTween: Tween? = nil
 local rng = Random.new()
+
+-- Pistas válidas (con Id numérico > 0).
+function Music.PlayableTracks()
+	local list = {}
+	for _, track in Music.Tracks do
+		if type(track.Id) == "number" and track.Id > 0 then
+			table.insert(list, track)
+		end
+	end
+	return list
+end
+
+function Music.HasTracks(): boolean
+	return #Music.PlayableTracks() > 0
+end
+
+-- true mientras Katya no haya añadido ninguna pista verificada.
+function Music.IsPending(): boolean
+	return not Music.HasTracks()
+end
+
+function Music.CurrentName(): string?
+	local list = Music.PlayableTracks()
+	local track = list[currentIndex]
+	return if track then track.Name else nil
+end
 
 local function getSound(): Sound
 	if sound and sound.Parent then
@@ -24,7 +57,7 @@ local function getSound(): Sound
 	local s = Instance.new("Sound")
 	s.Name = "PetRushMusic"
 	s.Looped = false
-	s.Volume = Music.DefaultVolume
+	s.Volume = 0
 	s.RollOffMaxDistance = 0
 	s.RollOffMinDistance = 0
 	s.Archivable = false
@@ -33,8 +66,36 @@ local function getSound(): Sound
 	return s
 end
 
-local function pickNextIndex(): number?
-	local n = #Music.TrackIds
+local function targetVolume(track): number
+	if not Music.Enabled then
+		return 0
+	end
+	return Music.DefaultVolume * (track and track.Volume or 1)
+end
+
+local function fadeTo(s: Sound, volume: number, seconds: number, onDone: (() -> ())?)
+	if currentTween then
+		currentTween:Cancel()
+		currentTween = nil
+	end
+	if seconds <= 0 then
+		s.Volume = volume
+		if onDone then
+			onDone()
+		end
+		return
+	end
+	local tween = TweenService:Create(s, TweenInfo.new(seconds, Enum.EasingStyle.Sine), { Volume = volume })
+	currentTween = tween
+	tween.Completed:Connect(function(state)
+		if state == Enum.PlaybackState.Completed and onDone then
+			onDone()
+		end
+	end)
+	tween:Play()
+end
+
+local function pickNextIndex(n: number): number?
 	if n == 0 then
 		return nil
 	end
@@ -54,36 +115,43 @@ local function pickNextIndex(): number?
 end
 
 function Music.PlayNext()
-	local index = pickNextIndex()
+	local list = Music.PlayableTracks()
+	local index = pickNextIndex(#list)
 	if not index then
 		return
 	end
 	currentIndex = index
+	local track = list[index]
 	local s = getSound()
-	s.SoundId = Music.TrackIds[index]
-	s.Volume = if Music.Enabled then Music.DefaultVolume else 0
-	if Music.Enabled then
-		s:Play()
-	else
-		s:Stop()
-	end
+	s.SoundId = "rbxassetid://" .. tostring(track.Id)
+	s.Volume = 0
+	s:Play()
+	fadeTo(s, targetVolume(track), Music.FadeSeconds, nil)
 end
 
 function Music.SetEnabled(enabled: boolean)
 	Music.Enabled = enabled
+	if not Music.HasTracks() then
+		return
+	end
 	local s = getSound()
+	local track = Music.PlayableTracks()[currentIndex]
 	if enabled then
-		s.Volume = Music.DefaultVolume
-		if #Music.TrackIds > 0 then
-			if s.SoundId == "" then
-				Music.PlayNext()
-			elseif not s.IsPlaying then
+		if s.SoundId == "" then
+			Music.PlayNext()
+			return
+		end
+		if not s.IsPlaying then
+			s:Resume()
+			if not s.IsPlaying then
 				s:Play()
 			end
 		end
+		fadeTo(s, targetVolume(track), Music.FadeSeconds * 0.5, nil)
 	else
-		s.Volume = 0
-		s:Pause()
+		fadeTo(s, 0, Music.FadeSeconds * 0.5, function()
+			s:Pause()
+		end)
 	end
 end
 
@@ -102,21 +170,32 @@ end
 
 function Music.SetVolume(volume: number)
 	Music.DefaultVolume = math.clamp(volume, 0, 1)
+	if not Music.HasTracks() then
+		return
+	end
 	local s = getSound()
 	if Music.Enabled then
-		s.Volume = Music.DefaultVolume
+		s.Volume = targetVolume(Music.PlayableTracks()[currentIndex])
 	end
+end
+
+-- Texto corto para menús: dice qué pasa con la música sin mentir.
+function Music.StatusText(): string
+	if Music.IsPending() then
+		return "Música pendiente de configurar"
+	end
+	return if Music.Enabled then "Música activada" else "Música silenciada"
 end
 
 function Music.Start()
 	local s = getSound()
 	s.Ended:Connect(function()
-		if Music.Enabled and #Music.TrackIds > 0 then
+		if Music.Enabled and Music.HasTracks() then
 			Music.PlayNext()
 		end
 	end)
-	-- No reproduce nada si no hay IDs verificados configurados.
-	if Music.Enabled and #Music.TrackIds > 0 then
+	-- Sin pistas verificadas no suena nada.
+	if Music.Enabled and Music.HasTracks() then
 		Music.PlayNext()
 	end
 end

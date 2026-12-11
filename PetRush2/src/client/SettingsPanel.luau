@@ -95,8 +95,7 @@ local function render()
 
 	-- Música
 	order += 1
-	local music =
-		row(order, "🎵 Música", "Se silencia o se activa. Si aún no hay canciones configuradas, no suena nada.")
+	local music = row(order, "🎵 Música", Music.StatusText() .. ". Se silencia o se activa cuando quieras.")
 	button(music, if Music.IsEnabled() then "Silenciar" else "Activar", -8, 100, UI.Colors.Accent, function()
 		Music.Toggle()
 		render()

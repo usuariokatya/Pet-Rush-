@@ -172,14 +172,18 @@ local function build(gui: ScreenGui)
 		Parent = gui,
 	})
 	local function refreshMusicButton()
-		musicButton.Text = if Music.IsEnabled() then "🔊 Música: ON" else "🔇 Música: OFF"
+		if Music.IsPending() then
+			musicButton.Text = "🎵 Música: pendiente"
+		else
+			musicButton.Text = if Music.IsEnabled() then "🔊 Música: ON" else "🔇 Música: OFF"
+		end
 	end
 	refreshMusicButton()
 	musicButton.Activated:Connect(function()
 		Music.Toggle()
 		refreshMusicButton()
-		if Music.IsEnabled() and #Music.TrackIds == 0 then
-			HUD.Toast("Música no configurada (faltan IDs verificados).", "warn")
+		if Music.IsPending() then
+			HUD.Toast("Aún no hay canciones añadidas al juego.", "warn")
 		end
 	end)
 
