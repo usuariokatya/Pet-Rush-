@@ -116,8 +116,11 @@ subir normalmente). Para un juego infantil sin premios de valor es un nivel razo
 - **En la isla:** la entrada de la Torre (pad dorado con haz de luz, aviso "Subir a la Torre") está en (1500, 6); el cartel mira hacia la llegada.
 - **Vuelta:** portal naranja "VOLVER A LA PLAZA" en (1474, 36); te deja en la Plaza, junto al arco de entrada.
 - El servidor comprueba la distancia al portal (18 studs), que estés vivo y que no estés en una carrera; subir a un nivel solo funciona desde la entrada de la isla. Si alguien cayera al vacío de la isla sin estar en una carrera, el servidor lo devuelve a la llegada. El progreso (`World.Tower`) no cambia.
-- **Decoracion** (`shared/IslaData.luau`, construida en `MapBuilder/Torre.luau`): 6 farolas calidas junto al camino de la llegada, 4 lamparas que cambian de color (`client/IslaLuces.luau`, hora compartida) y 12 regalos grandes solo decorativos. Presupuesto: 10 luces reales. Para anadir algo, apuntarlo en `IslaData` y pasar `isla_test` y `map_test` (no debe tapar caminos, carteles ni avisos).
+- **Decoracion** (`shared/IslaData.luau`, construida en `MapBuilder/Torre.luau`): 2 farolas calidas junto al camino de la llegada, 1 lampara que cambia de color (`client/IslaLuces.luau`, hora compartida), 2 casitas, bancos, munecos y 6 regalos solo decorativos. Presupuesto: 3 luces reales. Para anadir algo, apuntarlo en `IslaData` y pasar `isla_test` y `map_test` (no debe tapar caminos, carteles ni avisos).
 - Coordenadas reservadas para lo que viene (`MapFeatures.Reserved`): arena de batalla Y 1200 / Z -2400 e isla tycoon Y 1800 / Z 2400; la isla de la Torre está a más de 2.800 studs de las dos y su cima (y ≈ 620) queda mucho más abajo.
+
+- **Camino de Dulces (mundo 1, niveles 1 a 3):** espiral de 92 plataformas alrededor de la montana dulce (centro (1500, -22), generada por `shared/TowerPath.luau`, construida por `MapBuilder/Torre.luau`). Dificultad media (huecos 3,5 a 6, plataformas 6,5 a 5,4); la curva de los 15 niveles esta en `TowerPath.Curve`. Descansos con banco cada 6 o 7 saltos; la caida se mide 9 studs bajo el ultimo descanso. Los niveles 4 a 15 siguen siendo salas con red hasta que se rehagan (mundos 2 a 5).
+- Decoracion actualizada: 2 casitas del Lago, bancos, munecos, 6 regalos y 3 luces (ver `IslaData`).
 
 **Cómo se juega**
 1. En la entrada aparece el aviso "Subir a la Torre" (o el botón **Torre** del menú). Se abre un panel con los 15 niveles: nombre, mecánica, ventaja, mejor tiempo y botón **Ir** (los niveles no desbloqueados salen apagados).

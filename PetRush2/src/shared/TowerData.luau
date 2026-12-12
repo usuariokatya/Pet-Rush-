@@ -8,6 +8,8 @@
 -- Ninguna ventaja se compra con Robux. El texto va sin simbolos raros (tools/revisar_glifos.py).
 -- Los puntos son tablas { X, Y, Z }.
 
+local TowerPath = require(script.Parent.TowerPath)
+
 local TowerData = {}
 
 TowerData.Levels = 15
@@ -61,7 +63,7 @@ TowerData.Info = {
 	{
 		Name = "Colina de Caramelo",
 		Theme = "caramelo",
-		Mechanic = "Plataformas fijas anchas",
+		Mechanic = "Camino de caramelo con trampolines",
 		Difficulty = 1,
 		Perk = { Type = "Boost", Mult = 2, Seconds = 120 },
 		Color = { 255, 170, 190 },
@@ -70,7 +72,7 @@ TowerData.Info = {
 	{
 		Name = "Pasos de Piruleta",
 		Theme = "piruletas",
-		Mechanic = "Plataformas redondas pequenas",
+		Mechanic = "Piruletas redondas, hielo, cintas y vaivenes",
 		Difficulty = 1,
 		Perk = { Type = "Coins", Pct = 2 },
 		Color = { 255, 140, 200 },
@@ -79,7 +81,7 @@ TowerData.Info = {
 	{
 		Name = "Patio de Nieve",
 		Theme = "nieve",
-		Mechanic = "Trampolines de nieve",
+		Mechanic = "Jefe del mundo 1: plataformas que se hunden y aparecen, giros",
 		Difficulty = 2,
 		Perk = { Type = "Boost", Mult = 2, Seconds = 180 },
 		Color = { 235, 245, 255 },
@@ -267,6 +269,11 @@ function TowerData.Layout(level: number)
 	if cached then
 		return cached
 	end
+	if level >= 1 and level <= TowerPath.Built then
+		local generated = TowerPath.Generate(level, TowerData)
+		cache[level] = generated
+		return generated
+	end
 	local info = TowerData.Info[level]
 	local mix = MIX[level]
 	assert(info and mix, "nivel no valido: " .. tostring(level))
@@ -412,6 +419,15 @@ function TowerData.Layout(level: number)
 	}
 	cache[level] = layout
 	return layout
+end
+
+-- Altura por debajo de la cual se considera una caida: en el camino, 9 studs bajo el ultimo punto de descanso;
+-- en las salas antiguas, bajo la red de seguridad.
+function TowerData.FallBelowY(layout, cp: number): number
+	if layout.Path then
+		return layout.FallY[cp] or layout.FallY[0]
+	end
+	return layout.Base - TowerData.FallBelow
 end
 
 -- Funciones del tiempo (t = workspace:GetServerTimeNow()) -------------------------------------------------------

@@ -223,6 +223,7 @@ modules.Config = Config
 local PetData = load("shared/PetData.luau")
 modules.PetData = PetData
 modules.Rewards = load("shared/Rewards.luau")
+modules.TowerPath = load("shared/TowerPath.luau")
 modules.TowerData = load("shared/TowerData.luau")
 modules.TowerRules = load("shared/TowerRules.luau")
 modules.HudGroups = load("shared/HudGroups.luau")

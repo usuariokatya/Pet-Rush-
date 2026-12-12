@@ -17,6 +17,8 @@ require = function(m)
 	return m
 end
 script = { Parent = {} }
+local TP = loadmod("shared/TowerPath.luau")()
+script = { Parent = { TowerPath = TP } }
 local I = loadmod("shared/IslaData.luau")()
 local T = loadmod("shared/TowerData.luau")()
 local MapClear = loadmod("shared/MapClear.luau")()
@@ -31,9 +33,9 @@ local function segDist(px, pz, ax, az, bx, bz)
 end
 
 print("== Luces ==")
-check("6 farolas calidas y 4 lamparas de color", #I.WarmLamps == 6 and #I.ColorLamps == 4)
-check("luces nuevas <= presupuesto (10)", #I.WarmLamps + #I.ColorLamps <= I.LightBudget)
-check("presupuesto de luces razonable (<= 10)", I.LightBudget <= 10)
+check("2 farolas calidas y 1 lampara de color (el minimo)", #I.WarmLamps == 2 and #I.ColorLamps == 1)
+check("luces nuevas <= presupuesto (3)", #I.WarmLamps + #I.ColorLamps <= I.LightBudget)
+check("presupuesto de luces minimo (<= 3)", I.LightBudget <= 3)
 check("alturas de farola y lampara razonables", I.WarmLampHeight >= 7 and I.ColorLampHeight >= 5)
 
 -- posiciones relativas al centro de la isla
@@ -51,6 +53,15 @@ for i, p in ipairs(I.ColorLamps) do
 end
 for i, g in ipairs(I.Gifts) do
 	table.insert(items, { Name = "regalo" .. i, X = g[1], Z = g[2], R = I.GiftRadius(g[3]) })
+end
+for i, h in ipairs(I.Houses) do
+	table.insert(items, { Name = "casita" .. i, X = h[1], Z = h[2], R = I.HouseRadius })
+end
+for i, b in ipairs(I.Benches) do
+	table.insert(items, { Name = "banco" .. i, X = b[1], Z = b[2], R = 3.4 })
+end
+for i, sn in ipairs(I.Snowmen) do
+	table.insert(items, { Name = "muneco" .. i, X = sn[1], Z = sn[2], R = 2 })
 end
 
 print("== Colocacion ==")
@@ -95,15 +106,36 @@ for i = 1, #items do
 end
 check("las piezas no se pisan entre si (separacion >= 1)", worst >= 1, worst)
 
+print("== Estilo de la ciudad y montana ==")
+do
+	local TPm = TP.Mountain
+	check("2 casitas, 2 bancos y 2 munecos", #I.Houses == 2 and #I.Benches == 2 and #I.Snowmen == 2)
+	check(
+		"los estilos de casita existen (1 a 6)",
+		(function()
+			for _, h in ipairs(I.Houses) do
+				if h[3] < 1 or h[3] > 6 then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	local ring = TPm.Radius + TPm.Wiggle + 6 -- hasta donde llega el camino (con sus plataformas)
+	for _, it in ipairs(items) do
+		check("no invade la montana ni el camino: " .. it.Name, dist(it.X, it.Z, TPm.X, TPm.Z) > ring + it.R)
+	end
+end
+
 print("== Regalos ==")
 check(
-	"hay al menos 10 regalos y todos grandes (4 a 7 studs de lado)",
+	"hay 6 regalos del tamano de los del Taller (3,5 a 5,5 studs de lado)",
 	(function()
-		if #I.Gifts < 10 then
+		if #I.Gifts ~= 6 then
 			return false
 		end
 		for _, g in ipairs(I.Gifts) do
-			if g[3] < 4 or g[3] > 7 then
+			if g[3] < 3.5 or g[3] > 5.5 then
 				return false
 			end
 		end
@@ -147,7 +179,7 @@ check(
 				table.insert(centers, g)
 			end
 		end
-		return #centers == 5
+		return #centers == 2
 	end)()
 )
 check("el radio de una caja es la mitad de su diagonal", math.abs(I.GiftRadius(10) - 7.072) < 0.01)

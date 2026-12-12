@@ -31,7 +31,7 @@ local STYLES = {
 	{ Wall = C.SnowShade, WallMat = M.Plastic, Roof = C.Brick },
 }
 
-local function buildHouse(folder: Instance, origin: CFrame, style)
+local function buildHouse(folder: Instance, origin: CFrame, style, lights: boolean?)
 	local W, D, H = 14, 11, 7.5
 	local ridge = Props.Gable(folder, origin, {
 		W = W,
@@ -100,7 +100,7 @@ local function buildHouse(folder: Instance, origin: CFrame, style)
 			M.Snow,
 			false
 		)
-		if x < 0 then
+		if x < 0 and lights ~= false then
 			Util.Light(pane, C.WarmLight, 20, 1.0)
 		end
 	end
@@ -121,6 +121,12 @@ local function buildHouse(folder: Instance, origin: CFrame, style)
 	local smokeSource =
 		Util.Part(folder, "Humo", Vector3.new(0.5, 0.5, 0.5), chimney * CFrame.new(0, 3.2, 0), C.Snow, nil, false, 1)
 	Props.Smoke(smokeSource)
+end
+
+-- Una casita igual que las del Lago, para otros sitios (la isla de la Torre). `lights = false` quita la luz de la
+-- ventana (el humo de la chimenea se queda). `styleIndex` 1..6 elige colores de pared y tejado.
+function Casitas.House(folder: Instance, origin: CFrame, styleIndex: number, lights: boolean?)
+	buildHouse(folder, origin, STYLES[(styleIndex - 1) % #STYLES + 1], lights)
 end
 
 function Casitas.Build(root: Instance)

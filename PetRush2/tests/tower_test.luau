@@ -40,6 +40,7 @@ modules.Theme = load("shared/Theme.luau")
 modules.Config = load("shared/Config.luau")
 modules.PetData = load("shared/PetData.luau")
 modules.Rewards = load("shared/Rewards.luau")
+modules.TowerPath = load("shared/TowerPath.luau")
 modules.TowerData = load("shared/TowerData.luau")
 modules.TowerRules = load("shared/TowerRules.luau")
 local TowerData, TowerRules = modules.TowerData, modules.TowerRules
@@ -53,6 +54,7 @@ local function dist(a, b)
 end
 
 local N = TowerData.Levels
+local LEGACY_HASH, PATH_HASH = 3297903237, 1217579628
 
 -- Datos --------------------------------------------------------------------------------------------------
 print("== Niveles ==")
@@ -131,7 +133,8 @@ do
 		print("  FALLO geometria: " .. msg)
 	end
 	local half = TowerData.RoomSize / 2
-	for n = 1, N do
+	local B = modules.TowerPath.Built
+	for n = B + 1, N do
 		local L = TowerData.Layout(n)
 		local ps = L.Platforms
 		if #ps ~= 16 then
@@ -193,7 +196,7 @@ do
 			bad("tiempo minimo / camino del nivel " .. n)
 		end
 	end
-	check("las 15 salas cumplen: 16 plataformas, huecos saltables, alturas y redes", allGood)
+	check("las salas antiguas (niveles 4 a 15) cumplen: 16 plataformas, huecos saltables, alturas y redes", allGood)
 
 	local function count(n, kind)
 		local c = 0
@@ -204,12 +207,6 @@ do
 		end
 		return c
 	end
-	check("nivel 1: todo fijo", count(1, "Fixed") == 16)
-	check(
-		"nivel 2: plataformas redondas",
-		TowerData.Layout(2).Platforms[3].Shape == "Round" and TowerData.Layout(2).Platforms[1].Shape == "Box"
-	)
-	check("nivel 3: 2 trampolines", count(3, "Trampoline") == 2)
 	check("nivel 4: todo hielo", TowerData.Layout(4).Platforms[5].Ice and TowerData.Layout(4).Platforms[1].Ice)
 	check("nivel 5: 4 cintas", count(5, "Conveyor") == 4)
 	check("nivel 6: 6 plataformas que se hunden", count(6, "Sink") == 6)
@@ -248,6 +245,307 @@ do
 	check("Layout es determinista (misma tabla en cache)", TowerData.Layout(7) == TowerData.Layout(7))
 end
 
+-- Camino de Dulces (mundo 1) -----------------------------------------------------------------------------------
+print("== Camino de Dulces ==")
+do
+	local TP = modules.TowerPath
+	local C = TP.Curve
+	check("la curva cubre los 15 niveles", #C == 15 and TP.Built == 3)
+	local mono = true
+	for n = 2, N do
+		local a, b = C[n - 1], C[n]
+		if
+			b.Size > a.Size
+			or b.GapMin < a.GapMin
+			or b.GapMax < a.GapMax
+			or b.CpEvery > a.CpEvery
+			or b.Platforms < a.Platforms
+			or (b.Window > 0 and a.Window > 0 and b.Window > a.Window)
+		then
+			mono = false
+			print("  no monotona en el nivel " .. n)
+		end
+	end
+	check("la dificultad solo sube: plataformas mas pequenas, huecos mayores, ventanas mas cortas, mas puntos", mono)
+	local harder = true
+	for n = 1, N do
+		-- el diseno antiguo: plataformas de 9,1 a 5,9 y huecos de 2,0 a 6,1 (separacion de 12 studs entre centros)
+		if C[n].Size >= TowerData.PlatformSize(n) or C[n].GapMin <= TowerData.Pitch - TowerData.PlatformSize(n) then
+			harder = false
+			print("  no mas dificil que antes en el nivel " .. n)
+		end
+	end
+	check("todos los niveles son mas dificiles que en el diseno antiguo (menor tamano, mayor hueco minimo)", harder)
+	check(
+		"mundos 1 y 2 medios (huecos <= 6,5), mundos 3 a 5 exigentes (huecos >= 6 y plataformas <= 4,6)",
+		(function()
+			for n = 1, 6 do
+				if C[n].GapMax > 6.5 then
+					return false
+				end
+			end
+			for n = 7, 15 do
+				if C[n].GapMin < 6 or C[n].Size > 4.6 then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	check(
+		"los jefes de mundo (3, 6, 9, 12, 15) tienen mas plataformas que su mundo",
+		(function()
+			for _, n in ipairs({ 3, 6, 9, 12, 15 }) do
+				if C[n].Platforms < C[n - 1].Platforms then
+					return false
+				end
+			end
+			return true
+		end)()
+	)
+	-- fisica del salto
+	check("alcance en llano 8,5 a 8,9 studs con velocidad 16", TP.Range(0) > 8.5 and TP.Range(0) < 8.9, TP.Range(0))
+	check("subir acorta el salto y la velocidad lo alarga", TP.Range(3) < TP.Range(1) and TP.Range(1, 20) > TP.Range(1))
+	check("sobre la altura maxima del salto no se llega", TP.Range(40) == 0)
+	local worstGap = 0
+	for n = 1, N do
+		worstGap = math.max(worstGap, C[n].GapMax)
+	end
+	check("ningun hueco del diseno pasa del 85% del alcance en llano", worstGap <= TP.Safety * TP.Range(0), worstGap)
+
+	-- recorrido del mundo 1: cada salto es posible (camino andable de verdad) y respeta la curva
+	local prevGoal = nil
+	local totalPlatforms = 0
+	for n = 1, TP.Built do
+		local L = TowerData.Layout(n)
+		local c = C[n]
+		local ps = L.Platforms
+		totalPlatforms += #ps
+		check(("nivel %d: %d plataformas segun la curva"):format(n, c.Platforms), #ps == c.Platforms)
+		check(
+			("nivel %d: salida, meta y descansos en su sitio"):format(n),
+			ps[1].Role == "Start" and ps[#ps].Role == "Goal" and L.Path == true and L.Net == nil
+		)
+		local cps = TP.CheckpointIndices(n)
+		check(("nivel %d: descansos cada %d saltos"):format(n, c.CpEvery), #cps >= 3 and #L.Checkpoints == #cps)
+		local lastIdx, maxJumps = 1, 0
+		for _, k in ipairs(cps) do
+			maxJumps = math.max(maxJumps, k - lastIdx)
+			lastIdx = k
+		end
+		maxJumps = math.max(maxJumps, #ps - lastIdx)
+		check(
+			("nivel %d: nunca mas de %d saltos seguidos sin descanso"):format(n, c.CpEvery + 3),
+			maxJumps <= c.CpEvery + 3,
+			maxJumps
+		)
+		local bad = nil
+		for i = 1, #ps do
+			local p = ps[i]
+			if p.Role ~= "Normal" and p.Kind ~= "Fixed" then
+				bad = bad or ("mecanica en descanso " .. i)
+			end
+			if p.Role == "Normal" and p.Kind ~= "Trampoline" and p.SX < 4.5 then
+				bad = bad or ("plataforma pequena " .. i)
+			end
+			if prevGoal == nil and i == 1 then
+				prevGoal = p
+			end
+		end
+		check(("nivel %d: sin mecanicas en salida, descansos y meta"):format(n), bad == nil, bad)
+		local walkBad = nil
+		local maxGap, minGap, maxRise = 0, 99, 0
+		local seq = {}
+		if n > 1 then
+			table.insert(seq, TowerData.Layout(n - 1).Goal)
+		end
+		for _, p in ipairs(ps) do
+			table.insert(seq, p)
+		end
+		for i = 2, #seq do
+			local a, b = seq[i - 1], seq[i]
+			local rise = b.Y - a.Y
+			local gap = TP.WorstGap(a, b)
+			local lim
+			if a.Kind == "Trampoline" then
+				lim = TP.Safety * TP.BounceRange(rise, TowerData.BounceSpeed)
+				if rise < TP.TrampolineRise - 0.01 or rise > TP.TrampolineRise + TP.MaxRise then
+					walkBad = walkBad or ("tras trampolin sube " .. rise)
+				end
+			else
+				lim = TP.Safety * TP.Range(rise)
+				if rise < -0.001 or rise > TP.MaxRise then
+					walkBad = walkBad or ("sube " .. rise .. " en el salto " .. i)
+				end
+				maxRise = math.max(maxRise, rise)
+			end
+			if gap > lim then
+				walkBad = walkBad or ("salto imposible %d: hueco %.2f > %.2f"):format(i, gap, lim)
+			end
+			local plain = TP.Gap(a, b)
+			if i > 2 or n == 1 then
+				if plain < c.GapMin - 0.1 or plain > c.GapMax + 0.1 then
+					walkBad = walkBad or ("hueco %.2f fuera de la curva en el salto %d"):format(plain, i)
+				end
+			end
+			maxGap = math.max(maxGap, plain)
+			minGap = math.min(minGap, plain)
+		end
+		check(("nivel %d: todos los saltos son posibles y siguen la curva"):format(n), walkBad == nil, walkBad)
+		print(
+			("  nivel %d: %d plataformas, huecos %.1f a %.1f, tamano %.1f, subida max %.1f, camino %.0f studs, min %d s"):format(
+				n,
+				#ps,
+				minGap,
+				maxGap,
+				c.Size,
+				maxRise,
+				L.PathLength,
+				L.MinSeconds
+			)
+		)
+		-- ventanas de tiempo
+		for _, p in ipairs(ps) do
+			if p.Blink then
+				check(
+					("nivel %d plataforma %d: ventana de %.1f s visible y 1,6 s apagada"):format(n, p.Index, c.Window),
+					math.abs(p.Blink.On - c.Window) < 1e-9 and math.abs(p.Blink.Period - p.Blink.On - 1.6) < 1e-9
+				)
+			end
+		end
+		-- aparicion y caidas
+		for i = 0, #L.Checkpoints do
+			check(
+				("nivel %d: aparicion %d sobre su plataforma y caida 9 studs mas abajo"):format(n, i),
+				L.Spawns[i] ~= nil
+					and math.abs(L.FallY[i] - (if i == 0 then ps[1].Y else L.Checkpoints[i].Y) + 9) < 1e-9
+			)
+		end
+		check(
+			("nivel %d: el servidor puede avanzar por el camino"):format(n),
+			(function()
+				local run = TowerRules.NewRun(n, 0)
+				local t = 0
+				for i = 0, #L.Checkpoints do
+					t += 10
+					local sp = L.Spawns[i]
+					if i > 0 then
+						local e = TowerRules.Step(run, sp, t)
+						if e[1] ~= "checkpoint" then
+							return false
+						end
+					else
+						TowerRules.Step(run, sp, t)
+					end
+				end
+				t += 60
+				local g = L.GoalSpawn
+				return TowerRules.Step(run, g, t)[1] == "complete"
+			end)()
+		)
+	end
+
+	-- las 3 pruebas de mecanica del mundo 1
+	local function count(n, kind)
+		local c = 0
+		for _, p in ipairs(TowerData.Layout(n).Platforms) do
+			if p.Kind == kind then
+				c += 1
+			end
+		end
+		return c
+	end
+	check("nivel 1: fijas y 2 trampolines", count(1, "Trampoline") == 2 and count(1, "Fixed") == 26)
+	check(
+		"nivel 2: redondas, hielo, cintas y vaivenes",
+		TowerData.Layout(2).Platforms[3].Shape == "Round"
+			and TowerData.Layout(2).Platforms[10].Ice
+			and count(2, "Conveyor") == 2
+			and count(2, "Slide") == 2
+			and count(2, "Trampoline") == 2
+	)
+	local L3 = TowerData.Layout(3)
+	check(
+		"nivel 3 (jefe): 5 hundibles, 4 que parpadean, un trampolin y un giro",
+		count(3, "Sink") == 5 and count(3, "Blink") == 4 and count(3, "Trampoline") == 1 and #L3.Hazards == 1
+	)
+	check("el giro del jefe esta en una plataforma normal ancha", L3.Platforms[L3.Hazards[1].Platform].SX >= 7)
+	check("el nivel 3 acaba en el tramo estrecho", L3.Platforms[32].SX < C[3].Size and L3.Platforms[33].SX < C[3].Size)
+
+	-- altura: sube desde el suelo hasta la cima donde empiezan las salas antiguas
+	check("la salida del nivel 1 esta a pie de suelo", math.abs(TowerData.Layout(1).Start.Y - TP.Thickness) < 1e-9)
+	check(
+		"la meta del nivel 3 enlaza con la sala del nivel 4 (menos de 10 studs por debajo)",
+		L3.Goal.Y < TowerData.BaseOf(4) and TowerData.BaseOf(4) - L3.Goal.Y < 10,
+		L3.Goal.Y
+	)
+	check(
+		"el nivel 4 sigue siendo una sala con red",
+		TowerData.Layout(4).Net ~= nil and TowerData.Layout(4).Path == nil
+	)
+	check(
+		"las salas de los niveles 1 a 3 ya no existen: Layout(1..3) son del camino",
+		TowerData.Layout(1).Path and TowerData.Layout(2).Path and TowerData.Layout(3).Path
+	)
+	-- cada nivel empieza justo despues de la meta del anterior
+	for n = 2, TP.Built do
+		local g, s0 = TowerData.Layout(n - 1).Goal, TowerData.Layout(n).Start
+		check(
+			("el nivel %d empieza junto a la meta del %d"):format(n, n - 1),
+			TP.WorstGap(g, s0) <= TP.Safety * TP.Range(s0.Y - g.Y) and dist(g, s0) < 20
+		)
+	end
+
+	-- geometria global: nada se solapa, nada atraviesa la montana ni la entrada
+	local all = {}
+	for n = 1, TP.Built do
+		for _, p in ipairs(TowerData.Layout(n).Platforms) do
+			table.insert(all, p)
+		end
+	end
+	check("92 plataformas en el mundo 1", #all == 92, #all)
+	local overlap, clearance = nil, nil
+	for i = 1, #all do
+		for j = i + 1, #all do
+			local a, b = all[i], all[j]
+			local d = dist(a, b)
+			if d < (a.SX + b.SX) / 2 * 1.42 + 1 then
+				if j == i + 1 then
+					-- vecinas: separadas por su hueco (ya comprobado)
+				elseif math.abs(a.Y - b.Y) < 12 then
+					overlap = overlap or ("%d y %d se pisan o casi (dist %.1f, dy %.1f)"):format(i, j, d, a.Y - b.Y)
+				end
+			end
+		end
+	end
+	check(
+		"las plataformas no se pisan ni se tapan entre vueltas (12 studs de aire por encima)",
+		overlap == nil,
+		overlap
+	)
+	local M = TP.Mountain
+	local mc = { X = TowerData.Island.X + M.X, Z = TowerData.Island.Z + M.Z }
+	for i, p in ipairs(all) do
+		local r = dist(p, mc)
+		if r - p.SX * 0.71 < TP.MountainRadius(p.Y) + 3 then
+			clearance = clearance or ("plataforma %d dentro de la montana (r %.1f)"):format(i, r)
+		end
+		if p.Y < 14 and math.abs(p.X - TowerData.Entrance.X) < 12 and math.abs(p.Z - TowerData.Entrance.Z) < 12 then
+			clearance = clearance or ("plataforma baja sobre la entrada " .. i)
+		end
+	end
+	check(
+		"las plataformas rodean la montana sin tocarla (3 studs de holgura) ni tapan la entrada",
+		clearance == nil,
+		clearance
+	)
+	local maxR = 0
+	for _, p in ipairs(all) do
+		maxR = math.max(maxR, dist(p, TowerData.Island) + p.SX * 0.71)
+	end
+	check("todo el camino cabe dentro del anillo de arboles (r < 58)", maxR < 58, maxR)
+end
+
 -- Funciones del tiempo ------------------------------------------------------------------------------------
 print("== Tiempo ==")
 do
@@ -269,7 +567,7 @@ do
 		"parpadeo: avisa justo antes de apagarse",
 		TowerData.BlinkWarning(b, 1.2) and not TowerData.BlinkWarning(b, 0.2)
 	)
-	for n = 1, N do
+	for n = modules.TowerPath.Built + 1, N do
 		for _, p in ipairs(TowerData.Layout(n).Platforms) do
 			if p.Blink then
 				check(
@@ -370,11 +668,12 @@ do
 		at({ X = s.X + 104, Y = s.Y, Z = s.Z }, 100.5)[1] == "teleport"
 	)
 	check("tras el teletransporte se reinicia la referencia", #at(s, 101) == 0)
-	check("caer bajo la sala = caida", at({ X = s.X, Y = L1.Base - 6, Z = s.Z }, 101.25)[1] == "fell")
 	check(
-		"justo en la red no cuenta como mundo exterior (red = caida)",
-		at({ X = s.X, Y = L1.Net.Y + 3, Z = s.Z }, 101.5)[1] == "fell"
+		"en el camino, bajar 9 studs del ultimo descanso = caida (con el descanso 1 como referencia)",
+		TowerData.FallBelowY(L1, 1) == L1.Checkpoints[1].Y - 9
+			and TowerData.FallBelowY(L1, 99) == TowerData.FallBelowY(L1, 0)
 	)
+	check("pisar el suelo de la isla junto a la salida no es caida", #at({ X = s.X, Y = 3, Z = s.Z }, 101.5) == 0)
 
 	local cp = L1.Spawns[1]
 	local goal = L1.GoalSpawn
@@ -385,16 +684,34 @@ do
 	-- checkpoint
 	local e3 = TowerRules.Step(run, { X = cp.X, Y = cp.Y, Z = cp.Z }, 110)
 	check("el checkpoint cuenta una vez", e3[1] == "checkpoint" and run.CP == 1)
+	check(
+		"con el descanso 1 hecho, caer 10 studs por debajo es caida",
+		TowerRules.Step(run, { X = cp.X + 2, Y = cp.Y - 13.5, Z = cp.Z }, 110.1)[1] == "fell"
+	)
 	local e4 = TowerRules.Step(run, { X = cp.X, Y = cp.Y, Z = cp.Z }, 110.25)
 	check("el mismo checkpoint no se cuenta dos veces", #e4 == 0 and run.CP == 1)
 	local e5 = TowerRules.Step(run, { X = cp.X + 3, Y = cp.Y + 20, Z = cp.Z }, 110.5)
 	check("un checkpoint a otra altura no cuenta", #e5 == 0)
+	-- el resto de descansos, en orden
+	local tt = 111
+	for i = 2, #L1.Checkpoints do
+		tt += 10
+		local c = L1.Spawns[i]
+		local e = TowerRules.Step(run, { X = c.X, Y = c.Y, Z = c.Z }, tt)
+		check("descanso " .. i .. " en orden", e[1] == "checkpoint" and run.CP == i)
+	end
+	local rSkip = TowerRules.NewRun(1, 0)
+	local last = L1.Spawns[#L1.Checkpoints]
+	check(
+		"un descanso saltado no cuenta (hay que pasar por el siguiente en orden)",
+		#TowerRules.Step(rSkip, { X = last.X, Y = last.Y, Z = last.Z }, 5) == 0 and rSkip.CP == 0
+	)
 	-- meta demasiado rapido
-	run.StartedAt = 109
-	local e6 = TowerRules.Step(run, { X = goal.X, Y = goal.Y, Z = goal.Z }, 112)
+	run.StartedAt = tt + 9
+	local e6 = TowerRules.Step(run, { X = goal.X, Y = goal.Y, Z = goal.Z }, tt + 10)
 	check("llegar a la meta antes del tiempo minimo no vale", e6[1] == "goal_too_fast", e6[1])
 	run.StartedAt = 100
-	local e7 = TowerRules.Step(run, { X = goal.X, Y = goal.Y, Z = goal.Z }, 125)
+	local e7 = TowerRules.Step(run, { X = goal.X, Y = goal.Y, Z = goal.Z }, tt + 20)
 	check("meta con checkpoint y tiempo = completado", e7[1] == "complete")
 	check(
 		"la meta lejos no vale",
@@ -599,7 +916,7 @@ print("== Isla de la Torre ==")
 do
 	-- Huella del diseno de los 15 niveles RELATIVA al centro: mover la torre de sitio no puede cambiar ningun nivel.
 	local parts = {}
-	for lv = 1, TowerData.Levels do
+	for lv = modules.TowerPath.Built + 1, TowerData.Levels do
 		local L = TowerData.Layout(lv)
 		table.insert(parts, string.format("L%d|b%.3f|len%.3f|min%d", lv, L.Base, L.PathLength, L.MinSeconds))
 		for _, p in ipairs(L.Platforms) do
@@ -626,7 +943,35 @@ do
 	for i = 1, #text do
 		h = (h * 33 + string.byte(text, i)) % 4294967296
 	end
-	check("el diseno de los 15 niveles no cambia al mover la torre (huella)", h == 668100921, h)
+	-- (el hash de las salas 4 a 15 se calcula con el mismo texto que antes, solo cambia que faltan las salas 1 a 3)
+	check("el diseno de las salas 4 a 15 no cambia al mover la torre (huella)", h == LEGACY_HASH, h)
+
+	-- el camino del mundo 1, igual de relativo al centro de la isla
+	local pp = {}
+	for lv = 1, modules.TowerPath.Built do
+		local L = TowerData.Layout(lv)
+		for _, p in ipairs(L.Platforms) do
+			table.insert(
+				pp,
+				string.format(
+					"%d,%s,%s,%.3f,%.3f,%.3f,%.2f",
+					p.Index,
+					p.Role,
+					p.Kind,
+					p.X - TowerData.Island.X,
+					p.Y,
+					p.Z - TowerData.Island.Z,
+					p.SX
+				)
+			)
+		end
+	end
+	local ptext = table.concat(pp, ";")
+	local ph = 5381
+	for i = 1, #ptext do
+		ph = (ph * 33 + string.byte(ptext, i)) % 4294967296
+	end
+	check("el camino del mundo 1 no cambia al mover la isla (huella)", ph == PATH_HASH, ph)
 
 	local I = TowerData.Island
 	check("el centro de la torre es el centro de la isla", TowerData.Center.X == I.X and TowerData.Center.Z == I.Z)
@@ -636,7 +981,9 @@ do
 		for _, p in ipairs(L.Platforms) do
 			worst = math.max(worst, math.sqrt((p.X - I.X) ^ 2 + (p.Z - I.Z) ^ 2) + 6)
 		end
-		check("la red del nivel " .. lv .. " cae dentro del muro", L.Net.Size / 2 * 1.5 < I.WallRadius)
+		if L.Net then
+			check("la red del nivel " .. lv .. " cae dentro del muro", L.Net.Size / 2 * 1.5 < I.WallRadius)
+		end
 	end
 	check("todas las plataformas quedan dentro del muro de la isla", worst < I.WallRadius, worst)
 	local function dist(a, b)
@@ -651,7 +998,10 @@ do
 		dist(TowerData.PortalOut, TowerData.Arrival) <= 45
 	)
 	check("la isla esta a mas de 1000 studs del portal de ida", dist(TowerData.PortalIn, I) > 1000)
-	check("el nivel 1 empieza por encima del suelo de la isla", TowerData.BaseOf(1) > 20)
+	check(
+		"la salida del nivel 1 esta a pie de suelo y junto a la entrada",
+		TowerData.Layout(1).Start.Y < 3 and dist(TowerData.Layout(1).Start, TowerData.Entrance) < 25
+	)
 	check("la entrada queda a nivel del suelo (y < 20: nearEntrance)", TowerData.Arrival.Y < 20)
 	check("el vacio se detecta por debajo del suelo de la isla", TowerData.VoidY < -5 and TowerData.VoidY > -400)
 end

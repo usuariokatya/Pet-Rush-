@@ -2,8 +2,10 @@
 -- Torre de 15 niveles en SU PROPIA ISLA (centro en shared/TowerData.luau). Aqui solo hay piezas FIJAS:
 --   * la isla (suelo, roca, muro, cristales), el portal de ida junto a la Estacion Torre y el de vuelta en la isla,
 --   * la entrada a nivel del suelo (pad, aro y haz de luz) y un cartel,
---   * 15 salas flotantes, una cada 40 studs: 16 plataformas en serpiente (salida, checkpoint, meta), una red de
---     seguridad translucida debajo y un aro de portal en la meta.
+--   * decoracion con el estilo de la Plaza y el Lago (casitas, bancos, munecos de nieve, regalos, 3 luces),
+--   * la MONTANA DULCE y el Camino de Dulces: los niveles 1 a 3 (mundo 1) son un camino en espiral (shared/TowerPath),
+--   * los niveles 4 a 15 siguen siendo salas flotantes (una cada 40 studs: 16 plataformas en serpiente, red de
+--     seguridad translucida debajo y aro de portal en la meta) hasta que se rehagan mundo a mundo.
 -- Lo que se MUEVE (plataformas que aparecen o van y vienen, bastones, viento) lo anima client/Tower.luau con la hora
 -- compartida a partir de TowerData.Layout; el servidor valida con server/Tower.luau. Sin luces (rendimiento movil).
 -- Piezas: unas 20 por nivel (~330 en total).
@@ -16,6 +18,8 @@ local IslaData = require(Shared:WaitForChild("IslaData"))
 local Theme = require(Shared:WaitForChild("Theme"))
 local Util = require(script.Parent.Util)
 local Props = require(script.Parent.Props)
+local Casitas = require(script.Parent.Casitas)
+local TowerPath = require(Shared:WaitForChild("TowerPath"))
 
 local C = Theme.Colors
 local M = Util.Mat
@@ -73,7 +77,27 @@ local function buildIsland(parent: Instance)
 		local angle = (i / count) * math.pi * 2 + 0.3
 		local r = 38 + (i % 3) * 5
 		local x, z = isl.X + math.cos(angle) * r, isl.Z + math.sin(angle) * r
-		if not (math.abs(x - TowerData.Arrival.X) < 20 and z > TowerData.Entrance.Z + 12) then
+		local m = TowerPath.Mountain
+		local dm = math.sqrt((x - (isl.X + m.X)) ^ 2 + (z - (isl.Z + m.Z)) ^ 2)
+		local free = dm > m.Radius + m.Wiggle + 9
+		for _, h in ipairs(IslaData.Houses) do
+			if math.sqrt((x - isl.X - h[1]) ^ 2 + (z - isl.Z - h[2]) ^ 2) < IslaData.HouseRadius + 4 then
+				free = false
+			end
+		end
+		for _, g in ipairs(IslaData.Gifts) do
+			if math.sqrt((x - isl.X - g[1]) ^ 2 + (z - isl.Z - g[2]) ^ 2) < 9 then
+				free = false
+			end
+		end
+		for _, group in ipairs({ IslaData.WarmLamps, IslaData.ColorLamps, IslaData.Benches, IslaData.Snowmen }) do
+			for _, q in ipairs(group) do
+				if math.sqrt((x - isl.X - q[1]) ^ 2 + (z - isl.Z - q[2]) ^ 2) < 8 then
+					free = false
+				end
+			end
+		end
+		if free and not (math.abs(x - TowerData.Arrival.X) < 20 and z > TowerData.Entrance.Z + 12) then
 			local h = 7 + (i % 4) * 2.5
 			Util.Part(
 				folder,
@@ -89,7 +113,8 @@ local function buildIsland(parent: Instance)
 	end
 end
 
--- Decoracion: farolas calidas, lamparas que cambian de color (las anima client/IslaLuces.luau) y regalos grandes.
+-- Decoracion con el estilo de la Plaza y el Lago: casitas, bancos, munecos de nieve y regalos (los mismos
+-- constructores que el mapa principal), mas 2 farolas calidas y 1 lampara que cambia de color (client/IslaLuces.luau).
 -- Posiciones y reglas en shared/IslaData.luau (relativas al centro de la isla).
 local function buildDecor(parent: Instance)
 	local isl = TowerData.Island
@@ -100,7 +125,7 @@ local function buildDecor(parent: Instance)
 		Props.LampPost(lamps, Vector3.new(isl.X + p[1], 0, isl.Z + p[2]), IslaData.WarmLampHeight)
 	end
 
-	-- Lamparas: la pieza "Globo" lleva la luz; el cliente le cambia el color con la hora compartida.
+	-- Lampara de color: la pieza "Globo" lleva la luz; el cliente le cambia el color con la hora compartida.
 	local colors = Util.Folder(folder, "Lamparas")
 	for i, p in ipairs(IslaData.ColorLamps) do
 		local lamp = Util.Folder(colors, "Lampara_" .. i)
@@ -115,7 +140,23 @@ local function buildDecor(parent: Instance)
 		Util.Cylinder(lamp, "Nieve", 0.75, 0.25, CFrame.new(x, h + 3.45, z), C.Snow, M.Snow, false)
 	end
 
-	-- Regalos grandes y de colores (solo decoracion)
+	-- Casitas del Lago (sin luz en la ventana: el presupuesto de luces es de 3)
+	local houses = Util.Folder(folder, "Casitas")
+	for _, h in ipairs(IslaData.Houses) do
+		local pos = Vector3.new(isl.X + h[1], 0, isl.Z + h[2])
+		Casitas.House(houses, CFrame.lookAt(pos, Vector3.new(isl.X, 0, pos.Z)), h[3], false)
+	end
+
+	local props = Util.Folder(folder, "Adornos")
+	for _, b in ipairs(IslaData.Benches) do
+		Props.Bench(props, Vector3.new(isl.X + b[1], 0, isl.Z + b[2]), b[3])
+	end
+	for _, s in ipairs(IslaData.Snowmen) do
+		local x, z = isl.X + s[1], isl.Z + s[2]
+		Props.Snowman(props, Vector3.new(x, 0, z), s[3], math.atan2(-(x - isl.X), -(z - isl.Z - 10)))
+	end
+
+	-- Regalos de colores (solo decoracion)
 	local gifts = Util.Folder(folder, "Regalos")
 	for _, g in ipairs(IslaData.Gifts) do
 		local size = g[3]
@@ -128,6 +169,44 @@ local function buildDecor(parent: Instance)
 			C[g[6]]
 		)
 	end
+end
+
+-- Montana dulce: cono nevado de anillos apilados (sin colision) con franjas rojas, en el centro de la espiral.
+local function buildMountain(parent: Instance)
+	local isl = TowerData.Island
+	local m = TowerPath.Mountain
+	local x, z = isl.X + m.X, isl.Z + m.Z
+	local folder = Util.Folder(parent, "Montana")
+	local step = 14
+	local count = math.ceil(m.Height / step)
+	for i = 1, count do
+		local y0 = (i - 1) * step
+		local r = TowerPath.MountainRadius(y0 + step / 2)
+		Util.Cylinder(
+			folder,
+			"Anillo_" .. i,
+			r,
+			step,
+			CFrame.new(x, y0 + step / 2, z),
+			if i % 2 == 0 then C.Snow else C.SnowShade,
+			M.Snow,
+			false
+		)
+		if i % 2 == 1 then
+			Util.Cylinder(
+				folder,
+				"Franja_" .. i,
+				r + 0.35,
+				1.2,
+				CFrame.new(x, y0 + step - 0.6, z),
+				C.Red,
+				M.Plastic,
+				false
+			)
+		end
+	end
+	-- estrella en la cima (neon: no cuesta luz)
+	Util.Ball(folder, "Estrella", 7, CFrame.new(x, m.Height + 3, z), C.Gold, M.Neon, false)
 end
 
 -- Portal: pad, aro y haz de luz; el aviso de proximidad lo anade server/Tower.luau a "Pad".
@@ -165,8 +244,8 @@ local function buildEntrance(parent: Instance)
 	-- "Entrada" es la pieza a la que client/Tower.luau pone el aviso "Subir a la Torre".
 	Util.Part(folder, "Entrada", Vector3.new(12, 0.6, 12), CFrame.new(e.X, 0.3, e.Z), C.Stone, M.Slate, true)
 	Util.Cylinder(folder, "Aro", 6.5, 0.2, CFrame.new(e.X, 0.7, e.Z), rgb({ 255, 215, 90 }), M.Neon, false)
-	-- haz de luz hasta la cima (una sola pieza translucida)
-	local top = TowerData.BaseOf(TowerData.Levels) + 30
+	-- haz de luz corto que marca la entrada (una sola pieza translucida)
+	local top = 40
 	Util.Part(
 		folder,
 		"Haz",
@@ -252,6 +331,91 @@ local function buildPlatform(folder: Instance, p, info)
 	return part
 end
 
+-- Camino de Dulces ---------------------------------------------------------------------------------------------------
+-- Plataformas con el estilo del anden de la Plaza (adoquin crema con borde rojo); las que se mueven o aparecen llevan
+-- color propio (el cliente anima solo la pieza "P<n>", por eso no llevan borde aparte).
+local PATH_COLORS = {
+	Sink = "Pink",
+	Blink = "Mint",
+	Slide = "Blue",
+	Conveyor = "Charcoal",
+}
+
+local function pathPlatform(folder: Instance, p, info)
+	local thickness = TowerData.Thickness
+	local cy = p.Y - thickness / 2
+	local cf = CFrame.new(p.X, cy, p.Z) * CFrame.Angles(0, p.Yaw or 0, 0)
+	local round = p.Shape == "Round"
+	local part
+	if p.Kind == "Trampoline" then
+		local name = "Trampolin_" .. p.Index
+		if round then
+			part = Util.Cylinder(folder, name, p.SX / 2, thickness, cf, rgb(info.Accent), M.Neon, true)
+		else
+			part = Util.Part(folder, name, Vector3.new(p.SX, thickness, p.SZ), cf, rgb(info.Accent), M.Neon, true)
+		end
+		return part
+	end
+
+	local name = "P" .. p.Index
+	local moving = p.Blink ~= nil or p.Move ~= nil
+	local color, material = C.Cream, M.Cobble
+	if p.Role ~= "Normal" then
+		material = M.Cobble
+	elseif p.Ice then
+		color, material = C.Ice, M.Ice
+	elseif PATH_COLORS[p.Kind] then
+		color = C[PATH_COLORS[p.Kind]]
+		material = if p.Kind == "Conveyor" then M.Metal else M.Plastic
+	end
+	if round then
+		part = Util.Cylinder(folder, name, p.SX / 2, thickness, cf, color, material, true)
+	else
+		part = Util.Part(folder, name, Vector3.new(p.SX, thickness, p.SZ), cf, color, material, true)
+	end
+	if p.Ice then
+		pcall(function()
+			part.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0, 0, 100, 1)
+		end)
+	end
+	if p.Conveyor then
+		part.AssemblyLinearVelocity = Vector3.new(p.Conveyor.X, 0, p.Conveyor.Z)
+	end
+
+	if not moving then
+		-- borde de color bajo la plataforma (como el anden): rojo; dorado en salida y meta
+		local rimColor = if p.Role == "Start" or p.Role == "Goal" then C.Gold else C.Red
+		local rcf = CFrame.new(p.X, p.Y - thickness - 0.2, p.Z) * CFrame.Angles(0, p.Yaw or 0, 0)
+		if round then
+			Util.Cylinder(folder, "Borde_" .. p.Index, p.SX / 2 + 0.4, 0.5, rcf, rimColor, M.Plastic, false)
+		else
+			Util.Part(
+				folder,
+				"Borde_" .. p.Index,
+				Vector3.new(p.SX + 0.8, 0.5, p.SZ + 0.8),
+				rcf,
+				rimColor,
+				M.Plastic,
+				false
+			)
+		end
+	end
+	-- aro de luz neon en los puntos de descanso, la salida y la meta (neon: sin luz real)
+	if p.Role ~= "Normal" then
+		Util.Cylinder(
+			folder,
+			"Aro_" .. p.Index,
+			p.SX / 2 - 0.8,
+			0.12,
+			CFrame.new(p.X, p.Y + 0.07, p.Z),
+			rgb(info.Accent),
+			M.Neon,
+			false
+		)
+	end
+	return part
+end
+
 local function buildLevel(parent: Instance, level: number)
 	local info = TowerData.Info[level]
 	local layout = TowerData.Layout(level)
@@ -302,6 +466,55 @@ local function buildLevel(parent: Instance, level: number)
 	)
 end
 
+-- Un nivel del Camino de Dulces: plataformas en espiral, bancos en los puntos de descanso, cartel de salida y meta.
+local function buildPathLevel(parent: Instance, level: number)
+	local info = TowerData.Info[level]
+	local layout = TowerData.Layout(level)
+	local folder = Util.Folder(parent, "Nivel_" .. level)
+	local m = TowerPath.Mountain
+	local mx, mz = TowerData.Island.X + m.X, TowerData.Island.Z + m.Z
+
+	for _, p in ipairs(layout.Platforms) do
+		pathPlatform(folder, p, info)
+		if p.Role == "Checkpoint" then
+			-- banco como los de la Plaza, en el lado de fuera del descanso, mirando hacia la montana
+			local cx, cz = math.cos(p.Theta), math.sin(p.Theta)
+			Props.Bench(folder, Vector3.new(p.X + cx * 2.4, p.Y, p.Z + cz * 2.4), math.pi / 2 - p.Theta)
+		end
+	end
+
+	-- Cartel de salida (flota alto: no se puede golpear saltando). El del primer nivel mira a la llegada.
+	local s = layout.Start
+	local from = Vector3.new(s.X, s.Y + 9, s.Z)
+	local toward = if level == 1
+		then Vector3.new(TowerData.Arrival.X, from.Y, TowerData.Arrival.Z)
+		else Vector3.new(from.X + (s.X - mx), from.Y, from.Z + (s.Z - mz))
+	Util.Sign(
+		folder,
+		"Cartel",
+		Vector3.new(12, 2.4, 0.3),
+		facing(from, toward),
+		string.format("Nivel %d: %s", level, info.Name),
+		C.Snow,
+		rgb(info.Accent),
+		M.Plastic
+	)
+
+	-- Portal de la meta: aro y haz.
+	local g = layout.Goal
+	Util.Cylinder(folder, "Portal", 4.4, 0.25, CFrame.new(g.X, g.Y + 0.15, g.Z), rgb({ 255, 255, 255 }), M.Neon, false)
+	Util.Part(
+		folder,
+		"HazMeta",
+		Vector3.new(1.4, 14, 1.4),
+		CFrame.new(g.X, g.Y + 7, g.Z),
+		rgb(info.Accent),
+		M.Neon,
+		false,
+		0.55
+	)
+end
+
 function Torre.Build(map: Instance)
 	local folder = Util.Folder(map, "Torre")
 	local arrival = Vector3.new(TowerData.Arrival.X, 4, TowerData.Arrival.Z)
@@ -331,8 +544,13 @@ function Torre.Build(map: Instance)
 		arrival + Vector3.new(0, 0, 0),
 		rgb({ 255, 170, 120 })
 	)
+	local okMountain, errMountain = pcall(buildMountain, folder)
+	if not okMountain then
+		warn("[PetRush] Torre: montana: " .. tostring(errMountain))
+	end
 	for level = 1, TowerData.Levels do
-		local ok, err = pcall(buildLevel, folder, level)
+		local build = if level <= TowerPath.Built then buildPathLevel else buildLevel
+		local ok, err = pcall(build, folder, level)
 		if not ok then
 			warn("[PetRush] Torre: error al construir el nivel " .. level .. ": " .. tostring(err))
 		end

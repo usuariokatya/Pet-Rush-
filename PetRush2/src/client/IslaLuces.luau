@@ -1,7 +1,7 @@
 -- IslaLuces.luau (cliente)
--- Las 4 lamparas de la isla de la Torre cambian de color despacio. El color sale de la hora compartida
+-- La lampara de la isla de la Torre cambian de color despacio. El color sale de la hora compartida
 -- (IslaData.LampRGB), asi que todos los jugadores ven lo mismo y no viaja nada por la red.
--- Solo trabaja cuando el personaje esta cerca de la isla (unos 4 cambios por segundo, 4 lamparas).
+-- Solo trabaja cuando el personaje esta cerca de la isla (unos 4 cambios por segundo, 1 lampara).
 -- Si algo falla (no hay mapa, falta una pieza), no pasa nada: las lamparas se quedan con su color inicial.
 
 local Players = game:GetService("Players")

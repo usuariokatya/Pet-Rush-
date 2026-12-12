@@ -113,6 +113,7 @@ local function load(path)
 	return loadmod(path)()
 end
 
+modules.TowerPath = load("shared/TowerPath.luau")
 modules.TowerData = load("shared/TowerData.luau")
 modules.TowerRules = load("shared/TowerRules.luau")
 modules.Rewards = {
@@ -224,7 +225,11 @@ end
 local E = TowerData.Entrance
 -- Camina hasta `pos` en pasos de 9 studs cada 0,25 s (36 studs/s: velocidad realista, nunca teletransporte).
 local function walkTo(player, pos)
+	local startLevel = player.attrs.TowerNow
 	for _ = 1, 40 do
+		if player.attrs.TowerNow ~= startLevel then
+			return -- la meta se alcanzo por el camino: ya estas en el nivel siguiente
+		end
 		local p = player.hrp.Position
 		local dx, dy, dz = pos.X - p.X, pos.Y - p.Y, pos.Z - p.Z
 		local d = math.sqrt(dx * dx + dz * dz)
@@ -235,6 +240,13 @@ local function walkTo(player, pos)
 		end
 		place(player, { X = p.X + dx / d * 9, Y = pos.Y, Z = p.Z + dz / d * 9 })
 		advance(0.25)
+	end
+end
+
+-- Recorre todos los descansos de un nivel en orden.
+local function walkCheckpoints(player, layout)
+	for i = 1, #layout.Checkpoints do
+		walkTo(player, layout.Spawns[i])
 	end
 end
 
@@ -261,11 +273,10 @@ print("== Carrera ==")
 advance(0.25)
 check("en la salida no pasa nada", a.attrs.TowerCP == 0 and a.attrs.TowerNow == 1)
 -- checkpoint
-place(a, L1.Spawns[1])
-advance(0.25)
+walkTo(a, L1.Spawns[1])
 check("el checkpoint se guarda en orden", a.attrs.TowerCP == 1)
 -- caida: vuelve al checkpoint
-place(a, { X = L1.Spawns[1].X + 5, Y = L1.Base - 8, Z = L1.Spawns[1].Z })
+place(a, { X = L1.Spawns[1].X + 5, Y = TowerData.FallBelowY(L1, 1) - 2, Z = L1.Spawns[1].Z })
 advance(0.25)
 check(
 	"una caida devuelve al ultimo checkpoint",
@@ -281,11 +292,11 @@ check(
 	"Inicio del nivel: nueva carrera",
 	act("TowerRestart", a).ok and a.attrs.TowerCP == 0 and a.attrs.TowerStart == now
 )
-walkTo(a, L1.Spawns[1])
+walkCheckpoints(a, L1)
 walkTo(a, L1.GoalSpawn)
 check("la meta antes del tiempo minimo no completa", a.data.World.Tower.Level == 0 and a.attrs.TowerNow == 1)
 -- completar con tiempo: se aleja de la meta, espera y vuelve andando
-walkTo(a, L1.Spawns[1])
+walkTo(a, L1.Spawns[#L1.Checkpoints])
 advance(10)
 local before = dirty
 walkTo(a, L1.GoalSpawn)
@@ -360,7 +371,7 @@ for level = 1, 15 do
 		break
 	end
 	advance(0.25)
-	walkTo(b, layout.Spawns[1])
+	walkCheckpoints(b, layout)
 	advance(layout.MinSeconds)
 	walkTo(b, layout.GoalSpawn)
 end

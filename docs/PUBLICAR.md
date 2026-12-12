@@ -56,6 +56,8 @@ Pulsa **Play** y marca cada punto. Anota cualquier error rojo de *Output*.
   - [ ] En la isla: el portal naranja "Volver a la Plaza" te devuelve a la Plaza; el cartel de la entrada se lee desde la llegada; no hay forma de caerse por el borde (prueba a saltar el muro).
   - [ ] Con el tren: la Estación Torre sigue funcionando (subir, viajar, bajar) y el portal no tapa el andén.
   - [ ] Cuánto tarda en cargar la isla al llegar (si usas StreamingEnabled) y que no se ve "vacío" un rato; si hay problema, avisa y se prepara una pantalla de carga.
+  - [ ] **Camino de Dulces (mundo 1)**: junto a la entrada empieza una espiral de plataformas que sube alrededor de una montana nevada con franjas rojas. Se puede subir entera (niveles 1, 2 y 3) saltando; comprueba que cada salto es posible pero exige (el nivel 1 es de dificultad media, el 3 es el jefe), que los trampolines te dejan en la plataforma siguiente, que los descansos con banco guardan el punto (caer te devuelve al ultimo) y que al acabar el nivel 3 apareces en la sala del nivel 4.
+  - [ ] La isla se parece a la ciudad (casitas, bancos, munecos, regalos) y solo hay 3 luces (2 farolas y 1 lampara de color).
   - [ ] En la entrada de la isla (1500, 6) hay un haz de luz dorado, el aviso "Subir a la Torre" y el botón **Torre** del menú abre el panel con los 15 niveles; solo el 1 está libre y los demás salen "Bloqueado".
   - [ ] Nivel 1: se llega a la salida, se ve el cartel, se puede recorrer con saltos normales; el punto de control a la mitad avisa; al caer aterrizas en la red y vuelves al punto de control.
   - [ ] Saltarte el punto de control y llegar a la meta no completa el nivel; con el punto de control, sí: pasas al nivel 2, aparece el aviso y la ventaja (Puntos x2 arriba).

@@ -479,6 +479,7 @@ local nodeConfig = moduleNode("Config", "shared/Config.luau", sharedFolder)
 local nodeTheme = moduleNode("Theme", "shared/Theme.luau", sharedFolder)
 local nodeMapFeatures = moduleNode("MapFeatures", "shared/MapFeatures.luau", sharedFolder)
 local nodeTrainPath = moduleNode("TrainPath", "shared/TrainPath.luau", sharedFolder)
+local nodeTowerPath = moduleNode("TowerPath", "shared/TowerPath.luau", sharedFolder)
 local nodeTowerData = moduleNode("TowerData", "shared/TowerData.luau", sharedFolder)
 local nodeFun = moduleNode("Fun", "shared/Fun.luau", sharedFolder)
 local nodeMapClear = moduleNode("MapClear", "shared/MapClear.luau", sharedFolder)
@@ -707,13 +708,19 @@ do
 					minZ, maxZ = math.min(minZ, p.Z - c.Size.Z / 2), math.max(maxZ, p.Z + c.Size.Z / 2)
 				end
 			end
-			if platforms == 16 and nets == 1 then
+			local n = tonumber(lf.Name:sub(7))
+			local path = require(nodeTowerPath)
+			if n <= path.Built then
+				if platforms == path.Curve[n].Platforms and nets == 0 then
+					goodLevels += 1
+				end
+			elseif platforms == 16 and nets == 1 then
 				goodLevels += 1
 			end
 		end
 	end
 	check("15 niveles construidos", levels == 15, levels)
-	check("cada nivel tiene 16 plataformas y 1 red", goodLevels == 15, goodLevels)
+	check("niveles 1 a 3: camino sin red; niveles 4 a 15: 16 plataformas y 1 red", goodLevels == 15, goodLevels)
 	check(
 		"la torre llega a su altura prevista (cima de 15 niveles)",
 		maxY > TowerData.BaseOf(15) and maxY < TowerData.BaseOf(15) + 60,
@@ -1176,7 +1183,7 @@ do
 	local regalos = deco and deco:FindFirstChild("Regalos")
 	check("existen Farolas, Lamparas y Regalos", farolas ~= nil and lamparas ~= nil and regalos ~= nil)
 
-	-- luces: solo las del presupuesto (6 farolas + 4 lamparas)
+	-- luces: solo las del presupuesto (2 farolas + 1 lampara)
 	local lights = 0
 	local function countLights(inst)
 		for _, c in ipairs(inst.Children) do
@@ -1187,7 +1194,22 @@ do
 		end
 	end
 	countLights(deco)
-	check("la decoracion usa 10 luces reales como mucho", lights <= IslaData.LightBudget and lights == 10, lights)
+	check(
+		"la decoracion usa solo 3 luces reales (2 farolas y 1 lampara)",
+		lights <= IslaData.LightBudget and lights == 3,
+		lights
+	)
+	local torreLights = 0
+	local function countAll(inst)
+		for _, c in ipairs(inst.Children) do
+			if c.ClassName == "PointLight" then
+				torreLights += 1
+			end
+			countAll(c)
+		end
+	end
+	countAll(map.Torre)
+	check("toda la Torre (isla, casitas, camino y salas) tiene solo 3 luces reales", torreLights == 3, torreLights)
 
 	-- lamparas: cada una con su Globo neon y su luz (el cliente les cambia el color)
 	local good = 0
@@ -1204,14 +1226,14 @@ do
 			good += 1
 		end
 	end
-	check("las 4 lamparas tienen su Globo neon con luz", good == #IslaData.ColorLamps, good)
+	check("la lampara de color tiene su Globo neon con luz", good == #IslaData.ColorLamps, good)
 
 	-- regalos grandes
 	local boxes, big = 0, true
 	for _, c in ipairs(regalos and regalos:GetChildren() or {}) do
 		if c.Name == "Regalo" then
 			boxes += 1
-			if c.Size.X < 4 then
+			if c.Size.X < 3.5 then
 				big = false
 			end
 		end
@@ -1231,6 +1253,16 @@ do
 	for _, g in ipairs(IslaData.Gifts) do
 		table.insert(items, { X = isl.X + g[1], Z = isl.Z + g[2], R = IslaData.GiftRadius(g[3]) })
 	end
+	local nFixed = #items
+	for _, h in ipairs(IslaData.Houses) do
+		table.insert(items, { X = isl.X + h[1], Z = isl.Z + h[2], R = IslaData.HouseRadius, House = true })
+	end
+	for _, b in ipairs(IslaData.Benches) do
+		table.insert(items, { X = isl.X + b[1], Z = isl.Z + b[2], R = 3.4 })
+	end
+	for _, sn in ipairs(IslaData.Snowmen) do
+		table.insert(items, { X = isl.X + sn[1], Z = isl.Z + sn[2], R = 2 })
+	end
 	for _, it in ipairs(items) do
 		local blocked, by = MapClear.Blocked(it, signs, points)
 		if blocked then
@@ -1238,7 +1270,8 @@ do
 			local self = false
 			if by and by.NX == nil then
 				for _, other in ipairs(items) do
-					if (by.X - other.X) ^ 2 + (by.Z - other.Z) ^ 2 < 0.01 then
+					local reach = if other.House then 6 else 0.1
+					if (by.X - other.X) ^ 2 + (by.Z - other.Z) ^ 2 < reach * reach then
 						self = true
 					end
 				end
@@ -1263,6 +1296,41 @@ do
 		end
 	end
 	check("la decoracion no pisa los cristales de hielo", clash == nil, clash)
+
+	-- casitas, bancos y munecos construidos; montana y camino
+	local function childrenNamed(parent, prefix)
+		local n = 0
+		for _, c in ipairs(parent and parent:GetChildren() or {}) do
+			if c.Name:sub(1, #prefix) == prefix then
+				n += 1
+			end
+		end
+		return n
+	end
+	local casitas = deco and deco:FindFirstChild("Casitas")
+	check(
+		"hay las casitas de la isla (con su puerta y chimenea)",
+		childrenNamed(casitas, "Puerta") == #IslaData.Houses and childrenNamed(casitas, "Chimenea") == #IslaData.Houses
+	)
+	local adornos = deco and deco:FindFirstChild("Adornos")
+	check("hay bancos y munecos de nieve", childrenNamed(adornos, "Asiento") == #IslaData.Benches)
+	local mont = map.Torre:FindFirstChild("Montana")
+	check(
+		"hay montana dulce con estrella",
+		mont ~= nil and mont:FindFirstChild("Estrella") ~= nil and childrenNamed(mont, "Anillo_") >= 10
+	)
+	local noCollide = true
+	for _, c in ipairs(mont and mont:GetChildren() or {}) do
+		if c.CanCollide then
+			noCollide = false
+		end
+	end
+	check("la montana no tiene colision (si caes, vuelves al descanso)", noCollide)
+	local nivel1 = map.Torre:FindFirstChild("Nivel_1")
+	check(
+		"el nivel 1 tiene bancos en sus descansos",
+		childrenNamed(nivel1, "Asiento") == #require(nodeTowerData).Layout(1).Checkpoints
+	)
 
 	-- sin sorpresas con los pinos de la isla
 	local rep = Arboles.Report

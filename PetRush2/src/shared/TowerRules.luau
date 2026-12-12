@@ -98,7 +98,7 @@ function TowerRules.Step(run, pos, now: number)
 	run.LastPos = { X = pos.X, Y = pos.Y, Z = pos.Z }
 	run.LastT = now
 
-	if pos.Y < layout.Base - TowerData.FallBelow then
+	if pos.Y < TowerData.FallBelowY(layout, run.CP) then
 		table.insert(events, "fell")
 		return events
 	end

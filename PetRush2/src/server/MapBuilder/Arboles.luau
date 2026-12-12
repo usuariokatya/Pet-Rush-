@@ -78,6 +78,18 @@ local function collectPoints(): { any }
 	for _, g in ipairs(IslaData.Gifts) do
 		addPoint(points, isl.X + g[1], isl.Z + g[2])
 	end
+	-- casitas, bancos y munecos de la isla (cada casita ocupa unos 14 x 11 studs: se marcan varios puntos)
+	for _, h in ipairs(IslaData.Houses) do
+		for _, o in ipairs({ { 0, 0 }, { -4, -4 }, { 4, -4 }, { -4, 4 }, { 4, 4 } }) do
+			addPoint(points, isl.X + h[1] + o[1], isl.Z + h[2] + o[2])
+		end
+	end
+	for _, b in ipairs(IslaData.Benches) do
+		addPoint(points, isl.X + b[1], isl.Z + b[2])
+	end
+	for _, sn in ipairs(IslaData.Snowmen) do
+		addPoint(points, isl.X + sn[1], isl.Z + sn[2])
+	end
 	local P = TrainPath.Build(MapFeatures.Train)
 	for _, station in ipairs(MapFeatures.Train.Stations) do
 		local info = TrainPath.StationInfo(P, station.Id)
