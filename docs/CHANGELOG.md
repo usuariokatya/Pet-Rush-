@@ -1,5 +1,12 @@
 # Changelog
 
+## [Sin publicar] - rama `mejoras-graficos` (2026-12-14, modelos nuevos)
+
+### Anadido (pino nuevo, solo archivos; el juego todavia NO lo usa)
+- `PetRush2/assets/blender/nuevos/`: pino nevado (672 triangulos) y pino decorado (972), con una paleta de 128 x 128
+  de `Theme.Colors`, creados en Blender con `props_pino.py`. Licencia propia, registrada en `docs/LICENCIAS_MODELOS.md`.
+- Sin cambios en el codigo, las mascotas, `AssetIds.luau` ni `PetModels.luau`. Pendiente de probar en Studio.
+
 ## [Sin publicar] - rama `mejoras-tren-parkour` (2026-12-12, interactivos, arboles e isla)
 
 Estado: **código escrito y probado fuera de Roblox (logic 120, content 231, map 156, features 127, train 66, train_server 21, tower 214, tower_server 68, hud 133, fun 282, fun_server 68, isla 156) + StyLua + build con Rojo; NO probado en Studio Play.** Esta rama se entrega por partes: tren (commit 1), torre de 15 niveles (commit 2) menú escondible (commit 3) y los 13 interactivos (commit 4).
