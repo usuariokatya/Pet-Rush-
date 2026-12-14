@@ -40,8 +40,8 @@ hay que pintar una textura aparte.
 
 ## Las 11 mascotas dulces (antiguas)
 
-Ahora también tienen modelo, generado con `PetRush2/assets/blender/pets_dulces.py` (menos de 1000
-caras cada una, hoja en `assets/blender/previews/hoja-mascotas-dulces.png`). Cada una tiene su
+Ahora también tienen modelo, generado con `PetRush2/assets/blender/mascotas/pets_dulces.py` (menos de 1000
+caras cada una; una vista previa por mascota en `PetRush2/assets/blender/mascotas/previews/`, no hay hoja resumen de las dulces). Cada una tiene su
 entrada en `PetModels.ByPet` con `MeshId = ""`:
 
 | FBX | Mascota | Campo |
@@ -58,7 +58,7 @@ entrada en `PetModels.ByPet` con `MeshId = ""`:
 | dragon_caramelo.fbx | Dragón Caramelo | `ByPet.DragonCaramelo.MeshId` |
 | fenix_miel.fbx | Fénix Miel | `ByPet.FenixMiel.MeshId` |
 
-Para regenerarlas: `blender -b --python pets_dulces.py -- --out exports/mascotas --preview previews/mascotas`.
+Para regenerarlas (desde `PetRush2/assets/blender/mascotas/`): `blender -b --python pets_dulces.py -- --out fbx --preview previews`.
 Las alas del Dragón Caramelo y del Fénix Miel son simples (planos y conos); si no te gustan en
 Play se pueden mejorar.
 
@@ -78,3 +78,10 @@ Avisos que salen en la ventana Output de Studio (solo avisos, el respaldo no cam
 - Cliente, una vez por mascota: `Mascota <Mascota> sin modelo 3D en el cliente (...)`.
 
 Probado en automático (`tests/modelos_server_test.luau`, 14 comprobaciones, con una API simulada). **Pendiente de Studio:** ver qué error real da `LoadAsset`.
+
+## Dónde están los archivos (estructura de la rama `mejoras-graficos`)
+
+- FBX de las 29 mascotas: `PetRush2/assets/blender/mascotas/fbx/` (mismos nombres de archivo que antes).
+- Scripts: `PetRush2/assets/blender/mascotas/pets_navidad.py` y `pets_dulces.py`; vistas previas en `mascotas/previews/`.
+- Archivo de Blender con las 29 importadas juntas: `PetRush2/assets/blender/fuentes/Mascotas.blend` (solo para verlas; la fuente real son los scripts).
+- Para subirlas con `tools/subir_assets.py`: `--carpeta PetRush2/assets/blender/mascotas/fbx`.

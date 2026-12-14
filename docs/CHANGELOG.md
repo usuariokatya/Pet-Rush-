@@ -2,6 +2,16 @@
 
 ## [Sin publicar] - rama `mejoras-graficos` (2026-12-14, modelos nuevos)
 
+### Cambiado (carpetas de Blender, commit 3 de la rama)
+- `PetRush2/assets/blender/` ordenado con `git mv` (se conserva el historial): `mascotas/` (scripts, `fbx/` con los
+  29 FBX y `previews/`), `props/` (pinos), `paletas/` (paleta del pino) y `fuentes/` (`Mascotas.blend` 0,5 MB y
+  `pinos.blend` 0,3 MB, comprobados sin rutas personales; la imagen del pino va empaquetada y con ruta relativa).
+- README nuevo en `PetRush2/assets/blender/` con los comandos para regenerar y exportar. Solo cambian las lineas de
+  ejemplo de uso de los scripts de mascotas y el comentario de la linea 82 de `PetData.luau`.
+- `.gitignore`: entran los FBX de `mascotas/fbx/` y `props/` y los `.blend` de `fuentes/`; quedan fuera `*.blend1`,
+  `*.blend2`, `*.blend@`, `copias/` y `*.bundle` (los `.rbxl` ya estaban fuera).
+- Sin cambios en el comportamiento del juego, los ids, `AssetIds.luau`, `PetModels.luau` ni el guardado.
+
 ### Anadido (diagnostico de mascotas 3D, commit 2 de la rama)
 - `server/ModelLoader.luau`: un aviso por mascota que no carga (mascota, asset, FBX, ruta y error), resumen
   "modelos 3D: X de N cargados", atributos `Listo`/`Cargados`/`Total` en `PetRushModels` y aviso si el lugar no

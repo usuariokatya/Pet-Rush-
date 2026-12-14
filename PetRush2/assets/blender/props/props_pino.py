@@ -13,8 +13,9 @@ centro de su cuadro. Material con muestreo "Closest" para que el color sea exact
 Creacion propia (Katya con ayuda de IA), sin modelos ni texturas de terceros.
 
 Uso sin interfaz (no hace falta para el juego; es para poder regenerarlo):
-  Blender -b --python PetRush2/assets/blender/nuevos/props_pino.py -- --out CARPETA
-Genera en CARPETA: pino_nevado.fbx, pino_decorado.fbx, pino_paleta.png y pinos.blend.
+  Blender -b --python PetRush2/assets/blender/props/props_pino.py -- --out CARPETA [--paleta CARPETA_PALETA]
+Genera en CARPETA: pino_nevado.fbx, pino_decorado.fbx y pinos.blend; la paleta pino_paleta.png va a
+CARPETA_PALETA (por defecto, la misma CARPETA). En el repo: --out props --paleta paletas (y el .blend a fuentes/).
 """
 
 import math
@@ -312,9 +313,10 @@ def export_fbx(obj, path):
     strip_paths(path)
 
 
-def run(out_dir, scene):
+def run(out_dir, scene, palette_dir=None):
     os.makedirs(out_dir, exist_ok=True)
-    img = make_palette(os.path.join(out_dir, "pino_paleta.png"))
+    os.makedirs(palette_dir or out_dir, exist_ok=True)
+    img = make_palette(os.path.join(palette_dir or out_dir, "pino_paleta.png"))
     mat = make_material(img)
     objs = [build("nevado", mat), build("decorado", mat)]
     col = bpy.data.collections.new("Pinos")
@@ -333,6 +335,7 @@ def run(out_dir, scene):
 if __name__ == "__main__" and "--" in sys.argv:
     args = sys.argv[sys.argv.index("--") + 1 :]
     out = args[args.index("--out") + 1] if "--out" in args else "."
+    paleta = args[args.index("--paleta") + 1] if "--paleta" in args else None
     sc = bpy.context.scene
-    run(out, sc)
+    run(out, sc, paleta)
     bpy.data.libraries.write(os.path.join(out, "pinos.blend"), {sc}, path_remap="NONE")

@@ -73,7 +73,7 @@ Pulsa **Play** y marca cada punto. Anota cualquier error rojo de *Output*.
 
 ## 4. Mascotas en 3D
 
-Los modelos están en `PetRush2/assets/blender/exports/mascotas/`. Importa con *Asset Manager →
+Los modelos están en `PetRush2/assets/blender/mascotas/fbx/`. Importa con *Asset Manager →
 Bulk Import* y enlázalos con cada mascota. Mientras no lo hagas, el juego usa formas básicas.
 
 ## 5. Robux (opcional)

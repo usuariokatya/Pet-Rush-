@@ -10,6 +10,18 @@
 
 # Allow exported FBX models meant for Roblox Studio import
 !PetRush2/assets/blender/exports/*.fbx
+!PetRush2/assets/blender/mascotas/fbx/*.fbx
+!PetRush2/assets/blender/props/*.fbx
+# Fuentes .blend del repo (pequenas, sin rutas personales); el resto de .blend sigue fuera
+!PetRush2/assets/blender/fuentes/*.blend
+
+# Blender: copias automaticas y temporales; copias de seguridad; entregas
+*.blend1
+*.blend2
+*.blend@
+copias/
+**/copias/
+*.bundle
 
 # OS and IDE
 .DS_Store

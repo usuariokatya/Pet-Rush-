@@ -38,8 +38,8 @@ Los IDs de Roblox están en `PetRush2/src/shared/AssetIds.luau`.
 - **Uso en el juego:**
 
 ## Modelos 3D
-- **Mascotas (29 modelos):** modelos propios creados con scripts de Blender (`PetRush2/assets/blender/pets_navidad.py`
-  y `PetRush2/assets/blender/pets_dulces.py`). Los FBX están en `PetRush2/assets/blender/exports/mascotas/` y se subieron a
+- **Mascotas (29 modelos):** modelos propios creados con scripts de Blender (`PetRush2/assets/blender/mascotas/pets_navidad.py`
+  y `PetRush2/assets/blender/mascotas/pets_dulces.py`). Los FBX están en `PetRush2/assets/blender/mascotas/fbx/` y se subieron a
   Roblox con `PetRush2/tools/subir_assets.py`; sus IDs están en `AssetIds.luau`.
 - **Resto del mundo** (cofres, buzón, pozo, huevos, parkour, caramelos, adornos de mascotas): construido por código con piezas
   (`Part`) y efectos de Roblox, sin archivos externos.

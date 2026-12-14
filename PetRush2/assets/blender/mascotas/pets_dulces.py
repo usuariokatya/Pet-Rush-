@@ -9,8 +9,8 @@ Reglas:    menos de 1000 caras cada una, sombreado plano, origen en el suelo, ~4
 Reutiliza las funciones de pets_navidad.py (que debe estar en la misma carpeta).
 
 Uso (Blender 5.x, sin interfaz):
-  blender -b --python pets_dulces.py -- --out exports/mascotas --preview previews/mascotas
-  blender -b --python pets_dulces.py -- --only gominola,fenix_miel --out exports/mascotas
+  blender -b --python pets_dulces.py -- --out fbx --preview previews
+  blender -b --python pets_dulces.py -- --only gominola,fenix_miel --out fbx
 
 Opciones tras "--": --out DIR, --preview DIR, --only a,b, --fbx-scale N, --samples N (como pets_navidad.py).
 """

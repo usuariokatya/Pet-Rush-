@@ -6,8 +6,8 @@ Rarezas:   comun | rara | epica | legendaria   (cambian paleta y accesorios)
 Extras:    regalo | baston   (coleccionables)
 
 Uso (Blender 5.x, sin interfaz):
-  blender -b --python pets_navidad.py -- --out exports --preview previews
-  blender -b --python pets_navidad.py -- --only reno:comun --out exports --preview previews
+  blender -b --python pets_navidad.py -- --out fbx --preview previews
+  blender -b --python pets_navidad.py -- --only reno:comun --out fbx --preview previews
 
 Opciones tras "--":
   --out DIR        carpeta de FBX (relativa a este script si no es absoluta). Sin --out no exporta.

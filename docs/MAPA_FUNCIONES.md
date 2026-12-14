@@ -205,3 +205,10 @@ subir normalmente). Para un juego infantil sin premios de valor es un nivel razo
 - [ ] Menú **Ranking**: abre, 3 pestañas (Puntos, Tiempo, Torre). En Studio sin API verás solo tu fila.
 - [ ] Torre: ver la lista de la sección 5c y de `docs/PUBLICAR.md` (el parkour en espiral ya no existe).
 - [ ] Con DataStore real (Studio con API activada): sal y vuelve, tu marca y los huevos siguen.
+
+## Modelos de Blender (rama `mejoras-graficos`)
+
+No son parte del juego en marcha: el juego carga los modelos por id (`src/shared/AssetIds.luau`), no por ruta.
+Los archivos estan en `PetRush2/assets/blender/` (estructura y comandos en su `README.md`): `mascotas/` (scripts,
+`fbx/` con los 29 FBX, `previews/`), `props/` (pinos, todavia sin usar), `paletas/` y `fuentes/` (`.blend`).
+La carga de las mascotas 3D y sus avisos de diagnostico: `server/ModelLoader.luau` y `docs/MODELOS_MASCOTAS.md`.

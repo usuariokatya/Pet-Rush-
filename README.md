@@ -4,7 +4,7 @@ Juego navideño de Roblox para todos los públicos: recoge monedas y caramelos p
 colecciona mascotas, sube en los rankings y supera una torre de 15 niveles. Creado por **Katya**, con ayuda de
 herramientas de IA. Objetivo: publicarlo antes del 31 de diciembre de 2026.
 
-![Mascotas de Pet Rush!](PetRush2/assets/blender/previews/hoja-mascotas-navidad-v2.png)
+![Mascotas de Pet Rush!](PetRush2/assets/blender/mascotas/previews/hoja-mascotas-navidad-v2.png)
 
 ## La idea
 
@@ -59,7 +59,7 @@ se ve en 3D (silueta si aún no la tienes), con adornos según la rareza. Más i
 
 - **Roblox + Luau**, proyecto gestionado con **Rojo** (`PetRush2/default.project.json`).
 - **StyLua** para el formato; pruebas propias con un intérprete Luau embebido en Rust.
-- **Blender (bpy)** para las mascotas, con scripts reproducibles (`PetRush2/assets/blender/pets_navidad.py` y `pets_dulces.py`).
+- **Blender (bpy)** para las mascotas, con scripts reproducibles (`PetRush2/assets/blender/mascotas/pets_navidad.py` y `pets_dulces.py`). Estructura y comandos en [`PetRush2/assets/blender/README.md`](PetRush2/assets/blender/README.md).
 - **Música generada por código** (síntesis con numpy/scipy) con `PetRush2/tools/generar_musica.py` y `musica_generos.py`.
 - **Subida de assets a Roblox** con `PetRush2/tools/subir_assets.py` (Open Cloud) que guarda los IDs en `AssetIds.luau`.
 - El mapa se construye por código (`PetRush2/src/server/MapBuilder/`), sin modelos externos.

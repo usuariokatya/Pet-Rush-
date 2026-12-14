@@ -79,7 +79,7 @@ PetData.Pets = {
 		Color = Color3.fromRGB(255, 205, 60),
 	},
 }
--- Mascotas navideñas: nuevas especies (modelos en assets/blender/pets_navidad.py).
+-- Mascotas navideñas: nuevas especies (modelos en assets/blender/mascotas/pets_navidad.py).
 PetData.Pets.MunecoNieve = {
 	Id = "MunecoNieve",
 	Name = "Muñeco de Nieve",

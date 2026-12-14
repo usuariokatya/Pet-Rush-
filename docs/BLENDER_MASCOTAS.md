@@ -1,6 +1,6 @@
 # Mascotas en Blender (bpy)
 
-Script: `PetRush2/assets/blender/pets_navidad.py`. Genera **4 especies × 4 rarezas + regalo + bastón = 18 modelos** low-poly. Probado con **bpy 5.2.5** (Blender 5.2) en modo sin interfaz.
+Script: `PetRush2/assets/blender/mascotas/pets_navidad.py`. Genera **4 especies × 4 rarezas + regalo + bastón = 18 modelos** low-poly. Probado con **bpy 5.2.5** (Blender 5.2) en modo sin interfaz.
 
 | Especie | Geometría propia |
 |---|---|
@@ -9,15 +9,15 @@ Script: `PetRush2/assets/blender/pets_navidad.py`. Genera **4 especies × 4 rare
 | Gato Elfo | gato sentado: cabeza ancha, orejas largas de elfo, gorro con pompón, bigotes, cola larga en tramos |
 | Bola de Navidad | esfera facetada con tapón y asa dorados, bandas; sin patas |
 
-Rarezas: **Común** (color base) · **Rara** (lazo/bufanda verde) · **Épica** (estrellas doradas) · **Legendaria** (corona dorada con brillo). Hoja resumen: `PetRush2/assets/blender/previews/hoja-mascotas-navidad.png`.
+Rarezas: **Común** (color base) · **Rara** (lazo/bufanda verde) · **Épica** (estrellas doradas) · **Legendaria** (corona dorada con brillo). Hoja resumen: `PetRush2/assets/blender/mascotas/previews/hoja-mascotas-navidad-v2.png`.
 
 ## Ejecutar (Mac)
 Sin rutas absolutas: todo es relativo a la carpeta del script.
 ```bash
 # desde la raíz del repo; ajusta la ruta de Blender si es distinta
-/Applications/Blender.app/Contents/MacOS/Blender -b --python PetRush2/assets/blender/pets_navidad.py -- --out exports --preview previews
+/Applications/Blender.app/Contents/MacOS/Blender -b --python PetRush2/assets/blender/mascotas/pets_navidad.py -- --out fbx --preview previews
 ```
-Opciones: `--only reno:comun,regalo` · `--fbx-scale 0.01` · `--samples 24`. Los FBX salen en `PetRush2/assets/blender/exports/` (ignorados por git).
+Opciones: `--only reno:comun,regalo` · `--fbx-scale 0.01` · `--samples 24`. Los FBX salen en `PetRush2/assets/blender/mascotas/fbx/` (rutas relativas a la carpeta del script; estan en git). Estructura completa en `PetRush2/assets/blender/README.md`.
 
 ## Tamaño al importar en Studio
 Los modelos miden ~4.5 unidades de alto (≈ 1 stud por unidad con `--fbx-scale 1`). Si en Studio salen gigantes o minúsculos, repite con `--fbx-scale 0.01` o `100`. Esto no está probado en Studio.
