@@ -66,3 +66,15 @@ Play se pueden mejorar.
 
 Nada de esto se ha probado en Studio: ni la carga con `CreateMeshPartAsync`, ni el tamaño, ni hacia
 dónde mira cada modelo.
+
+## Diagnóstico: mascotas que salen como bola (rama `mejoras-graficos`)
+
+Cuándo sale la bola: el servidor (`server/ModelLoader.luau`) carga cada modelo con `InsertService:LoadAsset(id)` y lo deja en `ReplicatedStorage.PetRushModels.<Mascota>`. El cliente (`client/PetFollow.luau` y `client/PetView.luau`) busca ahí el modelo; si no está, dibuja la bola de color. Es decir: **la bola sale siempre que `LoadAsset` falla o el modelo todavía no ha llegado**.
+
+Avisos que salen en la ventana Output de Studio (solo avisos, el respaldo no cambia):
+- Servidor, uno por mascota que falla: `Modelo 3D de <Mascota> NO cargado (asset <id>, FBX <archivo>, ruta ReplicatedStorage.PetRushModels.<Mascota>): <error>`.
+- Servidor, al terminar: `modelos 3D: X de N cargados` (y los atributos `Listo`, `Cargados` y `Total` en la carpeta `PetRushModels`).
+- Servidor, si el lugar no está publicado: `Este lugar no esta publicado (PlaceId 0...)`. `LoadAsset` solo carga modelos del creador del lugar.
+- Cliente, una vez por mascota: `Mascota <Mascota> sin modelo 3D en el cliente (...)`.
+
+Probado en automático (`tests/modelos_server_test.luau`, 14 comprobaciones, con una API simulada). **Pendiente de Studio:** ver qué error real da `LoadAsset`.

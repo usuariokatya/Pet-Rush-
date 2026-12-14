@@ -53,6 +53,8 @@ end
 
 -- Modelo 3D de la mascota: lo carga el servidor (ModelLoader) en ReplicatedStorage.PetRushModels.
 -- Si no está (AssetId 0, aún cargando o falló), devuelve nil y se dibuja la bola de siempre.
+local warnedMissing: { [string]: boolean } = {}
+
 local function modelTemplate(petId: string): Model?
 	local entry = PetModels.ByPet[petId]
 	if not entry or entry.AssetId == 0 then
@@ -62,6 +64,19 @@ local function modelTemplate(petId: string): Model?
 	local template = models and models:FindFirstChild(petId)
 	if template and template:IsA("Model") then
 		return template
+	end
+	-- Diagnostico: el servidor ya termino de cargar y este modelo no esta. Un solo aviso por mascota.
+	if models and models:GetAttribute("Listo") and not warnedMissing[petId] then
+		warnedMissing[petId] = true
+		warn(
+			string.format(
+				"[PetRush] Mascota %s sin modelo 3D en el cliente (asset %d, FBX %s, ruta ReplicatedStorage.PetRushModels.%s): se dibuja la bola. Mira el aviso del servidor.",
+				petId,
+				entry.AssetId,
+				tostring(entry.Fbx),
+				petId
+			)
+		)
 	end
 	return nil
 end
@@ -212,6 +227,8 @@ function PetFollow.Start()
 			end
 		end
 		models.ChildAdded:Connect(rebuildAll)
+		-- al terminar la carga del servidor se redibuja una vez (asi salen los avisos de las que faltan)
+		models:GetAttributeChangedSignal("Listo"):Connect(rebuildAll)
 		rebuildAll()
 	end)
 

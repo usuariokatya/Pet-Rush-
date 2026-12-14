@@ -2,6 +2,12 @@
 
 ## [Sin publicar] - rama `mejoras-graficos` (2026-12-14, modelos nuevos)
 
+### Anadido (diagnostico de mascotas 3D, commit 2 de la rama)
+- `server/ModelLoader.luau`: un aviso por mascota que no carga (mascota, asset, FBX, ruta y error), resumen
+  "modelos 3D: X de N cargados", atributos `Listo`/`Cargados`/`Total` en `PetRushModels` y aviso si el lugar no
+  esta publicado. `client/PetFollow.luau`: un aviso por mascota que se queda como bola. El respaldo (bola) no cambia
+  y los ids no se tocan. Nueva prueba `tests/modelos_server_test.luau` (14). Pendiente de Studio.
+
 ### Anadido (pino nuevo, solo archivos; el juego todavia NO lo usa)
 - `PetRush2/assets/blender/nuevos/`: pino nevado (672 triangulos) y pino decorado (972), con una paleta de 128 x 128
   de `Theme.Colors`, creados en Blender con `props_pino.py`. Licencia propia, registrada en `docs/LICENCIAS_MODELOS.md`.

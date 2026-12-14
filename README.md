@@ -85,6 +85,7 @@ cargo run --release -- ../../src ../hud_test.luau  # 133 comprobaciones
 cargo run --release -- ../../src ../fun_test.luau  # 282 comprobaciones
 cargo run --release -- ../../src ../fun_server_test.luau  # 68 comprobaciones
 cargo run --release -- ../../src ../isla_test.luau  # 156 comprobaciones
+cargo run --release -- ../../src ../modelos_server_test.luau  # 14 comprobaciones
 ```
 
 Después, en Roblox Studio: *File → Open from File…* y elige el `.rbxl`.
