@@ -1,8 +1,11 @@
 # 🎄 Pet Rush! (Navidad)
 
-Juego de Roblox navideño de coleccionar y mascotas (estilo pet simulator). Objetivo: publicarlo antes del 31 de diciembre de 2026.
+> **Juego de prueba, nunca publicado.** Pet Rush! fue un proyecto experimental para aprender a hacer juegos en Roblox.
+> No se llegó a publicar y ya no se va a publicar. El repositorio se conserva como archivo y aprendizaje.
 
-> **Este README es provisional (hito 1).** Se completa al final con el juego, probabilidades, mascotas, habilidades y guía de publicación.
+Juego de Roblox navideño de coleccionar y mascotas (estilo pet simulator).
+
+> Esta rama se quedó en el hito 1. La versión más avanzada está en la rama `mejoras-graficos`.
 
 ## Estado (honesto)
 
