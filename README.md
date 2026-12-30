@@ -1,8 +1,11 @@
 # 🎄 Pet Rush!
 
+> **Juego de prueba, nunca publicado.** Pet Rush! fue un proyecto experimental para aprender a hacer juegos en Roblox.
+> No se llegó a publicar y ya no se va a publicar. El repositorio se conserva como archivo y aprendizaje.
+
 Juego navideño de Roblox para todos los públicos: recoge monedas y caramelos por un pueblo nevado, abre huevos,
 colecciona mascotas, sube en los rankings y supera una torre de 15 niveles. Creado por **Katya**, con ayuda de
-herramientas de IA. Objetivo: publicarlo antes del 31 de diciembre de 2026.
+herramientas de IA.
 
 ![Mascotas de Pet Rush!](PetRush2/assets/blender/mascotas/previews/hoja-mascotas-navidad-v2.png)
 
@@ -119,12 +122,14 @@ y formato con StyLua. El `.rbxl` se genera sin errores con Rojo.
 **Pendiente de probar en Studio:** la Torre (hielo, cintas, plataformas en vaivén, trampolines, bastones, viento, panel y botones en móvil), el tren (fluidez, pasajeros que otros jugadores ven viajar, premio), galería 3D de mascotas, adornos por rareza, objetos del mapa, huevos escondidos, rankings,
 compras con Robux reales, guardado en el DataStore real y rendimiento en móvil.
 
-## Hoja de ruta
+## Hoja de ruta (cancelada)
+
+Estos pasos quedaron sin hacer al cerrarse el proyecto:
 
 1. Probar en Studio Play las funciones pendientes (lista en [`docs/PUBLICAR.md`](docs/PUBLICAR.md)).
 2. Crear Game Passes y productos y pegar sus ids.
 3. Rellenar el cuestionario de madurez y revisar [`docs/CUMPLIMIENTO.md`](docs/CUMPLIMIENTO.md).
-4. Publicar antes del 31 de diciembre de 2026.
+4. Publicar el juego.
 
 ## Ramas
 
